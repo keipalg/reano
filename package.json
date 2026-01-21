@@ -20,5 +20,9 @@
   "workspaces": [
     "apps/*",
     "packages/*"
-  ]
+  ],
+  "devDependencies": {
+    "turbo": "^2.7.5"
+  },
+  "packageManager": "pnpm@10.24.0"
 }
