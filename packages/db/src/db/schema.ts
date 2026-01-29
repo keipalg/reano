@@ -8,3 +8,12 @@ export const sampleTable = pgTable("sample", {
 
 export type Sample = InferSelectModel<typeof sampleTable>;
 export type NewSample = InferInsertModel<typeof sampleTable>;
+
+export const userTable = pgTable("user", {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id").notNull().unique(),
+    password: text("password").notNull(),
+});
+
+export type User = InferSelectModel<typeof userTable>;
+export type NewUser = InferInsertModel<typeof userTable>;
