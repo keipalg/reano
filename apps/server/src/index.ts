@@ -1,23 +1,19 @@
 import 'dotenv/config';
 import { serve } from '@hono/node-server'
 import { Hono } from 'hono'
-import { db } from './db/dbClient.js'
 import authRoutes from './auth/authRoutes.js';
+import sampleRoutes from './sample/sampleRoutes.js';
+import { jwt } from 'hono/jwt';
 
-const app = new Hono()
+const app = new Hono();
+app.route('/api/auth', authRoutes);
 
-app.get('/', (c) => {
-  return c.text('Hello Hono!')
-})
+app.use('/api/*', jwt({
+  secret: process.env.JWT_SECRET!,
+  alg: 'HS256',
+}))
 
-app.get('/data', async(c) => {
-  const result = await db.transaction(async(tx) => {
-    return await tx.query.sampleTable.findFirst();
-  })
-  return c.json(result);
-})
-
-app.route('/auth', authRoutes);
+app.route('/api', sampleRoutes);
 
 serve({
   fetch: app.fetch,
