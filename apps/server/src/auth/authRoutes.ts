@@ -1,8 +1,10 @@
 import { Hono } from 'hono'
-import { db } from '../db/dbClient.js'
+import { db } from '../util/dbClient.js'
 import * as v from 'valibot'
 import { sValidator } from '@hono/standard-validator'
 import { AuthService } from './authService.js';
+import { signToken } from '../util/jwt.js';
+import { AuthError } from './authError.js';
 
 const authRoutes = new Hono()
 
@@ -14,7 +16,7 @@ const loginSchema = v.object({
 authRoutes.post('/signup', sValidator('json', loginSchema), async (c) => {
   const { userId, password } = await c.req.valid('json');
   try {
-    db.transaction(async (tx) => {
+    await db.transaction(async (tx) => {
       const authService = new AuthService(tx);
       await authService.signUp(userId, password);
     })
@@ -27,12 +29,22 @@ authRoutes.post('/signup', sValidator('json', loginSchema), async (c) => {
 authRoutes.post('/login', sValidator('json', loginSchema), async (c) => {
   const { userId, password } = await c.req.valid('json');
   try {
-    db.transaction(async (tx) => {
-      const authService = new AuthService(tx);
-      await authService.login(userId, password);
-    })
-    return c.json({ message: `Login Succeeded for user ${userId}` });
-  } catch {
+    const authService = new AuthService(db);
+    const user = await authService.login(userId, password);
+    if (!user) {
+      return c.json({ error: 'Invalid credentials' }, 401);
+    }
+
+    const token = await signToken(user.userId, user.userId);
+
+    return c.json({ 
+      message: `Login Succeeded for user ${userId}`,
+      token: token
+     });
+  } catch (error: unknown) {
+    if (error instanceof AuthError) { 
+      return c.json({ error: error.message }, 401);
+    }
     return c.json({ error: 'Login failed' }, 500);
   }
 })
