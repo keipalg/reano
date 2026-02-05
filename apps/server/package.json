@@ -1,25 +1,25 @@
 {
-  "name": "@reano/server",
-  "type": "module",
-  "scripts": {
-    "dev": "tsx watch src/index.ts",
-    "build": "tsc",
-    "lint": "oxlint",
-    "start": "node dist/index.js"
-  },
-  "dependencies": {
-    "@hono/node-server": "^1.19.8",
-    "@hono/standard-validator": "^0.2.2",
-    "@reano/db": "workspace:*",
-    "argon2": "^0.44.0",
-    "dotenv": "^17.2.3",
-    "hono": "^4.11.3",
-    "valibot": "^1.2.0"
-  },
-  "devDependencies": {
-    "@types/node": "^20.11.17",
-    "oxlint": "^1.41.0",
-    "tsx": "^4.7.1",
-    "typescript": "^5.8.3"
-  }
+    "name": "@reano/server",
+    "type": "module",
+    "scripts": {
+        "dev": "tsx watch src/index.ts",
+        "build": "tsc",
+        "lint": "oxlint",
+        "start": "node dist/index.js"
+    },
+    "dependencies": {
+        "@hono/node-server": "^1.19.8",
+        "@hono/standard-validator": "^0.2.2",
+        "@reano/db": "workspace:*",
+        "argon2": "^0.44.0",
+        "dotenv": "^17.2.3",
+        "hono": "^4.11.3",
+        "valibot": "^1.2.0"
+    },
+    "devDependencies": {
+        "@types/node": "^20.11.17",
+        "oxlint": "^1.41.0",
+        "tsx": "^4.7.1",
+        "typescript": "^5.8.3"
+    }
 }

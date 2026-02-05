@@ -1,6 +1,6 @@
-import { userTable, type NeonDbTx, type User } from '@reano/db';
-import * as argon2 from 'argon2';
-import { AuthError } from './authError.js';
+import { userTable, type NeonDbTx, type User } from "@reano/db";
+import * as argon2 from "argon2";
+import { AuthError } from "./authError.js";
 
 /**
  * Service for handling authentication logic
@@ -10,8 +10,8 @@ export class AuthService {
 
     /**
      * Sign up a new user
-     * @param userId 
-     * @param password 
+     * @param userId
+     * @param password
      */
     async signUp(userId: string, password: string): Promise<void> {
         const hashedPassword = await argon2.hash(password);
@@ -23,16 +23,16 @@ export class AuthService {
 
     /**
      * Login an existing user
-     * @param userId 
-     * @param password 
-     * @returns 
+     * @param userId
+     * @param password
+     * @returns
      */
     async login(userId: string, password: string): Promise<User> {
         const user = await this.db.query.userTable.findFirst({
-            where: (userTable, { eq }) => eq(userTable.userId, userId)
+            where: (userTable, { eq }) => eq(userTable.userId, userId),
         });
         if (!user || !(await argon2.verify(user.password, password))) {
-            throw new AuthError('Invalid user ID or password');
+            throw new AuthError("Invalid user ID or password");
         }
 
         return user;

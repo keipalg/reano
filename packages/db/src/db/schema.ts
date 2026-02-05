@@ -1,5 +1,12 @@
 import { InferInsertModel, InferSelectModel } from "drizzle-orm";
-import { pgTable, text, uuid, timestamp, real, integer } from "drizzle-orm/pg-core";
+import {
+    pgTable,
+    text,
+    uuid,
+    timestamp,
+    real,
+    integer,
+} from "drizzle-orm/pg-core";
 
 export const sampleTable = pgTable("sample", {
     id: uuid("id").primaryKey().defaultRandom(),
@@ -87,7 +94,6 @@ export const roomTypeTable = pgTable("room_type", {
         .defaultNow()
         .$onUpdate(() => new Date())
         .notNull(),
-
 });
 
 export type RoomType = InferSelectModel<typeof roomTypeTable>;
@@ -128,11 +134,9 @@ export type NewPlacedFurniture = InferInsertModel<typeof placedFurnitureTable>;
 // Furniture Recommendation related tables
 // =========================================
 
-
 // =========================================
 // Vision Board related tables
 // =========================================
-
 
 // =========================================
 // Image Recolouring related tables
@@ -146,7 +150,7 @@ export const recolouredImageTable = pgTable("recoloured_image", {
     // sceneId can be null, able to not belong to a scene
     sceneId: uuid("scene_id"), // TODO: .references(() => sceneTable.id)
     path: text("path").notNull(),
-    area: text("area"), // "wall" | "floor" 
+    area: text("area"), // "wall" | "floor"
     hexCode: text("hex_code"),
     rgbValue: text("rgb_value"),
     pantoneCode: text("pantone_code"),
@@ -180,7 +184,9 @@ export const shoppingListItemTable = pgTable("shopping_list_item", {
 });
 
 export type ShoppingListItem = InferSelectModel<typeof shoppingListItemTable>;
-export type NewShoppingListItem = InferInsertModel<typeof shoppingListItemTable>;
+export type NewShoppingListItem = InferInsertModel<
+    typeof shoppingListItemTable
+>;
 
 // =========================================
 // Other tables, views etc.
