@@ -1,8 +1,8 @@
 import { drizzle } from "drizzle-orm/neon-serverless";
 import * as schema from "./db/schema.js";
 import { PgTransaction } from "drizzle-orm/pg-core";
-import { NeonQueryResultHKT } from "drizzle-orm/neon-serverless";
-import { ExtractTablesWithRelations } from "drizzle-orm";
+import type { NeonQueryResultHKT } from "drizzle-orm/neon-serverless";
+import type { ExtractTablesWithRelations } from "drizzle-orm";
 import ws from "ws";
 
 export const createDb = (url: string) => {
