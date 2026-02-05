@@ -1,9 +1,9 @@
 import 'dotenv/config';
 import { serve } from '@hono/node-server'
 import { Hono } from 'hono'
-import authRoutes from './auth/authRoutes.js';
-import sampleRoutes from './sample/sampleRoutes.js';
+import authRoutes from './features/auth/authRoutes.js';
 import { jwt } from 'hono/jwt';
+import sampleRoutes from './features/sample/sampleRoutes.js';
 
 const app = new Hono();
 app.route('/api/auth', authRoutes);

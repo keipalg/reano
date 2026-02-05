@@ -1,9 +1,9 @@
 import { Hono } from 'hono'
-import { db } from '../util/dbClient.js'
+import { db } from '../../util/dbClient.js'
 import * as v from 'valibot'
 import { sValidator } from '@hono/standard-validator'
 import { AuthService } from './authService.js';
-import { signToken } from '../util/jwt.js';
+import { signToken } from '../../util/jwt.js';
 import { AuthError } from './authError.js';
 
 const authRoutes = new Hono()
