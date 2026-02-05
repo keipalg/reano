@@ -1,32 +1,32 @@
 {
-  "name": "wmdd-capstone",
-  "version": "1.0.0",
-  "description": "",
-  "homepage": "https://github.com/keipalg/wmdd-capstone#readme",
-  "bugs": {
-    "url": "https://github.com/keipalg/wmdd-capstone/issues"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/keipalg/wmdd-capstone.git"
-  },
-  "license": "ISC",
-  "author": "",
-  "type": "commonjs",
-  "main": "index.js",
-  "scripts": {
-    "dev": "turbo dev",
-    "db:generate": "pnpm --filter @reano/db run db:generate",
-    "db:migrate": "pnpm --filter @reano/db run db:migrate",
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "workspaces": [
-    "apps/*",
-    "packages/*"
-  ],
-  "devDependencies": {
-    "turbo": "^2.7.5",
-    "typescript": "^5.9.3"
-  },
-  "packageManager": "pnpm@10.24.0"
+    "name": "wmdd-capstone",
+    "version": "1.0.0",
+    "description": "",
+    "homepage": "https://github.com/keipalg/wmdd-capstone#readme",
+    "bugs": {
+        "url": "https://github.com/keipalg/wmdd-capstone/issues"
+    },
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/keipalg/wmdd-capstone.git"
+    },
+    "license": "ISC",
+    "author": "",
+    "type": "commonjs",
+    "main": "index.js",
+    "scripts": {
+        "dev": "turbo dev",
+        "db:generate": "pnpm --filter @reano/db run db:generate",
+        "db:migrate": "pnpm --filter @reano/db run db:migrate",
+        "test": "echo \"Error: no test specified\" && exit 1"
+    },
+    "workspaces": [
+        "apps/*",
+        "packages/*"
+    ],
+    "devDependencies": {
+        "turbo": "^2.7.5",
+        "typescript": "^5.9.3"
+    },
+    "packageManager": "pnpm@10.24.0"
 }

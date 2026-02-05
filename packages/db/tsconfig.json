@@ -1,8 +1,8 @@
 {
-  "compilerOptions": {
-    "target": "esnext",
-    "module": "nodenext",
-    "composite": true
-  },
-  "exclude": ["node_modules"]
+    "compilerOptions": {
+        "target": "esnext",
+        "module": "nodenext",
+        "composite": true
+    },
+    "exclude": ["node_modules"]
 }
