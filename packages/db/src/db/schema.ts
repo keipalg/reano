@@ -1,12 +1,5 @@
-import type { InferInsertModel, InferSelectModel } from "drizzle-orm";
-import {
-    pgTable,
-    text,
-    uuid,
-    timestamp,
-    real,
-    integer,
-} from "drizzle-orm/pg-core";
+import { InferInsertModel, InferSelectModel, sql } from "drizzle-orm";
+import { pgTable, text, uuid, timestamp, real, integer, decimal, primaryKey } from "drizzle-orm/pg-core";
 
 export const sampleTable = pgTable("sample", {
     id: uuid("id").primaryKey().defaultRandom(),
@@ -133,6 +126,132 @@ export type NewPlacedFurniture = InferInsertModel<typeof placedFurnitureTable>;
 // =========================================
 // Furniture Recommendation related tables
 // =========================================
+export const furnitureCategoryTable = pgTable("furnituire_category", {
+    id: uuid("id").primaryKey().defaultRandom(),
+    name: text("name"),
+    midPriceRangeLow: decimal("mid_price_range_low").notNull(),
+    midPriceRangeHigh: decimal("mid_price_range_high").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+        .defaultNow()
+        .$onUpdate(() => new Date())
+        .notNull(),
+});
+
+export type furnitureCategory = InferSelectModel<typeof furnitureCategoryTable>;
+export type newFurnituireCategory = InferInsertModel<typeof furnitureCategoryTable>;
+
+export const furnitureTable = pgTable("furniture", {
+    id: uuid("id").primaryKey().defaultRandom(),
+    furnitureCtegoryId: uuid("furniture_category_id").references(() => furnitureCategoryTable.id),
+    brandId: uuid("brand_id").references(()=>brandTable.id),
+    name: text("name").notNull(),
+    description: text("description").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+        .defaultNow()
+        .$onUpdate(() => new Date())
+        .notNull(),
+});
+
+export type furniture = InferSelectModel<typeof furnitureTable>;
+export type newFurnituire = InferInsertModel<typeof furnitureTable>;
+
+export const skuTable = pgTable("sku",{
+    id: uuid("id").primaryKey().defaultRandom(),
+    furnitureId: uuid("furniture_id").references(() => furnitureTable.id),
+    retailerId: uuid("retailer_id").references(() => retailerTable.id),
+    name: text("name").notNull(),
+    width: decimal("width"),
+    height: decimal("height"),
+    depth: decimal("depth"),
+    color: text("color"),
+    retailerPageUrl: text("retailer_page_url"),
+    price: decimal("price"),
+    styleTags: text("style_tags").array().default(sql`'{}'`),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+        .defaultNow()
+        .$onUpdate(() => new Date())
+        .notNull(),
+});
+
+export type sku = InferSelectModel<typeof skuTable>;
+export type newSku = InferInsertModel<typeof skuTable>;
+
+export const brandTable = pgTable("brand", {
+    id: uuid("id").primaryKey().defaultRandom(),
+    name: text("name").notNull(),
+    websiteUrl: text("website_url"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+        .defaultNow()
+        .$onUpdate(() => new Date())
+        .notNull(),
+})
+
+export type brand = InferSelectModel<typeof brandTable>;
+export type newBrand = InferInsertModel<typeof brandTable>;
+
+export const retailerTable = pgTable("retailer", {
+    id: uuid("id").primaryKey().defaultRandom(),
+    name: text("name").notNull(),
+    websiteUrl: text("website_url"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+        .defaultNow()
+        .$onUpdate(() => new Date())
+        .notNull(),
+})
+
+export type retailer = InferSelectModel<typeof retailerTable>;
+export type newRetailer = InferInsertModel<typeof retailerTable>;
+
+export const recommendationTable = pgTable("recommendation", {
+    // TODO: After vision board table is created, add reference. .references(() => visionBoardTable.id),
+    visionBoardId: uuid("vision_board_id").notNull(),
+    skuId: uuid("sku_id").notNull().references(() => skuTable.id),
+    ranking: real("ranking").notNull(), 
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+        .defaultNow()
+        .$onUpdate(() => new Date())
+        .notNull(),
+}, (table) => [
+    primaryKey({ columns: [table.visionBoardId, table.skuId] })
+]); 
+
+export type recommendation = InferSelectModel<typeof recommendationTable>;
+export type newRecommendation = InferInsertModel<typeof recommendationTable>;
+
+export const furnitureImageTable = pgTable("furniture_image", {
+    id: uuid("id").primaryKey().defaultRandom(),
+    skuId: uuid("sku_id").notNull().references(() => skuTable.id),
+    path: text("path").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+        .defaultNow()
+        .$onUpdate(() => new Date())
+        .notNull(),
+});
+
+export type furnitureImage = InferSelectModel<typeof furnitureImageTable>;
+export type newFurnitureImage = InferInsertModel<typeof furnitureImageTable>;
+
+export const object3DTable = pgTable("object_3d",{
+    id: uuid("id").primaryKey().defaultRandom(),
+    skuId: uuid("sku_id").notNull().references(() => skuTable.id),
+    path: text("path").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+        .defaultNow()
+        .$onUpdate(() => new Date())
+        .notNull(),
+});
+
+export type object3D = InferSelectModel<typeof object3DTable>;
+export type newObject3D = InferInsertModel<typeof object3DTable>;
+
 
 // =========================================
 // Vision Board related tables
