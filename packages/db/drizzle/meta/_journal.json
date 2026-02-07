@@ -36,6 +36,13 @@
       "when": 1770442994444,
       "tag": "0004_lying_black_tarantula",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1770500545725,
+      "tag": "0005_chunky_zaladane",
+      "breakpoints": true
     }
   ]
 }
