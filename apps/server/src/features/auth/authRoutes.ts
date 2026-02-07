@@ -13,12 +13,20 @@ const loginSchema = v.object({
     password: v.string(),
 });
 
-authRoutes.post("/signup", sValidator("json", loginSchema), async (c) => {
-    const { userId, password } = await c.req.valid("json");
+const signupSchema = v.object({
+    userId: v.string(),
+    password: v.string(),
+    name: v.string(),
+    email: v.string(),
+    priceRangePreference: v.optional(v.string()),
+});
+
+authRoutes.post("/signup", sValidator("json", signupSchema), async (c) => {
+    const { userId, password, name, email, priceRangePreference } = await c.req.valid("json");
     try {
         await db.transaction(async (tx) => {
             const authService = new AuthService(tx);
-            await authService.signUp(userId, password);
+            await authService.signUp(userId, password, name, email, priceRangePreference);
         });
         return c.json({ message: `Signup attempt for user ${userId}` });
     } catch {
