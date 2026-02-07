@@ -11,3 +11,8 @@ Run this from the repository root (this will use pnpm-workspace.yaml to install 
 ```sh
 pnpm install
 ```
+
+## Additional Development Documentations
+- [Git Practices](docs/git-practices.md): Guidelines for branch naming, commit messages, and pull request titles.
+- [Database Practices](docs/database-practices.md): Best practices for database schema design, migrations, and data management.
+- [Development Environment Configuration](docs/dev-env-config.md): Instructions for setting up environment variables and other configurations for local development.
