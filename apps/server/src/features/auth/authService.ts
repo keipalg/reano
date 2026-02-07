@@ -13,12 +13,15 @@ export class AuthService {
      * @param userId
      * @param password
      */
-    async signUp(userId: string, password: string): Promise<void> {
+    async signUp(userId: string, password: string, name: string, email: string, priceRangePreference: string = "medium"): Promise<void> {
         const hashedPassword = await argon2.hash(password);
-        // await this.db.insert(userTable).values({
-        //     userId,
-        //     password: hashedPassword
-        // });
+        await this.db.insert(userTable).values({
+            userId,
+            password: hashedPassword,
+            name,
+            email,
+            priceRangePreference
+        });
     }
 
     /**
