@@ -185,6 +185,7 @@ export const skuTable = pgTable("sku", {
     styleTags: text("style_tags")
         .array()
         .default(sql`'{}'`),
+    embedding: real("embedding").array(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at")
         .defaultNow()
