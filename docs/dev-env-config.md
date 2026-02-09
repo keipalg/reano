@@ -24,3 +24,13 @@ LOGGER="true"
 OPENAI_API_KEY=<your-openai-api-key-here>
 REPLICATE_API_TOKEN=<your-replicate-api-token-here>
 ```
+
+## Code Auto Formatting
+The configuration for formatting is located under the `.vscode/settings.json` file in the root directory of the project. 
+Example configuration:
+```json
+{
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.formatOnSave": true
+}
+```

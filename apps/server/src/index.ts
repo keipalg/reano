@@ -1,8 +1,9 @@
-import "dotenv/config";
 import { serve } from "@hono/node-server";
+import "dotenv/config";
 import { Hono } from "hono";
-import authRoutes from "./features/auth/authRoutes.js";
 import { jwt } from "hono/jwt";
+import authRoutes from "./features/auth/authRoutes.js";
+import recolouringRoute from "./features/recolouring/recolouringRoute.js";
 import sampleRoutes from "./features/sample/sampleRoutes.js";
 
 const app = new Hono();
@@ -16,6 +17,7 @@ app.use(
     }),
 );
 
+app.route("/api/recolouring", recolouringRoute);
 app.route("/api", sampleRoutes);
 
 serve(
