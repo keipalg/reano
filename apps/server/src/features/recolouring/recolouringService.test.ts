@@ -1,9 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { RecolouringService } from "./recolouringService.js";
 import { generateMasksWithSegFormer } from "./segmentation.js";
+import { openai } from "../../util/openai.js";
 
 vi.mock("./segmentation.js", () => ({
     generateMasksWithSegFormer: vi.fn(),
+}));
+
+vi.mock("../../util/openai.js", () => ({
+    openai: {
+        images: {
+            edit: vi.fn(),
+        },
+    },
 }));
 
 describe("RecolouringService", () => {
@@ -119,6 +128,78 @@ describe("RecolouringService", () => {
             await expect(
                 service.generateMasks(FAKE_BUFFER, "room.gif"),
             ).rejects.toThrow("Unsupported file type: .gif");
+        });
+    });
+
+    describe("enhanceImage", () => {
+        let service: RecolouringService;
+        const FAKE_IMAGE_B64 =
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+        const FAKE_FILE = new File(
+            [Buffer.from(FAKE_IMAGE_B64, "base64")],
+            "room.jpg",
+            { type: "image/jpeg" },
+        );
+
+        beforeEach(() => {
+            service = new RecolouringService();
+            vi.clearAllMocks();
+        });
+
+        it("returns a valid Buffer when successful", async () => {
+            vi.mocked(openai.images.edit).mockResolvedValue({
+                created: Date.now(),
+                data: [{ b64_json: FAKE_IMAGE_B64 }],
+            });
+
+            const result = await service.enhanceImage(
+                FAKE_FILE,
+                "#ffbbfc",
+                "wall",
+            );
+
+            expect(result).toBeInstanceOf(Buffer);
+            expect(result.toString("base64")).toBe(FAKE_IMAGE_B64);
+        });
+
+        it("throws error when OpenAI fails", async () => {
+            vi.mocked(openai.images.edit).mockRejectedValue(
+                new Error("OpenAI API error"),
+            );
+
+            await expect(
+                service.enhanceImage(FAKE_FILE, "#ffbbfc", "wall"),
+            ).rejects.toThrow("OpenAI API error");
+        });
+
+        it("includes correct area and color in prompt for floor", async () => {
+            vi.mocked(openai.images.edit).mockResolvedValue({
+                created: Date.now(),
+                data: [{ b64_json: FAKE_IMAGE_B64 }],
+            });
+
+            await service.enhanceImage(FAKE_FILE, "#ffbbfc", "floor");
+
+            const expectedPrompt =
+                "Change the color of the floor to the color #ffbbfc. Do NOT change the wall, ceilings, bed, windows, doors, chairs, tables, decorations, or any other parts of the image.";
+
+            const callArgs = vi.mocked(openai.images.edit).mock.calls[0][0];
+            expect(callArgs.prompt).toBe(expectedPrompt);
+        });
+
+        it("includes correct area and color in prompt for wall", async () => {
+            vi.mocked(openai.images.edit).mockResolvedValue({
+                created: Date.now(),
+                data: [{ b64_json: FAKE_IMAGE_B64 }],
+            });
+
+            await service.enhanceImage(FAKE_FILE, "#ee00ff", "wall");
+
+            const expectedPrompt =
+                "Change the color of the wall to the color #ee00ff. Do NOT change the floor, ceilings, bed, windows, doors, chairs, tables, decorations, or any other parts of the image.";
+
+            const callArgs = vi.mocked(openai.images.edit).mock.calls[0][0];
+            expect(callArgs.prompt).toBe(expectedPrompt);
         });
     });
 });

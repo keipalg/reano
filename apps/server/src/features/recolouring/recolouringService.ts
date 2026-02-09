@@ -1,3 +1,5 @@
+import { toFile } from "openai";
+import { openai } from "../../util/openai.js";
 import { RecolouringError } from "./recolouringError.js";
 import { generateMasksWithSegFormer } from "./segmentation.js";
 
@@ -52,5 +54,43 @@ export class RecolouringService {
         }
 
         return { wall, floor };
+    }
+
+    /**
+     * Enhance the image by recolouring the specified area (wall or floor)
+     * to the given color using OpenAI's image editing API.
+     * @param imageFile - The original image file to be recoloured
+     * @param colorHex - The target color in hex format (e.g., "#ffbbfc")
+     * @param area  - The area to recolour ("wall" or "floor")
+     * @returns A Buffer containing the recoloured image data
+     */
+    async enhanceImage(
+        imageFile: File,
+        colorHex: string,
+        area: string,
+    ): Promise<Buffer> {
+        const openaiFile = await toFile(imageFile, imageFile.name, {
+            type: imageFile.type || "image/png",
+        });
+
+        const prompt = [
+            `Change the color of the ${area} to the color ${colorHex}.`,
+            `Do NOT change the ${area === "wall" ? "floor" : "wall"}, ceilings, bed, windows, doors, chairs, tables, decorations, or any other parts of the image.`,
+        ].join(" ");
+
+        console.log("Sending prompt to OpenAI:", prompt);
+
+        const result = await openai.images.edit({
+            model: "gpt-image-1.5",
+            image: openaiFile,
+            prompt,
+        });
+
+        const b64 = result.data?.[0]?.b64_json;
+        if (!b64) {
+            throw new RecolouringError("Failed to generate recoloured image");
+        }
+
+        return Buffer.from(b64, "base64");
     }
 }
