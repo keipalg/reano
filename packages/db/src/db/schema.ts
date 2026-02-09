@@ -136,7 +136,7 @@ export type NewPlacedFurniture = InferInsertModel<typeof placedFurnitureTable>;
 // =========================================
 // Furniture Recommendation related tables
 // =========================================
-export const furnitureCategoryTable = pgTable("furnituire_category", {
+export const furnitureCategoryTable = pgTable("furniture_category", {
     id: uuid("id").primaryKey().defaultRandom(),
     name: text("name"),
     midPriceRangeLow: decimal("mid_price_range_low").notNull(),
