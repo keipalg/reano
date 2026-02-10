@@ -1,4 +1,4 @@
-import { InferInsertModel, InferSelectModel, sql } from "drizzle-orm";
+import { InferInsertModel, InferSelectModel, relations, sql } from "drizzle-orm";
 import {
     pgTable,
     text,
@@ -277,6 +277,60 @@ export const object3DTable = pgTable("object_3d", {
 
 export type object3D = InferSelectModel<typeof object3DTable>;
 export type newObject3D = InferInsertModel<typeof object3DTable>;
+
+// =========================================
+// Furniture Recommendation relations
+// =========================================
+export const furnitureCategoryRelations = relations(furnitureCategoryTable, ({ many }) => ({
+    furniture: many(furnitureTable),
+}));
+
+export const furnitureRelations = relations(furnitureTable, ({ one, many }) => ({
+    category: one(furnitureCategoryTable, {
+        fields: [furnitureTable.furnitureCtegoryId],
+        references: [furnitureCategoryTable.id],
+    }),
+    brand: one(brandTable, {
+        fields: [furnitureTable.brandId],
+        references: [brandTable.id],
+    }),
+    skus: many(skuTable),
+}));
+
+export const skuRelations = relations(skuTable, ({ one, many }) => ({
+    furniture: one(furnitureTable, {
+        fields: [skuTable.furnitureId],
+        references: [furnitureTable.id],
+    }),
+    retailer: one(retailerTable, {
+        fields: [skuTable.retailerId],
+        references: [retailerTable.id],
+    }),
+    images: many(furnitureImageTable),
+    object3d: many(object3DTable),
+}));
+
+export const brandRelations = relations(brandTable, ({ many }) => ({
+    furniture: many(furnitureTable),
+}));
+
+export const retailerRelations = relations(retailerTable, ({ many }) => ({
+    skus: many(skuTable),
+}));
+
+export const furnitureImageRelations = relations(furnitureImageTable, ({ one }) => ({
+    sku: one(skuTable, {
+        fields: [furnitureImageTable.skuId],
+        references: [skuTable.id],
+    }),
+}));
+
+export const object3DRelations = relations(object3DTable, ({ one }) => ({
+    sku: one(skuTable, {
+        fields: [object3DTable.skuId],
+        references: [skuTable.id],
+    }),
+}));
 
 // =========================================
 // Vision Board related tables
