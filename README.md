@@ -11,6 +11,40 @@ Run this from the repository root (this will use pnpm-workspace.yaml to install 
 ```sh
 pnpm install
 ```
+## Running the app
+### Development
+
+Start both the server and client in development mode:
+```sh
+pnpm dev
+```
+
+This uses [Turborepo](https://turbo.build/) to run all `dev` scripts in parallel.
+
+- **Server**: http://localhost:3000
+- **Client**: Follow the Expo instructions printed in the terminal
+
+### Run individually
+
+Server only:
+```sh
+pnpm --filter @reano/server dev
+```
+
+Client only:
+```sh
+pnpm --filter @reano/client start
+```
+
+## Project structure
+
+```
+apps/
+  server/    # Hono backend API
+  client/    # Expo React Native app
+packages/
+  db/        # Drizzle ORM schema & migrations (Neon PostgreSQL)
+```
 
 ## Additional Development Documentations
 - [Git Practices](docs/git-practices.md): Guidelines for branch naming, commit messages, and pull request titles.
