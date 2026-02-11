@@ -85,6 +85,13 @@
       "when": 1771203026194,
       "tag": "0011_curvy_firestar",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1771366630622,
+      "tag": "0012_light_kat_farrell",
+      "breakpoints": true
     }
   ]
 }

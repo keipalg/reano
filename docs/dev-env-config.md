@@ -3,9 +3,11 @@ This document provides additional configuration details for setting up the devel
 
 ## `.env` File
 The `.env` file is used to store environment variables that are required for the application to run properly. This file should be located in the following paths:
-- For server related environment variables: `apps/server/.env`
-- For connecting Neon with Drizzle: `packages/db/.env`
-### Example `.env` File
+- For server related environment variables: [apps/server/.env](apps/server/.env)
+- For client (Expo) related environment variables: [apps/client/.env](apps/client/.env)
+- For connecting Neon with Drizzle: [packages/db/.env](packages/db/.env)
+
+### Example Server `.env` File
 ```env
 # Database Configuration for Drizzle CLI
 DATABASE_URL="<your-database-url-here>"
@@ -23,6 +25,18 @@ LOGGER="true"
 # AI API Keys
 OPENAI_API_KEY=<your-openai-api-key-here>
 REPLICATE_API_TOKEN=<your-replicate-api-token-here>
+```
+
+## Example Client `.env` File
+```env
+EXPO_PUBLIC_API_BASE_URL=http://<YOUR_LOCAL_IP>:8080
+```
+Set the API base URL to your machine's local IP (do not use localhost).
+Find your local IP with ifconfig (use the inet address for your primary interface, e.g. en0 or wlan0). Using localhost will not work for Expo on a device/emulator. Use the machine IP instead.
+
+## Example db package `.env` File
+```env
+DATABASE_URL="<your-database-url-here>"
 ```
 
 ## Code Auto Formatting
