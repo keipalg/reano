@@ -1,0 +1,3 @@
+ALTER TABLE "recoloured_image" ADD CONSTRAINT "recoloured_image_scene_id_ar_scene_id_fk" FOREIGN KEY ("scene_id") REFERENCES "public"."ar_scene"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "shopping_list_item" ADD CONSTRAINT "shopping_list_item_sku_id_sku_id_fk" FOREIGN KEY ("sku_id") REFERENCES "public"."sku"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "shopping_list_item" ADD CONSTRAINT "shopping_list_item_scene_id_ar_scene_id_fk" FOREIGN KEY ("scene_id") REFERENCES "public"."ar_scene"("id") ON DELETE no action ON UPDATE no action;

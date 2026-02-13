@@ -418,13 +418,11 @@ export type NewVbRoomType = InferInsertModel<typeof vb_room_type>;
 // Image Recolouring related tables
 // =========================================
 export const recolouredImageTable = pgTable("recoloured_image", {
-    // TODO: After scene table is created, add references
     id: uuid("id").primaryKey().defaultRandom(),
     userId: uuid("user_id")
         .notNull()
         .references(() => userTable.id, { onDelete: "cascade" }),
-    // sceneId can be null, able to not belong to a scene
-    sceneId: uuid("scene_id"), // TODO: .references(() => sceneTable.id)
+    sceneId: uuid("scene_id").references(() => arSceneTable.id),
     path: text("path").notNull(),
     area: text("area"), // "wall" | "floor"
     hexCode: text("hex_code"),
@@ -452,8 +450,12 @@ export const shoppingListItemTable = pgTable("shopping_list_item", {
         .references(() => userTable.id, { onDelete: "cascade" }),
     status: text("status").notNull(),
     quantity: integer("quantity").notNull().default(1),
-    skuId: uuid("sku_id").notNull(), // TODO: .references(() => skuTable.id)
-    sceneId: uuid("scene_id").notNull(), // TODO: .references(() => sceneTable.id)
+    skuId: uuid("sku_id")
+        .notNull()
+        .references(() => skuTable.id),
+    sceneId: uuid("scene_id")
+        .notNull()
+        .references(() => arSceneTable.id),
     addedAt: timestamp("added_at").defaultNow().notNull(),
     purchasedAt: timestamp("purchased_at"),
     fbPrice: real("fb_price"),
