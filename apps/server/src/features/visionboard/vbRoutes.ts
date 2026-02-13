@@ -1,7 +1,9 @@
 import { Hono } from "hono";
 import { db } from "../../util/dbClient.js";
+import * as v from "valibot";
 import { VbService } from "./vbService.js";
 import { VisionBoardError } from "./vbError.js";
+import { sValidator } from "@hono/standard-validator";
 
 const vbRoutes = new Hono();
 
@@ -61,4 +63,23 @@ vbRoutes.get("/:id", async (c) => {
     }
 });
 
+/**
+ * Overview: Post a new VisionBoard
+ * POST /api/visionboard
+ * Body:
+ * Response: { visionBoardId }
+ */
+const vbSchema = v.object({
+    userId: v.string(),
+    password: v.string(),
+    name: v.string(),
+    email: v.string(),
+    priceRangePreference: v.optional(v.string()),
+});
+vbRoutes.post("/", sValidator("json", vbSchema), async (c) => {
+    const payload = c.get("jwtPayload");
+    if (!payload || !payload.sub) {
+        return c.json({ error: "Unauthorized: Missing or invalid token" }, 401);
+    }
+});
 export default vbRoutes;

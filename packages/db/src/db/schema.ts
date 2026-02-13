@@ -350,9 +350,6 @@ export const vision_board = pgTable("vision_board", {
     userId: uuid("user_id")
         .references(() => userTable.id)
         .notNull(),
-    vbStyleId: uuid("vb_style_id")
-        .references(() => vb_style.id)
-        .notNull(),
     title: text("title").notNull(),
     description: text("description").notNull(),
     font: text("font").notNull(),
@@ -380,13 +377,6 @@ export const vb_keyword = pgTable("vb_keyword", {
 });
 export type VbKeyword = InferSelectModel<typeof vb_keyword>;
 export type NewVbKeyword = InferInsertModel<typeof vb_keyword>;
-
-export const vb_style = pgTable("vb_style", {
-    id: uuid("id").primaryKey().defaultRandom(),
-    name: text("name").notNull(),
-});
-export type VbStyle = InferSelectModel<typeof vb_style>;
-export type NewVbStyle = InferInsertModel<typeof vb_style>;
 
 export const vb_color = pgTable("vb_color", {
     id: uuid("id").primaryKey().defaultRandom(),
