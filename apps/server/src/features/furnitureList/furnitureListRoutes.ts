@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { FurnitureListService } from "./furnitureListService.js";
+import { RecommendationService } from "./recommendationService.js";
 import { db } from "../../util/dbClient.js";
 
 const furnitureListRoutes = new Hono();
@@ -37,6 +38,14 @@ furnitureListRoutes.get("/:skuId", async (c) => {
     if (!result) {
         return c.json({ error: "SKU not found" }, 404);
     }
+    return c.json(result);
+});
+
+// Route for fetching stored recommendations for a vision board
+furnitureListRoutes.get("/recommendations/:visionBoardId", async (c) => {
+    const recommendationService = new RecommendationService(db);
+    const visionBoardId = c.req.param("visionBoardId");
+    const result = await recommendationService.getStoredRecommendations(visionBoardId);
     return c.json(result);
 });
 
