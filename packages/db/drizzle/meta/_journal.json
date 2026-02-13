@@ -64,6 +64,13 @@
       "when": 1770942404010,
       "tag": "0008_hard_psynapse",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1770959072285,
+      "tag": "0009_lovely_snowbird",
+      "breakpoints": true
     }
   ]
 }
