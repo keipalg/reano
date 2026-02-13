@@ -43,7 +43,7 @@ authRoutes.post("/login", sValidator("json", loginSchema), async (c) => {
             return c.json({ error: "Invalid credentials" }, 401);
         }
 
-        const token = await signToken(user.userId, user.userId);
+        const token = await signToken(user.id, user.userId, user.userId);
 
         return c.json({
             message: `Login Succeeded for user ${userId}`,
