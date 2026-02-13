@@ -57,6 +57,13 @@
       "when": 1770609753547,
       "tag": "0007_chief_tombstone",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1770942404010,
+      "tag": "0008_hard_psynapse",
+      "breakpoints": true
     }
   ]
 }
