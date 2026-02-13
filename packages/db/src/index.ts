@@ -17,4 +17,4 @@ type NeonTransaction = PgTransaction<
 >;
 export type NeonDbTx = NeonDb | NeonTransaction;
 export * from "./db/schema.js";
-export * from "drizzle-orm";
+export { eq, and, gte, lte, gt, lt, asc, isNull, isNotNull, type SQL } from "drizzle-orm";
