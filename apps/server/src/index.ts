@@ -5,6 +5,7 @@ import { jwt } from "hono/jwt";
 import authRoutes from "./features/auth/authRoutes.js";
 import recolouringRoute from "./features/recolouring/recolouringRoute.js";
 import sampleRoutes from "./features/sample/sampleRoutes.js";
+import vbRoutes from "./features/visionboard/vbRoutes.js";
 import furnitureListRoutes from "./features/furnitureList/furnitureListRoutes.js";
 
 const app = new Hono();
@@ -21,6 +22,7 @@ app.use(
 app.route("/api/recolouring", recolouringRoute);
 app.route("/api", sampleRoutes);
 app.route("/api/furniture", furnitureListRoutes);
+app.route("/api/visionboard", vbRoutes);
 
 serve(
     {

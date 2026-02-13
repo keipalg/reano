@@ -1,7 +1,8 @@
 import { sign } from "hono/jwt";
 
-export const signToken = async (userId: string, name: string) => {
+export const signToken = async (id: string, userId: string, name: string) => {
     const payload = {
+		id,
         sub: userId,
         name: name,
         exp: Math.floor(Date.now() / 1000 + 60 * 5), // Token expires in 5 minutes
