@@ -1,0 +1,117 @@
+import {
+    recolouredImageTable,
+    type NewRecolouredImage,
+    type RecolouredImage,
+} from "@reano/db";
+import { and, eq } from "drizzle-orm";
+import { db } from "../../util/dbClient.js";
+import { RECOLOURED_IMAGES_DIR } from "../../constants/fileConstants.js";
+import { createStorage, type IStorageProvider } from "@reano/storage";
+import { RecolouredImageError } from "./recolouredImageError.js";
+
+type SaveRecolouredImageInput = Omit<NewRecolouredImage, "path"> & {
+    buffer: Buffer;
+    contentType: string;
+    fileExtension: string;
+};
+
+/**
+ * Service for recoloured image record operations.
+ */
+export class RecolouredImagesService {
+    private storage: IStorageProvider;
+
+    /**
+     * Initialize the storage provider using S3 environment variables.
+     * @throws {Error} If S3_BUCKET or S3_REGION environment variables are not set.
+     */
+    constructor() {
+        const bucket = process.env.S3_BUCKET;
+        const region = process.env.S3_REGION;
+        if (!bucket || !region) {
+            throw new Error("S3 bucket or region not set");
+        }
+        this.storage = createStorage(bucket, region);
+    }
+
+    /**
+     * Upload a recoloured image to S3 and save the record to the database.
+     * @param data - Image buffer, metadata, and user/scene context.
+     * @returns The inserted record and a signed URL for the uploaded image.
+     */
+    async saveRecolouredImage(
+        data: SaveRecolouredImageInput,
+    ): Promise<{ record: RecolouredImage; url: string | undefined }> {
+        const { buffer, contentType, fileExtension, ...metadata } = data;
+
+        const path = `${RECOLOURED_IMAGES_DIR}/${metadata.userId}/${Date.now()}.${fileExtension}`;
+        await this.storage.upload(path, buffer, { contentType });
+
+        // TODO: resolve pantoneCode and pantoneName from metadata.hexCode
+        // via a dedicated server-side Pantone lookup service before inserting.
+        const res = await db
+            .insert(recolouredImageTable)
+            .values({ ...metadata, path })
+            .returning();
+        const record = res[0];
+
+        const url = await this.storage.getSignedUrl?.(path, { expiresIn: 60 * 60 });
+        return { record, url };
+    }
+
+    /**
+     * Get all recoloured images for a user.
+     * @param userId - The ID of the user.
+     * @returns Array of recoloured image records.
+     */
+    async getRecolouredImages(userId: string): Promise<RecolouredImage[]> {
+        return db
+            .select()
+            .from(recolouredImageTable)
+            .where(eq(recolouredImageTable.userId, userId));
+    }
+
+    /**
+     * Get a single recoloured image record with a signed URL.
+     * @param userId - The ID of the user.
+     * @param id - The ID of the recoloured image record.
+     * @returns The record and a signed URL for viewing the image.
+     * @throws {RecolouredImageError} If the record is not found.
+     */
+    async getRecolouredImageById(
+        userId: string,
+        id: string,
+    ): Promise<{ record: RecolouredImage; url: string | undefined }> {
+        const record = await db.query.recolouredImageTable.findFirst({
+            where: and(
+                eq(recolouredImageTable.id, id),
+                eq(recolouredImageTable.userId, userId),
+            ),
+        });
+        if (!record)
+            throw new RecolouredImageError("Recoloured image not found");
+
+        const url = await this.storage.getSignedUrl?.(record.path, { expiresIn: 60 * 60 });
+        return { record, url };
+    }
+
+    /**
+     * Delete a recoloured image record by ID for a user.
+     * @param userId - The ID of the user.
+     * @param id - The ID of the recoloured image record.
+     * @throws {RecolouredImageError} If the record is not found.
+     */
+    async deleteRecolouredImage(userId: string, id: string): Promise<void> {
+        const res = await db
+            .delete(recolouredImageTable)
+            .where(
+                and(
+                    eq(recolouredImageTable.id, id),
+                    eq(recolouredImageTable.userId, userId),
+                ),
+            )
+            .returning({ id: recolouredImageTable.id });
+        if (res.length === 0)
+            throw new RecolouredImageError("Recoloured image not found");
+    }
+}
