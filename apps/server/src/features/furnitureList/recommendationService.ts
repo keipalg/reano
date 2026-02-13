@@ -6,7 +6,6 @@ import {
     vision_board,
     vb_keyword,
     vb_color,
-    vb_style,
     recommendationTable,
     eq,
     isNull,
@@ -165,23 +164,20 @@ export class RecommendationService {
     }
 
     /**
-     * Fetch vision board data from multiple tables (vision_board, vb_style,
-     * vb_keyword, vb_color, vb_room_type) and assemble into a flat input
+     * Fetch vision board data from multiple tables (vision_board,
+     * vb_keyword, vb_color) and assemble into a flat input
      * for building the embedding text description.
      * @param visionBoardId - UUID of the vision board
      */
     private async fetchVisionBoardData(
         visionBoardId: string,
     ): Promise<VisionBoardEmbeddingInput | null> {
-        // Fetch vision board with style
         const vbRows = await this.db
             .select({
                 title: vision_board.title,
                 description: vision_board.description,
-                styleName: vb_style.name,
             })
             .from(vision_board)
-            .leftJoin(vb_style, eq(vision_board.vbStyleId, vb_style.id))
             .where(eq(vision_board.id, visionBoardId));
 
         if (vbRows.length === 0) return null;
@@ -202,7 +198,6 @@ export class RecommendationService {
         return {
             title: vb.title,
             description: vb.description,
-            styleName: vb.styleName ?? "",
             keywords: keywords.map((k) => k.keyword),
             colorHexCodes: colors.map((c) => c.hexCode),
         };
