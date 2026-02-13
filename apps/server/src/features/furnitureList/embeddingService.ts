@@ -19,12 +19,11 @@ export interface SkuEmbeddingInput {
 }
 
 /**
- * Aggregated data from vision_board, vb_style, vb_keyword, vb_color, and vb_room_type tables
+ * Aggregated data from vision_board, vb_keyword, and vb_color tables
  */
 export interface VisionBoardEmbeddingInput {
     title: string;
     description: string;
-    styleName: string;
     keywords: string[];
     colorHexCodes: string[];
 }
@@ -51,7 +50,6 @@ export function buildSkuDescription(data: SkuEmbeddingInput): string {
 export function buildVisionBoardDescription(data: VisionBoardEmbeddingInput): string {
     const parts = [];
 
-    parts.push(`Interior Design Style: ${data.styleName}`);
     parts.push(`Title: ${data.title}`);
     if (data.keywords.length > 0) parts.push(`Keywords: ${data.keywords.join(", ")}`);
     if (data.colorHexCodes.length > 0) parts.push(`Colors: ${data.colorHexCodes.join(", ")}`);
