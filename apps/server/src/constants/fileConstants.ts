@@ -42,3 +42,16 @@ export const SCREENSHOT_DIR = "screenshots";
  * Directory for storing videos.
  */
 export const VIDEO_DIR = "videos";
+
+/**
+ * Temporary directory for recoloured images pending user save.
+ * Files here are cleaned up automatically by an S3 lifecycle rule.
+ *
+ * TODO: Configure an S3 lifecycle rule on this prefix to expire objects after 24 hours.
+ *       In the AWS console: Bucket → Management → Lifecycle rules → Add rule
+ *       Prefix: recolouring/temp/  |  Action: Expire current versions  |  Days: 1
+ *
+ * Note: When the user decides to save, the "recoloured-image" service will copy
+ *       the file from this temp path to its permanent location and record it in the DB.
+ */
+export const RECOLOURING_TEMP_DIR = "recolouring/temp";
