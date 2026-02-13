@@ -6,6 +6,7 @@ import authRoutes from "./features/auth/authRoutes.js";
 import recolouringRoute from "./features/recolouring/recolouringRoute.js";
 import sampleRoutes from "./features/sample/sampleRoutes.js";
 import furnitureListRoutes from "./features/furnitureList/furnitureListRoutes.js";
+import arRoute from "./features/ar/arRoute.js";
 
 const app = new Hono();
 app.route("/api/auth", authRoutes);
@@ -18,6 +19,7 @@ app.use(
     }),
 );
 
+app.route("/api/ar", arRoute);
 app.route("/api/recolouring", recolouringRoute);
 app.route("/api", sampleRoutes);
 app.route("/api/furniture", furnitureListRoutes);
@@ -25,7 +27,7 @@ app.route("/api/furniture", furnitureListRoutes);
 serve(
     {
         fetch: app.fetch,
-        port: 3000,
+        port: process.env.PORT ? parseInt(process.env.PORT) : 3000,
     },
     (info) => {
         console.log(`Server is running on http://localhost:${info.port}`);

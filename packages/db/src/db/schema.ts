@@ -1,4 +1,5 @@
-import { InferInsertModel, InferSelectModel, relations, sql } from "drizzle-orm";
+import type { InferInsertModel, InferSelectModel } from "drizzle-orm";
+import { relations, sql } from "drizzle-orm";
 import {
     pgTable,
     text,
@@ -281,21 +282,27 @@ export type newObject3D = InferInsertModel<typeof object3DTable>;
 // =========================================
 // Furniture Recommendation relations
 // =========================================
-export const furnitureCategoryRelations = relations(furnitureCategoryTable, ({ many }) => ({
-    furniture: many(furnitureTable),
-}));
+export const furnitureCategoryRelations = relations(
+    furnitureCategoryTable,
+    ({ many }) => ({
+        furniture: many(furnitureTable),
+    }),
+);
 
-export const furnitureRelations = relations(furnitureTable, ({ one, many }) => ({
-    category: one(furnitureCategoryTable, {
-        fields: [furnitureTable.furnitureCtegoryId],
-        references: [furnitureCategoryTable.id],
+export const furnitureRelations = relations(
+    furnitureTable,
+    ({ one, many }) => ({
+        category: one(furnitureCategoryTable, {
+            fields: [furnitureTable.furnitureCtegoryId],
+            references: [furnitureCategoryTable.id],
+        }),
+        brand: one(brandTable, {
+            fields: [furnitureTable.brandId],
+            references: [brandTable.id],
+        }),
+        skus: many(skuTable),
     }),
-    brand: one(brandTable, {
-        fields: [furnitureTable.brandId],
-        references: [brandTable.id],
-    }),
-    skus: many(skuTable),
-}));
+);
 
 export const skuRelations = relations(skuTable, ({ one, many }) => ({
     furniture: one(furnitureTable, {
@@ -318,12 +325,15 @@ export const retailerRelations = relations(retailerTable, ({ many }) => ({
     skus: many(skuTable),
 }));
 
-export const furnitureImageRelations = relations(furnitureImageTable, ({ one }) => ({
-    sku: one(skuTable, {
-        fields: [furnitureImageTable.skuId],
-        references: [skuTable.id],
+export const furnitureImageRelations = relations(
+    furnitureImageTable,
+    ({ one }) => ({
+        sku: one(skuTable, {
+            fields: [furnitureImageTable.skuId],
+            references: [skuTable.id],
+        }),
     }),
-}));
+);
 
 export const object3DRelations = relations(object3DTable, ({ one }) => ({
     sku: one(skuTable, {
