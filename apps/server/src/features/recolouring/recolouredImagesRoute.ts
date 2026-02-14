@@ -18,8 +18,10 @@ const saveRecolouredImageSchema = v.object({
 });
 
 /**
- * Create a recoloured image record with metadata.
  * POST /api/recoloured-images
+ * Save a recoloured image to S3 and create a record with metadata.
+ * Body: FormData { file: File, sceneId?: string, area?: "wall" | "floor", hexCode?: string, rgbValue?: string }
+ * Response: { record: recoloured_image, url: string }
  */
 recolouredImagesRoute.post("/", sValidator("form", saveRecolouredImageSchema), async (c) => {
     const { file, ...metadata } = c.req.valid("form");
@@ -46,8 +48,9 @@ recolouredImagesRoute.post("/", sValidator("form", saveRecolouredImageSchema), a
 });
 
 /**
- * List the user's recoloured images.
  * GET /api/recoloured-images
+ * List all recoloured images for the authenticated user.
+ * Response: { recolouredImages: recoloured_image[] }
  */
 recolouredImagesRoute.get("/", async (c) => {
     const userId = c.get("jwtPayload").id;
@@ -64,8 +67,9 @@ recolouredImagesRoute.get("/", async (c) => {
 });
 
 /**
- * Get a single recoloured image's details (Pantone codes, metadata) with signed URL.
  * GET /api/recoloured-images/:id
+ * Get a single recoloured image's details (Pantone codes, metadata) with a signed URL.
+ * Response: { record: recoloured_image, url: string }
  */
 recolouredImagesRoute.get("/:id", async (c) => {
     const id = c.req.param("id");
@@ -83,8 +87,9 @@ recolouredImagesRoute.get("/:id", async (c) => {
 });
 
 /**
- * Delete a recoloured image record.
  * DELETE /api/recoloured-images/:id
+ * Delete a recoloured image record and its associated S3 file.
+ * Response: { message: string }
  */
 recolouredImagesRoute.delete("/:id", async (c) => {
     const id = c.req.param("id");
