@@ -8,6 +8,7 @@ import sampleRoutes from "./features/sample/sampleRoutes.js";
 import vbRoutes from "./features/visionboard/vbRoutes.js";
 import furnitureListRoutes from "./features/furnitureList/furnitureListRoutes.js";
 import arRoute from "./features/ar/arRoute.js";
+import recolouredImagesRoute from "./features/recolouring/recolouredImagesRoute.js";
 
 const app = new Hono();
 app.route("/api/auth", authRoutes);
@@ -21,10 +22,11 @@ app.use(
 );
 
 app.route("/api/ar", arRoute);
-app.route("/api/recolouring", recolouringRoute);
-app.route("/api", sampleRoutes);
 app.route("/api/furniture", furnitureListRoutes);
+app.route("/api/recoloured-images", recolouredImagesRoute);
+app.route("/api/recolouring", recolouringRoute);
 app.route("/api/visionboard", vbRoutes);
+app.route("/api", sampleRoutes);
 
 serve(
     {

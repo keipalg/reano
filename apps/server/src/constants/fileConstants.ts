@@ -44,6 +44,12 @@ export const SCREENSHOT_DIR = "screenshots";
 export const VIDEO_DIR = "videos";
 
 /**
+ * Directory for storing recoloured images.
+ */
+
+export const RECOLOURED_IMAGES_DIR = "recoloured-images";
+
+/**
  * Temporary directory for recoloured images pending user save.
  * Files here are cleaned up automatically by an S3 lifecycle rule.
  *
