@@ -1,9 +1,14 @@
 import { Hono } from "hono";
 import { db } from "../../util/dbClient.js";
-import * as v from "valibot";
 import { VbService } from "./vbService.js";
 import { VisionBoardError } from "./vbError.js";
-import { sValidator } from "@hono/standard-validator";
+import {
+    ValidationNewVb,
+    ValidationUpdatedVb,
+    vbValidator,
+    type NewVbInput,
+    type UpdatedVbInput,
+} from "./vbValidation.js";
 
 const vbRoutes = new Hono();
 
@@ -66,20 +71,64 @@ vbRoutes.get("/:id", async (c) => {
 /**
  * Overview: Post a new VisionBoard
  * POST /api/visionboard
- * Body:
- * Response: { visionBoardId }
+ * Body: ValidationNewVb
+ * Response: Newly created VisionBoard with details
  */
-const vbSchema = v.object({
-    userId: v.string(),
-    password: v.string(),
-    name: v.string(),
-    email: v.string(),
-    priceRangePreference: v.optional(v.string()),
-});
-vbRoutes.post("/", sValidator("json", vbSchema), async (c) => {
+vbRoutes.post("/", vbValidator(ValidationNewVb), async (c) => {
     const payload = c.get("jwtPayload");
     if (!payload || !payload.sub) {
         return c.json({ error: "Unauthorized: Missing or invalid token" }, 401);
     }
+
+    const newVbData: NewVbInput = c.req.valid("json");
+
+    const vbService = new VbService(db);
+    try {
+        const newVb = await vbService.createVisionBoard(payload.id, newVbData);
+        return c.json({ visionBoard: newVb });
+    } catch (error) {
+        if (error instanceof VisionBoardError) {
+            console.error("Error creating VisionBoard:", error.message);
+        }
+        return c.json(
+            { error: "Failed to create VisionBoard", details: error },
+            500,
+        );
+    }
 });
+
+/**
+ * Overview: Patch a VisionBoard
+ * Patch /api/visionboard
+ * Body:
+ * Response:
+ */
+vbRoutes.patch("/:id", vbValidator(ValidationUpdatedVb), async (c) => {
+    const payload = c.get("jwtPayload");
+    if (!payload || !payload.sub) {
+        return c.json({ error: "Unauthorized: Missing or invalid token" }, 401);
+    }
+
+    const vbId = c.req.param("id");
+    const updateVbData: UpdatedVbInput = c.req.valid("json");
+
+    const vbService = new VbService(db);
+    try {
+        const updatedVb = await vbService.updateVisionBoard(
+            payload.id,
+            vbId,
+            updateVbData,
+        );
+        return c.json({ visionBoard: updatedVb });
+    } catch (error) {
+        if (error instanceof VisionBoardError) {
+            console.error("Error updating VisionBoard:", error.message);
+        }
+        return c.json(
+            { error: "Failed to update VisionBoard", details: error },
+            500,
+        );
+    }
+});
+
 export default vbRoutes;
