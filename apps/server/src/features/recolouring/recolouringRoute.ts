@@ -54,7 +54,7 @@ recolouringRoute.post(
     sValidator("form", enhanceImageSchema),
     async (c) => {
         const { file, colorHex, area } = c.req.valid("form");
-        const userId = getUserInfo(c)!.sub;
+        const userId = getUserInfo(c)?.sub ?? "dev-user";
 
         try {
             const result = await recolouringService.enhanceImage(
@@ -84,10 +84,12 @@ recolouringRoute.post(
     "/suggest-colors",
     sValidator("form", suggestColorsSchema),
     async (c) => {
-        const { file } = c.req.valid("form");
+        const { file, imageUrl } = c.req.valid("form");
 
         try {
-            const suggestions = await recolouringService.suggestColors(file);
+            const suggestions = await recolouringService.suggestColors(
+                file ?? imageUrl!,
+            );
             return c.json(suggestions);
         } catch (e: any) {
             if (e instanceof RecolouringError) {

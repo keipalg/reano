@@ -40,6 +40,13 @@ export const enhanceImageSchema = v.object({
     area: v.picklist(["wall", "floor"], "area must be 'wall' or 'floor'"),
 });
 
-export const suggestColorsSchema = v.object({
-    file: fileSchema,
-});
+export const suggestColorsSchema = v.pipe(
+    v.object({
+        file: v.optional(fileSchema),
+        imageUrl: v.optional(v.pipe(v.string(), v.minLength(1))),
+    }),
+    v.check(
+        ({ file, imageUrl }) => !!file || !!imageUrl,
+        "Either a file or an imageUrl is required",
+    ),
+);

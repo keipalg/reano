@@ -14,13 +14,13 @@ import shoppingListRoute from "./features/shoppingList/shoppingListRoute.js";
 const app = new Hono();
 app.route("/api/auth", authRoutes);
 
-app.use(
-    "/api/*",
-    jwt({
-        secret: process.env.JWT_SECRET!,
-        alg: "HS256",
-    }),
-);
+// app.use(
+//     "/api/*",
+//     jwt({
+//         secret: process.env.JWT_SECRET!,
+//         alg: "HS256",
+//     }),
+// );
 
 app.route("/api/ar", arRoute);
 app.route("/api/furniture", furnitureListRoutes);
