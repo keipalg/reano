@@ -443,7 +443,6 @@ export type NewRecolouredImage = InferInsertModel<typeof recolouredImageTable>;
 // Shopping List related tables
 // =========================================
 export const shoppingListItemTable = pgTable("shopping_list_item", {
-    // TODO: After sku and scene table is created, add references
     id: uuid("id").primaryKey().defaultRandom(),
     userId: uuid("user_id")
         .notNull()
@@ -453,9 +452,6 @@ export const shoppingListItemTable = pgTable("shopping_list_item", {
     skuId: uuid("sku_id")
         .notNull()
         .references(() => skuTable.id),
-    sceneId: uuid("scene_id")
-        .notNull()
-        .references(() => arSceneTable.id),
     addedAt: timestamp("added_at").defaultNow().notNull(),
     purchasedAt: timestamp("purchased_at"),
     fbPrice: real("fb_price"),

@@ -14,6 +14,7 @@ const recolouringService = new RecolouringService();
 
 /**
  * POST /api/recolouring/generate-masks
+ * Generate wall and floor segmentation masks from an image.
  * Body: FormData with either "file" or "imageUrl" (at least one required)
  *   - "file": used when the user selects a photo from their local device
  *   - "imageUrl": used when the image already exists in the app (e.g. a saved S3 URL)
@@ -41,6 +42,7 @@ recolouringRoute.post(
 
 /**
  * POST /api/recolouring/enhance-image
+ * Apply a colour to a specific area (wall or floor) of an image and return a preview URL.
  * Body: FormData with "file", "colorHex", and "area" fields
  *   - "file": the user always uploads directly from their device (not an app-stored image with a URL)
  * Response: { tempPath: string, url: string }
@@ -73,6 +75,7 @@ recolouringRoute.post(
 
 /**
  * POST /api/recolouring/suggest-colors
+ * Suggest a palette of colours based on the dominant tones in an image.
  * Body: FormData with "file" field
  *   - "file": the user always uploads directly from their device (not an app-stored image with a URL)
  * Response: { colors: string[] } — 5 suggested hex colors
