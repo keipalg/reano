@@ -5,12 +5,6 @@ import {
     sql,
 } from "drizzle-orm";
 import {
-    InferInsertModel,
-    InferSelectModel,
-    relations,
-    sql,
-} from "drizzle-orm";
-import {
     pgTable,
     text,
     uuid,
