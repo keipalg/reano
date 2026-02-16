@@ -8,11 +8,27 @@ import {
     type NeonDbTx,
     type NewVisionBoard,
 } from "@reano/db";
-import { and, eq, inArray, sql } from "drizzle-orm";
-import type { NewVbInput, UpdatedVbInput } from "./vbValidation.js";
+import { and, eq, inArray } from "drizzle-orm";
+import type {
+    AnalysisType,
+    NewVbInput,
+    UpdatedVbInput,
+} from "./vbValidation.js";
+import { openai } from "../../util/openai.js";
+import { createStorage, type IStorageProvider } from "@reano/storage";
+import { SCREENSHOT_DIR } from "../../constants/fileConstants.js";
 
 export class VbService {
-    constructor(private readonly db: NeonDbTx) {}
+    private storage: IStorageProvider;
+
+    constructor(private readonly db: NeonDbTx) {
+        const bucket = process.env.S3_BUCKET;
+        const region = process.env.S3_REGION;
+        if (!bucket || !region) {
+            throw new Error("S3 bucket or region not set");
+        }
+        this.storage = createStorage(bucket, region);
+    }
 
     async getVBList(userId: string) {
         const vbList = await this.db
@@ -102,8 +118,7 @@ export class VbService {
                 keyword: keyword.keyword,
                 x: keyword.x,
                 y: keyword.y,
-                width: keyword.width,
-                height: keyword.height,
+                fontSize: keyword.fontSize,
                 rotation: keyword.rotation,
                 zIndex: keyword.zIndex,
             }));
@@ -138,6 +153,8 @@ export class VbService {
                 }));
                 await tx.insert(vb_room_type).values(newVbRoomTypeInserts);
             }
+
+            return vb.id;
         });
     }
 
@@ -285,8 +302,7 @@ export class VbService {
                                 keyword: keyword.keyword,
                                 x: keyword.x,
                                 y: keyword.y,
-                                width: keyword.width,
-                                height: keyword.height,
+                                fontSize: keyword.fontSize,
                                 rotation: keyword.rotation,
                                 zIndex: keyword.zIndex,
                             })
@@ -306,8 +322,7 @@ export class VbService {
                             keyword: keyword.keyword,
                             x: keyword.x,
                             y: keyword.y,
-                            width: keyword.width,
-                            height: keyword.height,
+                            fontSize: keyword.fontSize,
                             rotation: keyword.rotation,
                             zIndex: keyword.zIndex,
                         }),
@@ -358,5 +373,262 @@ export class VbService {
                 /* Future Feature */
             }
         });
+    }
+
+    async uploadVbScreenshot(
+        userId: string,
+        vbId: string,
+        screenshotFile: File,
+        fileExtension: string,
+    ) {
+        const path = `${SCREENSHOT_DIR}/${userId}/${Date.now()}.${fileExtension}`;
+        const buffer = await screenshotFile.arrayBuffer();
+        console.log("Uploading screenshot to storage with path:", path);
+        await this.storage.upload(path, Buffer.from(buffer), {
+            contentType: screenshotFile.type,
+        });
+        console.log(
+            "Screenshot uploaded successfully, now updating VB record with path:",
+            path,
+        );
+        await this.db
+            .update(vision_board)
+            .set({ screenshotPath: path })
+            .where(
+                and(eq(vision_board.id, vbId), eq(vision_board.userId, userId)),
+            )
+            .returning();
+        const signedUrl = await this.storage.getSignedUrl?.(path);
+
+        return { signedUrl };
+    }
+
+    async analyzeVb(vbId: string, type: AnalysisType) {
+        const signedUrl = await this.getSignedScreenshotUrl(vbId);
+        if (!signedUrl) {
+            throw new Error("Failed to generate signed URL");
+        }
+
+        /* ---------------------- */
+        // Analysis with OpenAI
+        /* ---------------------- */
+        let jsonKeys: string[] = [];
+        let prompt = `
+				This image is part of a "Vision Board".
+				A Vision Board is a collage of inspirational images and words
+				used to help users find furniture that matches their desired style and mood.
+
+				The extracted keywords should be useful for furniture search.
+				Avoid overly abstract words.
+				Focus on style, material, and mood that can be used in product search.
+				`;
+
+        switch (type) {
+            case "colors":
+                jsonKeys = ["colors"];
+                prompt += `Extract the 4 colors from this image and provide their hex codes. 
+					The one of them should be the dominant color which is only one.
+					Return ONLY valid JSON. Do not include explanation. 
+					{ 
+						colors: [
+							{ 
+								"dominant": boolean, 
+								"hexCode": string 
+							}
+						] 
+					}`;
+
+                break;
+
+            case "keywords":
+                jsonKeys = ["keywords", "font"];
+                prompt += `Extract exactly 3 keywords describing:
+					- furniture style
+					- material
+					- overall feeling
+
+					Also suggest one matching font from @expo-google-fonts.
+
+					Return ONLY valid JSON in this format:
+					{
+						"keywords": ["keyword1", "keyword2", "keyword3"],
+						"font": "FontName"
+					}`;
+                break;
+
+            case "title":
+                jsonKeys = ["title"];
+                prompt += `Suggest a short and creative title for a vision board based on the style and feeling of this image.
+						Return ONLY valid JSON in this format:
+						{
+							"title": "Vision Board Title"
+						}
+						`;
+                break;
+
+            case "all":
+                jsonKeys = ["colors", "keywords", "title", "font"];
+                prompt += `
+					Extract exactly 4 colors from this image and provide their hex codes.
+					One must be dominant (dominant: true).
+
+					Extract exactly 3 keywords describing:
+					- furniture style
+					- material
+					- overall feeling
+
+					Suggest a short and creative title for the vision board.
+					Also suggest one matching font from @expo-google-fonts.
+
+					Return ONLY valid JSON in this format:
+					{
+					"colors": [
+						{ "dominant": boolean, "hexCode": string }
+					],
+					"keywords": ["keyword1", "keyword2", "keyword3"],
+					"title": "Vision Board Title",
+					"font": "FontName"
+					}
+					`;
+                break;
+        }
+
+        const response = await openai.responses.create({
+            model: "gpt-4.1-mini",
+            input: [
+                {
+                    role: "user",
+                    content: [
+                        { type: "input_text", text: prompt },
+                        {
+                            type: "input_image",
+                            image_url: signedUrl,
+                            detail: "high",
+                        },
+                    ],
+                },
+            ],
+            text: {
+                format: {
+                    type: "json_schema",
+                    name: "vision_board_analysis",
+                    schema: {
+                        type: "object",
+                        properties: jsonKeys.reduce(
+                            (acc, key) => {
+                                switch (key) {
+                                    case "title":
+                                    case "font":
+                                        acc[key] = { type: "string" };
+                                        break;
+                                    case "keywords":
+                                        acc[key] = {
+                                            type: "array",
+                                            items: { type: "string" },
+                                        };
+                                        break;
+                                    case "colors":
+                                        acc[key] = {
+                                            type: "array",
+                                            items: {
+                                                type: "object",
+                                                properties: {
+                                                    dominant: {
+                                                        type: "boolean",
+                                                    },
+                                                    hexCode: { type: "string" },
+                                                },
+                                                required: [
+                                                    "dominant",
+                                                    "hexCode",
+                                                ],
+                                                additionalProperties: false,
+                                            },
+                                        };
+                                        break;
+                                    default:
+                                        acc[key] = { type: "string" };
+                                }
+                                return acc;
+                            },
+                            {} as Record<string, any>,
+                        ),
+                        required: jsonKeys,
+                        additionalProperties: false,
+                    },
+                },
+            },
+        });
+
+        const text = response.output_text;
+
+        if (!text) {
+            throw new Error("Unexpected OpenAI response format");
+        }
+
+        /* ---------------------- */
+        // Store analysis result in DB
+        /* ---------------------- */
+        const parsed = JSON.parse(text);
+
+        await this.db.transaction(async (tx) => {
+            if (type === "colors" || type === "all") {
+                // First, delete existing colors for this VB
+                await tx.delete(vb_color).where(eq(vb_color.vbId, vbId));
+
+                // Then, insert new colors from the analysis result
+                const newColors = parsed.colors.map((color: any) => ({
+                    vbId,
+                    dominant: color.dominant,
+                    hexCode: color.hexCode,
+                }));
+                await tx.insert(vb_color).values(newColors);
+            }
+            if (type === "keywords" || type === "all") {
+                // First, delete existing keywords for this VB
+                await tx.delete(vb_keyword).where(eq(vb_keyword.vbId, vbId));
+
+                // Then, insert new keywords from the analysis result
+                const newKeywords = parsed.keywords.map(
+                    (keyword: string, index: number) => ({
+                        vbId,
+                        keyword,
+                        x: 0,
+                        y: 0,
+                        width: 100,
+                        height: 50,
+                        rotation: 0,
+                        zIndex: index,
+                    }),
+                );
+                await tx.insert(vb_keyword).values(newKeywords);
+                await tx
+                    .update(vision_board)
+                    .set({ font: parsed.font })
+                    .where(eq(vision_board.id, vbId));
+            }
+            if (type === "title" || type === "all") {
+                await tx
+                    .update(vision_board)
+                    .set({ title: parsed.title })
+                    .where(eq(vision_board.id, vbId));
+            }
+        });
+
+        return { parsed };
+    }
+
+    async getSignedScreenshotUrl(vbId: string) {
+        const ss = await this.db.query.vision_board.findFirst({
+            where: (table, { eq }) => eq(table.id, vbId),
+        });
+        if (ss?.screenshotPath) {
+            const signedUrl = await this.storage.getSignedUrl?.(
+                ss.screenshotPath,
+            );
+            return signedUrl;
+        } else {
+            throw new Error("screenshot not found");
+        }
     }
 }

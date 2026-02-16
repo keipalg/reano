@@ -51,8 +51,7 @@ export const ValidationNewVb = v.object({
             keyword: v.string(),
             x: v.number(),
             y: v.number(),
-            width: v.number(),
-            height: v.number(),
+            fontSize: v.number(),
             rotation: v.number(),
             zIndex: v.number(),
         }),
@@ -132,8 +131,7 @@ export const ValidationUpdatedVb = v.object({
                         keyword: v.string(),
                         x: v.number(),
                         y: v.number(),
-                        width: v.number(),
-                        height: v.number(),
+                        fontSize: v.number(),
                         rotation: v.number(),
                         zIndex: v.number(),
                     }),
@@ -145,8 +143,7 @@ export const ValidationUpdatedVb = v.object({
                         keyword: v.string(),
                         x: v.number(),
                         y: v.number(),
-                        width: v.number(),
-                        height: v.number(),
+                        fontSize: v.number(),
                         rotation: v.number(),
                         zIndex: v.number(),
                     }),
@@ -160,3 +157,12 @@ export const ValidationUpdatedVb = v.object({
 });
 
 export type UpdatedVbInput = v.InferOutput<typeof ValidationUpdatedVb>;
+
+/* VB analysis type */
+export const VBAnalysisTypeList = [
+    "colors",
+    "keywords",
+    "title",
+    "all",
+] as const;
+export type AnalysisType = "colors" | "keywords" | "title" | "all";

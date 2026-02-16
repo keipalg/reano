@@ -5,7 +5,9 @@ import { VisionBoardError } from "./vbError.js";
 import {
     ValidationNewVb,
     ValidationUpdatedVb,
+    VBAnalysisTypeList,
     vbValidator,
+    type AnalysisType,
     type NewVbInput,
     type UpdatedVbInput,
 } from "./vbValidation.js";
@@ -39,6 +41,7 @@ vbRoutes.get("/", async (c) => {
 /**
  * Overview: Get a VisionBoard Detail
  * GET /api/visionboard/:id
+ * :id - VisionBoard ID to retrieve
  * Body: None
  * Response: { visionBoard: { id, title, font, createdAt, updatedAt, colors: VbColor[], images: VbImage[], keywords: VbKeyword[] } }
  */
@@ -71,7 +74,7 @@ vbRoutes.get("/:id", async (c) => {
 /**
  * Overview: Post a new VisionBoard
  * POST /api/visionboard
- * Body: ValidationNewVb
+ * Body:
  * Response: Newly created VisionBoard with details
  */
 vbRoutes.post("/", vbValidator(ValidationNewVb), async (c) => {
@@ -84,8 +87,11 @@ vbRoutes.post("/", vbValidator(ValidationNewVb), async (c) => {
 
     const vbService = new VbService(db);
     try {
-        const newVb = await vbService.createVisionBoard(payload.id, newVbData);
-        return c.json({ visionBoard: newVb });
+        const newVbId = await vbService.createVisionBoard(
+            payload.id,
+            newVbData,
+        );
+        return c.json({ vbId: newVbId });
     } catch (error) {
         if (error instanceof VisionBoardError) {
             console.error("Error creating VisionBoard:", error.message);
@@ -99,7 +105,8 @@ vbRoutes.post("/", vbValidator(ValidationNewVb), async (c) => {
 
 /**
  * Overview: Patch a VisionBoard
- * Patch /api/visionboard
+ * Patch /api/visionboard/:id
+ * :id - VisionBoard ID to update
  * Body:
  * Response:
  */
@@ -126,6 +133,95 @@ vbRoutes.patch("/:id", vbValidator(ValidationUpdatedVb), async (c) => {
         }
         return c.json(
             { error: "Failed to update VisionBoard", details: error },
+            500,
+        );
+    }
+});
+
+/**
+ * Overview:
+ * Post /api/visionboard/:id/screenshot
+ * :id - VisionBoard ID to upload screenshot for
+ * Body: FormData with "screenshot" field containing the image file
+ * Response: { signedUrl } for uploading the screenshot to S3
+ */
+vbRoutes.post("/:id/screenshot", async (c) => {
+    const payload = c.get("jwtPayload");
+    if (!payload || !payload.sub) {
+        return c.json({ error: "Unauthorized: Missing or invalid token" }, 401);
+    }
+    const vbId = c.req.param("id");
+    if (!vbId) {
+        return c.json({ error: "VisionBoard ID is required" }, 400);
+    }
+    const formData = await c.req.formData();
+    const screenshotFile = formData.get("screenshot") as File;
+    if (!screenshotFile) {
+        return c.json({ error: "Screenshot file is required" }, 400);
+    }
+
+    const vbService = new VbService(db);
+    try {
+        const { signedUrl } = await vbService.uploadVbScreenshot(
+            payload.id,
+            vbId,
+            screenshotFile,
+            screenshotFile.name.split(".").pop()!,
+        );
+        return c.json({ signedUrl });
+    } catch (error) {
+        if (error instanceof VisionBoardError) {
+            console.error(
+                "Error uploading VisionBoard screenshot:",
+                error.message,
+            );
+        }
+        return c.json(
+            {
+                error: "Failed to upload VisionBoard screenshot",
+                details: error,
+            },
+            500,
+        );
+    }
+});
+
+/**
+ * Overview: Analyze the image to extract colors, keywords, title,font
+ * Get /api/visionboard/:id/analysis/:type
+ * :id - VisionBoard ID to analyze
+ * :type - Type of analysis to perform ( "colors", "keywords", "title", "all")
+ * Body: None
+ * Response: Analysis result based on the type (e.g., list of colors, keywords, title, font)
+ */
+
+vbRoutes.get("/:id/analysis/:type", async (c) => {
+    const payload = c.get("jwtPayload");
+    if (!payload || !payload.sub) {
+        return c.json({ error: "Unauthorized: Missing or invalid token" }, 401);
+    }
+
+    const vbId = c.req.param("id");
+    if (!vbId) {
+        return c.json({ error: "VisionBoard ID is required" }, 400);
+    }
+
+    const typeParam = c.req.param("type");
+    if (!VBAnalysisTypeList.includes(typeParam as AnalysisType)) {
+        return c.json({ error: "Invalid analysis type" }, 400);
+    }
+    const type: AnalysisType = typeParam as AnalysisType;
+
+    const vbService = new VbService(db);
+    try {
+        const analysisResult = await vbService.analyzeVb(vbId, type);
+        return c.json({ analysis: analysisResult });
+    } catch (error) {
+        if (error instanceof VisionBoardError) {
+            console.error("Error analyzing VisionBoard:", error.message);
+        }
+        return c.json(
+            { error: "Failed to analyze VisionBoard", details: error },
             500,
         );
     }
