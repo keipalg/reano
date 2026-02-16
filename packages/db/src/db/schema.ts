@@ -5,6 +5,12 @@ import {
     sql,
 } from "drizzle-orm";
 import {
+    InferInsertModel,
+    InferSelectModel,
+    relations,
+    sql,
+} from "drizzle-orm";
+import {
     pgTable,
     text,
     uuid,
@@ -286,12 +292,20 @@ export type newObject3D = InferInsertModel<typeof object3DTable>;
 // =========================================
 // Furniture Recommendation relations
 // =========================================
-export const furnitureCategoryRelations = relations(
-    furnitureCategoryTable,
-    ({ many }) => ({
-        furniture: many(furnitureTable),
+export const roomTypeRelations = relations(roomTypeTable, ({ many }) => ({
+    roomFurniture: many(roomFurnitureTable),
+}));
+
+export const roomFurnitureRelations = relations(roomFurnitureTable, ({ one }) => ({
+    roomType: one(roomTypeTable, {
+        fields: [roomFurnitureTable.roomId],
+        references: [roomTypeTable.id],
     }),
-);
+    furnitureCategory: one(furnitureCategoryTable, {
+        fields: [roomFurnitureTable.furnitureId],
+        references: [furnitureCategoryTable.id],
+    }),
+}));
 
 export const furnitureRelations = relations(
     furnitureTable,

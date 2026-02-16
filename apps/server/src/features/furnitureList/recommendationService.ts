@@ -11,6 +11,7 @@ import {
     isNull,
     isNotNull,
 } from "@reano/db";
+import { RecommendationError } from "./recommendationError.js";
 import {
     buildSkuDescription,
     buildVisionBoardDescription,
@@ -95,7 +96,7 @@ export class RecommendationService {
         //Fetch vision board with related data
         const vbData = await this.fetchVisionBoardData(visionBoardId);
         if (!vbData) {
-            throw new Error(`Vision board ${visionBoardId} not found`);
+            throw new RecommendationError(`Vision board ${visionBoardId} not found`);
         }
 
         //Build text description and generate embedding
