@@ -127,13 +127,13 @@ describe("RecommendationService", () => {
             const fakeVbEmbedding = [0.5, 0.5];
             vi.mocked(generateEmbedding).mockResolvedValue(fakeVbEmbedding);
 
-            // whereCallCount tracks: 1=vb query, 2=keywords, 3=colors, 4=roomTypes, 5=skus query
+            // whereCallCount tracks: 1=vb query, 2=keywords, 3=colors, 4=skus query
             let whereCallCount = 0;
             const mockDb = createMockDb();
             mockDb.where.mockImplementation(() => {
                 whereCallCount++;
                 if (whereCallCount === 1) return Promise.resolve([vbRow]);
-                if (whereCallCount <= 4) return Promise.resolve([]);
+                if (whereCallCount <= 3) return Promise.resolve([]);
                 // SKU query returns empty
                 return Promise.resolve([]);
             });
@@ -166,9 +166,9 @@ describe("RecommendationService", () => {
             mockDb.where.mockImplementation(() => {
                 whereCallCount++;
                 if (whereCallCount === 1) return Promise.resolve([vbRow]);
-                if (whereCallCount <= 4) return Promise.resolve([]);
+                if (whereCallCount <= 3) return Promise.resolve([]);
                 // SKU query
-                if (whereCallCount === 5) return Promise.resolve(skus);
+                if (whereCallCount === 4) return Promise.resolve(skus);
                 // Upsert calls
                 return Promise.resolve(undefined);
             });
@@ -199,8 +199,8 @@ describe("RecommendationService", () => {
             mockDb.where.mockImplementation(() => {
                 whereCallCount++;
                 if (whereCallCount === 1) return Promise.resolve([vbRow]);
-                if (whereCallCount <= 4) return Promise.resolve([]);
-                if (whereCallCount === 5) return Promise.resolve(skus);
+                if (whereCallCount <= 3) return Promise.resolve([]);
+                if (whereCallCount === 4) return Promise.resolve(skus);
                 return Promise.resolve(undefined);
             });
             mockDb.onConflictDoUpdate.mockResolvedValue(undefined);

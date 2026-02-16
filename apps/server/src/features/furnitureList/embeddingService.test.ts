@@ -78,13 +78,11 @@ describe("embeddingService", () => {
             const result = buildVisionBoardDescription({
                 title: "My Living Room",
                 description: "Cozy and modern living space",
-                styleName: "Scandinavian",
                 keywords: ["cozy", "warm", "natural"],
                 colorHexCodes: ["#FFFFFF", "#8B7355"],
             });
 
             expect(result).toBe(
-                "Interior Design Style: Scandinavian\n" +
                 "Title: My Living Room\n" +
                 "Keywords: cozy, warm, natural\n" +
                 "Colors: #FFFFFF, #8B7355\n" +
@@ -96,13 +94,11 @@ describe("embeddingService", () => {
             const result = buildVisionBoardDescription({
                 title: "Minimal Board",
                 description: "Simple design",
-                styleName: "Modern",
                 keywords: [],
                 colorHexCodes: [],
             });
 
             expect(result).toBe(
-                "Interior Design Style: Modern\n" +
                 "Title: Minimal Board\n" +
                 "Description: Simple design",
             );

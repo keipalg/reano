@@ -1,4 +1,5 @@
 import { type NeonDbTx, type SQL, skuTable, furnitureTable, furnitureCategoryTable, brandTable, retailerTable, furnitureImageTable, object3DTable, eq, and, gte, lte, gt, lt, asc } from "@reano/db";
+import { FurnitureListError } from "./furnitureListError.js";
 
 /**
  * Service for handling furniture list
@@ -7,11 +8,18 @@ export class FurnitureListService {
     constructor(private readonly db: NeonDbTx) {}
 
     /**
-     * Retrieve furniture category list with ascending order by name
+     * Retrieve room types with their associated furniture categories
      */
     async getFurnitureCategories() {
-        return await this.db.query.furnitureCategoryTable.findMany({
-            orderBy: (table, {asc}) => asc(table.name)
+        return await this.db.query.roomTypeTable.findMany({
+            orderBy: (table, {asc}) => asc(table.name),
+            with: {
+                roomFurniture: {
+                    with: {
+                        furnitureCategory: true,
+                    },
+                },
+            },
         });
     }
 
@@ -52,6 +60,10 @@ export class FurnitureListService {
      * @param color - Exact color string to filter by (e.g. "blue", "red")
      */
     async getFurnitureList(categoryId?: string, priceRange?: string, brandId?: string, color?: string) {
+        if (priceRange && !["lower", "average", "higher"].includes(priceRange)) {
+            throw new FurnitureListError("Invalid price range. Must be 'lower', 'average', or 'higher'");
+        }
+
         const conditions: SQL[] = [];
         if (categoryId) {
             conditions.push(eq(furnitureTable.furnitureCtegoryId, categoryId));
@@ -68,19 +80,25 @@ export class FurnitureListService {
             conditions.push(eq(brandTable.id, brandId));
         }
         if (color) {
-            conditions.push(eq(skuTable.color, color));
+            const normalizedColor = color.startsWith("#") ? color : `#${color}`;
+            conditions.push(eq(skuTable.color, normalizedColor));
         }
 
-        return await this.db
-            .select()
-            .from(skuTable)
-            .leftJoin(furnitureTable, eq(skuTable.furnitureId, furnitureTable.id))
-            .leftJoin(furnitureCategoryTable, eq(furnitureTable.furnitureCtegoryId, furnitureCategoryTable.id))
-            .leftJoin(brandTable, eq(furnitureTable.brandId, brandTable.id))
-            .leftJoin(retailerTable, eq(skuTable.retailerId, retailerTable.id))
-            .leftJoin(furnitureImageTable, eq(furnitureImageTable.skuId, skuTable.id))
-            .leftJoin(object3DTable, eq(object3DTable.skuId, skuTable.id))
-            .where(conditions.length > 0 ? and(...conditions) : undefined);
+        try {
+            return await this.db
+                .select()
+                .from(skuTable)
+                .leftJoin(furnitureTable, eq(skuTable.furnitureId, furnitureTable.id))
+                .leftJoin(furnitureCategoryTable, eq(furnitureTable.furnitureCtegoryId, furnitureCategoryTable.id))
+                .leftJoin(brandTable, eq(furnitureTable.brandId, brandTable.id))
+                .leftJoin(retailerTable, eq(skuTable.retailerId, retailerTable.id))
+                .leftJoin(furnitureImageTable, eq(furnitureImageTable.skuId, skuTable.id))
+                .leftJoin(object3DTable, eq(object3DTable.skuId, skuTable.id))
+                .where(conditions.length > 0 ? and(...conditions) : undefined);
+        } catch (error: unknown) {
+            console.error("Error retrieving furniture list:", error);
+            throw new FurnitureListError("Failed to retrieve furniture list");
+        }
     }
 
     /**
@@ -88,19 +106,29 @@ export class FurnitureListService {
      * @param skuId
      */
     async getFurnitureBySkuId(skuId: string) {
-        return await this.db.query.skuTable.findFirst({
-            where: (table, { eq }) => eq(table.id, skuId),
-            with: {
-                furniture: {
-                    with: {
-                        category: true,
-                        brand: true,
+        try {
+            const result = await this.db.query.skuTable.findFirst({
+                where: (table, { eq }) => eq(table.id, skuId),
+                with: {
+                    furniture: {
+                        with: {
+                            category: true,
+                            brand: true,
+                        },
                     },
+                    retailer: true,
+                    images: true,
+                    object3d: true,
                 },
-                retailer: true,
-                images: true,
-                object3d: true,
-            },
-        });
+            });
+            if (!result) {
+                throw new FurnitureListError("SKU not found");
+            }
+            return result;
+        } catch (error: unknown) {
+            if (error instanceof FurnitureListError) throw error;
+            console.error("Error retrieving furniture by SKU ID:", error);
+            throw new FurnitureListError("Failed to retrieve furniture details");
+        }
     }
 }

@@ -1,9 +1,5 @@
-import OpenAI from "openai";
-import "dotenv/config";
-
-const openai = new OpenAI({
-    apiKey: process.env.OPENAI_API_KEY,
-});
+import { openai } from "../../util/openai.js";
+import { EmbeddingError } from "./embeddingError.js";
 
 const EMBEDDING_MODEL = "text-embedding-3-small";
 
@@ -63,12 +59,17 @@ export function buildVisionBoardDescription(data: VisionBoardEmbeddingInput): st
  * @param text - The text to embed
  */
 export async function generateEmbedding(text: string): Promise<number[]> {
-    const response = await openai.embeddings.create({
-        model: EMBEDDING_MODEL,
-        input: text,
-        encoding_format: "float",
-    });
-    return response.data[0].embedding;
+    try {
+        const response = await openai.embeddings.create({
+            model: EMBEDDING_MODEL,
+            input: text,
+            encoding_format: "float",
+        });
+        return response.data[0].embedding;
+    } catch (error: unknown) {
+        console.error("Error generating embedding with OpenAI API:", error);
+        throw new EmbeddingError("Failed to generate embedding with OpenAI API");
+    }
 }
 
 /**
@@ -76,13 +77,18 @@ export async function generateEmbedding(text: string): Promise<number[]> {
  * @param texts - Array of texts to embed
  */
 export async function generateEmbeddingBatch(texts: string[]): Promise<number[][]> {
-    const response = await openai.embeddings.create({
-        model: EMBEDDING_MODEL,
-        input: texts,
-        encoding_format: "float",
-    });
-    // API returns embeddings in same order as input
-    return response.data.map((d) => d.embedding);
+    try {
+        const response = await openai.embeddings.create({
+            model: EMBEDDING_MODEL,
+            input: texts,
+            encoding_format: "float",
+        });
+        // API returns embeddings in same order as input
+        return response.data.map((d) => d.embedding);
+    } catch (error: unknown) {
+        console.error("Error generating batch embeddings with OpenAI API:", error);
+        throw new EmbeddingError("Failed to generate batch embeddings with OpenAI API");
+    }
 }
 
 /**
