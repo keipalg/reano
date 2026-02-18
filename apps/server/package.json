@@ -1,6 +1,7 @@
 {
     "name": "@reano/server",
     "type": "module",
+    "types": "./src/routes.ts",
     "scripts": {
         "dev": "tsx watch src/index.ts",
         "build": "tsc",
@@ -13,6 +14,7 @@
         "@hono/standard-validator": "^0.2.2",
         "@reano/db": "workspace:*",
         "@reano/storage": "workspace:*",
+        "@standard-schema/spec": "^1.1.0",
         "argon2": "^0.44.0",
         "dotenv": "^17.2.3",
         "drizzle-orm": "^0.45.1",
@@ -27,5 +29,8 @@
         "tsx": "^4.7.1",
         "typescript": "^5.8.3",
         "vitest": "^4.0.18"
+    },
+    "exports": {
+        "./routes": "./src/routes.ts"
     }
 }

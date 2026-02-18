@@ -5,10 +5,13 @@
         "strict": true,
         "verbatimModuleSyntax": true,
         "skipLibCheck": true,
+        "declaration": true,
+        "emitDeclarationOnly": true,
         "types": ["node"],
         "jsx": "react-jsx",
         "jsxImportSource": "hono/jsx",
         "outDir": "./dist"
     },
+    "include": ["src/**/*.ts"],
     "exclude": ["node_modules"]
 }

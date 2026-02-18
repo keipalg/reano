@@ -1,9 +1,5 @@
-import {
-    InferInsertModel,
-    InferSelectModel,
-    relations,
-    sql,
-} from "drizzle-orm";
+import type { InferInsertModel, InferSelectModel } from "drizzle-orm";
+import { relations, sql } from "drizzle-orm";
 import {
     pgTable,
     text,
@@ -57,6 +53,20 @@ export const accountTable = pgTable("account", {
 
 export type Account = InferSelectModel<typeof accountTable>;
 export type NewAccount = InferInsertModel<typeof accountTable>;
+
+export const refreshTokenTable = pgTable("refresh_token", {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+        .notNull()
+        .references(() => userTable.id, { onDelete: "cascade" }),
+    tokenHash: text("token_hash").notNull(),
+    expiresAt: timestamp("expires_at").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    revokedAt: timestamp("revoked_at"),
+});
+
+export type RefreshToken = InferSelectModel<typeof refreshTokenTable>;
+export type NewRefreshToken = InferInsertModel<typeof refreshTokenTable>;
 
 // =========================================
 // AR related tables
@@ -290,16 +300,19 @@ export const roomTypeRelations = relations(roomTypeTable, ({ many }) => ({
     roomFurniture: many(roomFurnitureTable),
 }));
 
-export const roomFurnitureRelations = relations(roomFurnitureTable, ({ one }) => ({
-    roomType: one(roomTypeTable, {
-        fields: [roomFurnitureTable.roomId],
-        references: [roomTypeTable.id],
+export const roomFurnitureRelations = relations(
+    roomFurnitureTable,
+    ({ one }) => ({
+        roomType: one(roomTypeTable, {
+            fields: [roomFurnitureTable.roomId],
+            references: [roomTypeTable.id],
+        }),
+        furnitureCategory: one(furnitureCategoryTable, {
+            fields: [roomFurnitureTable.furnitureId],
+            references: [furnitureCategoryTable.id],
+        }),
     }),
-    furnitureCategory: one(furnitureCategoryTable, {
-        fields: [roomFurnitureTable.furnitureId],
-        references: [furnitureCategoryTable.id],
-    }),
-}));
+);
 
 export const furnitureRelations = relations(
     furnitureTable,
