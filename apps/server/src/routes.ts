@@ -8,7 +8,7 @@ import recolouringRoute from "./features/recolouring/recolouringRoute.js";
 import furnitureListRoutes from "./features/furnitureList/furnitureListRoutes.js";
 import vbRoutes from "./features/visionboard/vbRoutes.js";
 import recolouredImagesRoute from "./features/recolouring/recolouredImagesRoute.js";
-import shoppingListRoute from "./features/shoppingList/shoppingListRoute.js";
+import wishListRoute from "./features/wishList/wishListRoute.js";
 
 export const app = new Hono()
     .use(cors())
@@ -25,7 +25,7 @@ export const app = new Hono()
     .route("/api/furniture", furnitureListRoutes)
     .route("/api/recoloured-images", recolouredImagesRoute)
     .route("/api/recolouring", recolouringRoute)
-    .route("/api/shopping-list", shoppingListRoute)
-    .route("/api/visionboard", vbRoutes);
+    .route("/api/visionboard", vbRoutes)
+    .route("/api/wishlist", wishListRoute);
 
 export type AppType = typeof app;

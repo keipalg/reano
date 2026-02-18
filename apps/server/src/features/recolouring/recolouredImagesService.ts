@@ -56,6 +56,7 @@ export class RecolouredImagesService {
         const record = res[0];
 
         const url = await this.storage.getSignedUrl?.(path, { expiresIn: 60 * 60 });
+        console.log("[RecolouredImagesService] Saved recoloured image:", record.id);
         return { record, url };
     }
 
@@ -65,10 +66,12 @@ export class RecolouredImagesService {
      * @returns Array of recoloured image records.
      */
     async getRecolouredImages(userId: string): Promise<RecolouredImage[]> {
-        return db
+        const images = await db
             .select()
             .from(recolouredImageTable)
             .where(eq(recolouredImageTable.userId, userId));
+        console.log("[RecolouredImagesService] Retrieved recoloured images:", images.length, "items");
+        return images;
     }
 
     /**
@@ -92,6 +95,7 @@ export class RecolouredImagesService {
             throw new RecolouredImageError("Recoloured image not found");
 
         const url = await this.storage.getSignedUrl?.(record.path, { expiresIn: 60 * 60 });
+        console.log("[RecolouredImagesService] Retrieved recoloured image:", record.id);
         return { record, url };
     }
 
@@ -113,5 +117,6 @@ export class RecolouredImagesService {
             .returning({ id: recolouredImageTable.id });
         if (res.length === 0)
             throw new RecolouredImageError("Recoloured image not found");
+        console.log("[RecolouredImagesService] Deleted recoloured image:", id);
     }
 }
