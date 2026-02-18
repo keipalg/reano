@@ -182,8 +182,21 @@ export class VbService {
                 updateVBFields.screenshotPath = updateData.screenshotPath;
             }
 
+            // Verify the vision board belongs to this user
+            const existingVb = await tx.query.vision_board.findFirst({
+                where: and(
+                    eq(vision_board.id, vbId),
+                    eq(vision_board.userId, userId),
+                ),
+            });
+            if (!existingVb) {
+                throw new Error(
+                    `Vision board not found or does not belong to user`,
+                );
+            }
+
             if (Object.keys(updateVBFields).length > 0) {
-                await tx
+                const result = await tx
                     .update(vision_board)
                     .set(updateVBFields)
                     .where(
@@ -191,7 +204,11 @@ export class VbService {
                             eq(vision_board.userId, userId),
                             eq(vision_board.id, vbId),
                         ),
-                    );
+                    )
+                    .returning({ id: vision_board.id });
+                console.log("VB update result:", result, "fields:", updateVBFields);
+            } else {
+                console.log("No VB fields to update, updateData keys:", Object.keys(updateData));
             }
             /* ---------------------- */
             // Update vb_color
@@ -372,6 +389,8 @@ export class VbService {
             if (updateData.newRoomTypeNames !== undefined) {
                 /* Future Feature */
             }
+
+            return vbId;
         });
     }
 

@@ -4,6 +4,7 @@ import { RecommendationService } from "./recommendationService.js";
 import { FurnitureListError } from "./furnitureListError.js";
 import { RecommendationError } from "./recommendationError.js";
 import { db } from "../../util/dbClient.js";
+import { vision_board, eq, and } from "@reano/db";
 
 const furnitureListRoutes = new Hono();
 
@@ -68,10 +69,41 @@ furnitureListRoutes.get("/:skuId", async (c) => {
     }
 });
 
+// Route for generating SKU embeddings (run once or when new SKUs are added)
+furnitureListRoutes.post("/embeddings/generate", async (c) => {
+    const recommendationService = new RecommendationService(db);
+    try {
+        const result = await recommendationService.generateSkuEmbeddings();
+        return c.json(result);
+    } catch (e: any) {
+        if (e instanceof RecommendationError) {
+            return c.json({ error: e.message }, 500);
+        }
+        return c.json({ error: e.message }, 500);
+    }
+});
+
 // Route for fetching stored recommendations for a vision board
 furnitureListRoutes.get("/recommendations/:visionBoardId", async (c) => {
-    const recommendationService = new RecommendationService(db);
+    const payload = c.get("jwtPayload");
+    if (!payload || !payload.sub) {
+        return c.json({ error: "Unauthorized: Missing or invalid token" }, 401);
+    }
+
     const visionBoardId = c.req.param("visionBoardId");
+
+    // Verify the vision board belongs to the requesting user
+    const vb = await db.query.vision_board.findFirst({
+        where: and(
+            eq(vision_board.id, visionBoardId),
+            eq(vision_board.userId, payload.id),
+        ),
+    });
+    if (!vb) {
+        return c.json({ error: "Vision board not found" }, 404);
+    }
+
+    const recommendationService = new RecommendationService(db);
     try {
         const result = await recommendationService.getStoredRecommendations(visionBoardId);
         return c.json(result);

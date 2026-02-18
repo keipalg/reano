@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { db } from "../../util/dbClient.js";
 import { VbService } from "./vbService.js";
 import { VisionBoardError } from "./vbError.js";
+import { RecommendationService } from "../furnitureList/recommendationService.js";
 import {
     ValidationNewVb,
     ValidationUpdatedVb,
@@ -91,13 +92,21 @@ vbRoutes.post("/", vbValidator(ValidationNewVb), async (c) => {
             payload.id,
             newVbData,
         );
+
+        // Trigger recommendation generation in the background
+        const recService = new RecommendationService(db);
+        recService.getRecommendations(newVbId).catch((err) => {
+            console.error("Failed to generate recommendations for new VB:", err);
+        });
+
         return c.json({ vbId: newVbId });
     } catch (error) {
-        if (error instanceof VisionBoardError) {
-            console.error("Error creating VisionBoard:", error.message);
-        }
+        console.error("Error creating VisionBoard:", error);
         return c.json(
-            { error: "Failed to create VisionBoard", details: error },
+            {
+                error: "Failed to create VisionBoard",
+                details: error instanceof Error ? error.message : error,
+            },
             500,
         );
     }
@@ -121,18 +130,26 @@ vbRoutes.patch("/:id", vbValidator(ValidationUpdatedVb), async (c) => {
 
     const vbService = new VbService(db);
     try {
-        const updatedVb = await vbService.updateVisionBoard(
+        const updatedVbId = await vbService.updateVisionBoard(
             payload.id,
             vbId,
             updateVbData,
         );
-        return c.json({ visionBoard: updatedVb });
+
+        // Trigger recommendation generation in the background
+        const recService = new RecommendationService(db);
+        recService.getRecommendations(vbId).catch((err) => {
+            console.error("Failed to generate recommendations for updated VB:", err);
+        });
+
+        return c.json({ vbId: updatedVbId });
     } catch (error) {
-        if (error instanceof VisionBoardError) {
-            console.error("Error updating VisionBoard:", error.message);
-        }
+        console.error("Error updating VisionBoard:", error);
         return c.json(
-            { error: "Failed to update VisionBoard", details: error },
+            {
+                error: "Failed to update VisionBoard",
+                details: error instanceof Error ? error.message : error,
+            },
             500,
         );
     }
