@@ -35,11 +35,21 @@ export const enhanceImageSchema = v.object({
     file: fileSchema,
     colorHex: v.pipe(
         v.string(),
-        v.regex(/^#[0-9a-fA-F]{6}$/, "colorHex must be a valid hex color (e.g., #ffbbfc)"),
+        v.regex(
+            /^#[0-9a-fA-F]{6}$/,
+            "colorHex must be a valid hex color (e.g., #ffbbfc)",
+        ),
     ),
     area: v.picklist(["wall", "floor"], "area must be 'wall' or 'floor'"),
 });
 
-export const suggestColorsSchema = v.object({
-    file: fileSchema,
-});
+export const suggestColorsSchema = v.pipe(
+    v.object({
+        file: v.optional(fileSchema),
+        imageUrl: v.optional(v.pipe(v.string(), v.minLength(1))),
+    }),
+    v.check(
+        ({ file, imageUrl }) => !!file || !!imageUrl,
+        "Either a file or an imageUrl is required",
+    ),
+);

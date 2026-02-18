@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ShoppingListError } from "./shoppingListError.js";
-import { ShoppingListService } from "./shoppingListService.js";
+import { WishListError } from "./wishListError.js";
+import { WishListService } from "./wishListService.js";
 
 // ======== Mocks ========================================================
 
@@ -79,20 +79,20 @@ async function getDbMocks() {
 
 // ========================================================================
 
-describe("ShoppingListService", () => {
-    let service: ShoppingListService;
+describe("WishListService", () => {
+    let service: WishListService;
 
     beforeEach(() => {
         vi.clearAllMocks();
-        service = new ShoppingListService();
+        service = new WishListService();
     });
 
-    describe("getShoppingList", () => {
+    describe("getWishList", () => {
         it("returns items for the user", async () => {
             const { mockWhere } = await getDbMocks();
             mockWhere.mockResolvedValue([FAKE_ITEM]);
 
-            const result = await service.getShoppingList(FAKE_USER_ID);
+            const result = await service.getWishList(FAKE_USER_ID);
 
             expect(result).toEqual([FAKE_ITEM]);
         });
@@ -101,13 +101,13 @@ describe("ShoppingListService", () => {
             const { mockWhere } = await getDbMocks();
             mockWhere.mockResolvedValue([]);
 
-            const result = await service.getShoppingList(FAKE_USER_ID);
+            const result = await service.getWishList(FAKE_USER_ID);
 
             expect(result).toEqual([]);
         });
     });
 
-    describe("getShoppingListItem", () => {
+    describe("getWishListItem", () => {
         it("returns the item when found", async () => {
             const { db } = await import("../../util/dbClient.js");
             vi.mocked(db.select).mockReturnValue({
@@ -119,7 +119,7 @@ describe("ShoppingListService", () => {
                 })),
             } as any);
 
-            const result = await service.getShoppingListItem(
+            const result = await service.getWishListItem(
                 FAKE_USER_ID,
                 FAKE_ITEM_ID,
             );
@@ -127,7 +127,7 @@ describe("ShoppingListService", () => {
             expect(result).toEqual(FAKE_ITEM);
         });
 
-        it("throws ShoppingListError when not found", async () => {
+        it("throws WishListError when not found", async () => {
             const { db } = await import("../../util/dbClient.js");
             vi.mocked(db.select).mockReturnValue({
                 from: vi.fn(() => ({
@@ -139,18 +139,18 @@ describe("ShoppingListService", () => {
             } as any);
 
             await expect(
-                service.getShoppingListItem(FAKE_USER_ID, FAKE_ITEM_ID),
-            ).rejects.toThrow(ShoppingListError);
+                service.getWishListItem(FAKE_USER_ID, FAKE_ITEM_ID),
+            ).rejects.toThrow(WishListError);
         });
     });
 
-    describe("addToShoppingList", () => {
+    describe("addToWishList", () => {
         it("inserts a new item when no pending item exists for the sku", async () => {
             const { mockFindFirst, mockReturningInsert } = await getDbMocks();
             mockFindFirst.mockResolvedValue(undefined);
             mockReturningInsert.mockResolvedValue([FAKE_ITEM]);
 
-            const result = await service.addToShoppingList(FAKE_USER_ID, {
+            const result = await service.addToWishList(FAKE_USER_ID, {
                 skuId: FAKE_SKU_ID,
             });
 
@@ -166,7 +166,7 @@ describe("ShoppingListService", () => {
                 { ...FAKE_ITEM, quantity: 3 },
             ]);
 
-            const result = await service.addToShoppingList(FAKE_USER_ID, {
+            const result = await service.addToWishList(FAKE_USER_ID, {
                 skuId: FAKE_SKU_ID,
             });
 
@@ -177,34 +177,34 @@ describe("ShoppingListService", () => {
         });
     });
 
-    describe("removeFromShoppingList", () => {
+    describe("removeFromWishList", () => {
         it("resolves when the item is deleted", async () => {
             const { mockReturningDelete } = await getDbMocks();
             mockReturningDelete.mockResolvedValue([{ id: FAKE_ITEM_ID }]);
 
             await expect(
-                service.removeFromShoppingList(FAKE_USER_ID, FAKE_ITEM_ID),
+                service.removeFromWishList(FAKE_USER_ID, FAKE_ITEM_ID),
             ).resolves.toBeUndefined();
         });
 
-        it("throws ShoppingListError when item is not found", async () => {
+        it("throws WishListError when item is not found", async () => {
             const { mockReturningDelete } = await getDbMocks();
             mockReturningDelete.mockResolvedValue([]);
 
             await expect(
-                service.removeFromShoppingList(FAKE_USER_ID, FAKE_ITEM_ID),
-            ).rejects.toThrow(ShoppingListError);
+                service.removeFromWishList(FAKE_USER_ID, FAKE_ITEM_ID),
+            ).rejects.toThrow(WishListError);
         });
     });
 
-    describe("updateShoppingListItem", () => {
+    describe("updateWishListItem", () => {
         it("returns the updated item with new status", async () => {
             const { mockReturningUpdate } = await getDbMocks();
             mockReturningUpdate.mockResolvedValue([
                 { ...FAKE_ITEM, status: "bought" },
             ]);
 
-            const result = await service.updateShoppingListItem(
+            const result = await service.updateWishListItem(
                 FAKE_USER_ID,
                 FAKE_ITEM_ID,
                 { status: "bought" },
@@ -213,15 +213,15 @@ describe("ShoppingListService", () => {
             expect(result.status).toBe("bought");
         });
 
-        it("throws ShoppingListError when item is not found", async () => {
+        it("throws WishListError when item is not found", async () => {
             const { mockReturningUpdate } = await getDbMocks();
             mockReturningUpdate.mockResolvedValue([]);
 
             await expect(
-                service.updateShoppingListItem(FAKE_USER_ID, FAKE_ITEM_ID, {
+                service.updateWishListItem(FAKE_USER_ID, FAKE_ITEM_ID, {
                     status: "bought",
                 }),
-            ).rejects.toThrow(ShoppingListError);
+            ).rejects.toThrow(WishListError);
         });
     });
 
@@ -240,13 +240,13 @@ describe("ShoppingListService", () => {
             expect(result.quantity).toBe(3);
         });
 
-        it("throws ShoppingListError when item is not found or is bought", async () => {
+        it("throws WishListError when item is not found or is bought", async () => {
             const { mockReturningUpdate } = await getDbMocks();
             mockReturningUpdate.mockResolvedValue([]);
 
             await expect(
                 service.incrementQuantity(FAKE_USER_ID, FAKE_ITEM_ID),
-            ).rejects.toThrow(ShoppingListError);
+            ).rejects.toThrow(WishListError);
         });
     });
 
@@ -281,13 +281,13 @@ describe("ShoppingListService", () => {
             expect(db.delete).toHaveBeenCalled();
         });
 
-        it("throws ShoppingListError when item is not found or is bought", async () => {
+        it("throws WishListError when item is not found or is bought", async () => {
             const { mockFindFirst } = await getDbMocks();
             mockFindFirst.mockResolvedValue(undefined);
 
             await expect(
                 service.decrementQuantity(FAKE_USER_ID, FAKE_ITEM_ID),
-            ).rejects.toThrow(ShoppingListError);
+            ).rejects.toThrow(WishListError);
         });
     });
 });

@@ -41,7 +41,9 @@ export class RecolouringService {
     private async runSegmentation(
         imageUri: string,
     ): Promise<Array<MaskResult>> {
-        console.log("Generating mask with Replicate API...");
+        console.log(
+            "[RecolouringService] Generating mask with Replicate API...",
+        );
         try {
             const output = (await replicate.run(SEGFORMER_MODEL, {
                 input: { image: imageUri },
@@ -71,12 +73,15 @@ export class RecolouringService {
         if (image instanceof File) {
             const buffer = await image.arrayBuffer();
             const base64 = Buffer.from(buffer).toString("base64");
-            imageUri = `data:${image.type};base64,${base64}`;
+            const mimeType = image.type || "image/jpeg";
+            imageUri = `data:${mimeType};base64,${base64}`;
         } else {
             imageUri = image;
         }
 
-        console.log("Processing image for mask generation...");
+        console.log(
+            "[RecolouringService]Processing image for mask generation...",
+        );
         const segments = await this.runSegmentation(imageUri);
 
         const wall = segments.find((s) => s.label === "wall")?.mask ?? null;
@@ -121,7 +126,7 @@ export class RecolouringService {
             `Do NOT change the ${area === "wall" ? "floor" : "wall"}, ceilings, bed, windows, doors, chairs, tables, decorations, or any other parts of the image.`,
         ].join(" ");
 
-        console.log("Sending prompt to OpenAI:", prompt);
+        console.log("[RecolouringService] Sending prompt to OpenAI:", prompt);
 
         const result = await openai.images.edit({
             model: "gpt-image-1.5",
@@ -158,10 +163,16 @@ export class RecolouringService {
      * @param imageFile - The image file from the user's local storage.
      * @returns An object with 5 suggested colors in hex format.
      */
-    async suggestColors(imageFile: File): Promise<{ colors: string[] }> {
-        const imageBuffer = await imageFile.arrayBuffer();
-        const base64 = Buffer.from(imageBuffer).toString("base64");
-        const imageDataUri = `data:${imageFile.type};base64,${base64}`;
+    async suggestColors(image: File | string): Promise<{ colors: string[] }> {
+        let imageDataUri: string;
+        if (image instanceof File) {
+            const imageBuffer = await image.arrayBuffer();
+            const base64 = Buffer.from(imageBuffer).toString("base64");
+            const mimeType = image.type || "image/jpeg";
+            imageDataUri = `data:${mimeType};base64,${base64}`;
+        } else {
+            imageDataUri = image;
+        }
 
         const prompt = [
             `Suggest 5 new colors in hex format for the wall or floor that would match the style of the objects in the room.`,
@@ -170,7 +181,7 @@ export class RecolouringService {
             `Don't add any extra text or explanation, just the colors in the specified format.`,
         ].join(" ");
 
-        console.log("Sending prompt to OpenAI:", prompt);
+        console.log("[RecolouringService] Sending prompt to OpenAI:", prompt);
 
         const response = await openai.chat.completions.create({
             model: "gpt-4o",
