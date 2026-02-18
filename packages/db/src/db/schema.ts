@@ -367,7 +367,10 @@ export const vision_board = pgTable("vision_board", {
     font: text("font").notNull(),
     screenshotPath: text("screenshot_path"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
-    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at")
+        .notNull()
+        .defaultNow()
+        .$onUpdate(() => new Date()),
 });
 export type VisionBoard = InferSelectModel<typeof vision_board>;
 export type NewVisionBoard = InferInsertModel<typeof vision_board>;
@@ -384,7 +387,10 @@ export const vb_keyword = pgTable("vb_keyword", {
     rotation: real("rotation").notNull(),
     zIndex: integer("z_index").notNull(),
     createdAt: timestamp("created_at").notNull().defaultNow(),
-    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at")
+        .notNull()
+        .defaultNow()
+        .$onUpdate(() => new Date()),
 });
 export type VbKeyword = InferSelectModel<typeof vb_keyword>;
 export type NewVbKeyword = InferInsertModel<typeof vb_keyword>;
@@ -397,7 +403,10 @@ export const vb_color = pgTable("vb_color", {
     dominant: boolean("dominant").notNull().default(false),
     hexCode: text("hex_code").notNull(),
     createdAt: timestamp("created_at").notNull().defaultNow(),
-    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at")
+        .notNull()
+        .defaultNow()
+        .$onUpdate(() => new Date()),
 });
 export type VbColor = InferSelectModel<typeof vb_color>;
 export type NewVbColor = InferInsertModel<typeof vb_color>;
@@ -415,7 +424,10 @@ export const vb_image = pgTable("vb_image", {
     rotation: real("rotation").notNull(),
     zIndex: integer("z_index").notNull(),
     createdAt: timestamp("created_at").notNull().defaultNow(),
-    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at")
+        .notNull()
+        .defaultNow()
+        .$onUpdate(() => new Date()),
 });
 export type VbImage = InferSelectModel<typeof vb_image>;
 export type NewVbImage = InferInsertModel<typeof vb_image>;
