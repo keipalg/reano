@@ -1,0 +1,73 @@
+import { useMemo } from "react";
+import { ActivityIndicator, RefreshControl, ScrollView } from "react-native";
+import ThumbnailGrid from "@/components/grid/ThumbnailGrid";
+import { Box } from "@/components/ui/box";
+import { Heading } from "@/components/ui/heading";
+import { Text } from "@/components/ui/text";
+import { HStack } from "@/components/ui/hstack";
+import { useScenes } from "@/hooks/useScenes";
+import { ThumbnailCardProps } from "@/components/cards/ThumbnailCard";
+
+const GalleryScene = () => {
+    const { scenes, isLoading, isSyncing, isOffline, error, refresh } =
+        useScenes();
+
+    const gridItems: ThumbnailCardProps[] = useMemo(() => {
+        return scenes.map((scene) => ({
+            title: scene.title,
+            imageUrl: scene.thumbnailUrl,
+        }));
+    }, [scenes]);
+
+    return (
+        <ScrollView
+            className="flex-1"
+            refreshControl={
+                <RefreshControl
+                    refreshing={isSyncing}
+                    onRefresh={refresh}
+                    tintColor="#000"
+                />
+            }
+        >
+            <Box className="p-4">
+                <Heading className="text-2xl font-bold mb-2">Scenes</Heading>
+                <Text className="text-gray-600 mb-4">
+                    Your saved AR spaces, images, and videos.
+                </Text>
+
+                {isOffline && (
+                    <Box className="bg-yellow-100 p-3 rounded-md mb-4">
+                        <Text className="text-yellow-800 text-sm">
+                            You&apos;re offline. Showing cached scenes.
+                        </Text>
+                    </Box>
+                )}
+
+                {error && (
+                    <Box className="bg-red-100 p-3 rounded-md mb-4">
+                        <Text className="text-red-800 text-sm">{error}</Text>
+                    </Box>
+                )}
+
+                {isLoading ? (
+                    <HStack className="justify-center py-8">
+                        <ActivityIndicator size="large" />
+                    </HStack>
+                ) : scenes.length === 0 ? (
+                    <Box className="py-12 items-center">
+                        <Text className="text-gray-500 text-center">
+                            No scenes yet. Create your first AR scene!
+                        </Text>
+                    </Box>
+                ) : (
+                    <>
+                        <ThumbnailGrid items={gridItems} columns={2} />
+                    </>
+                )}
+            </Box>
+        </ScrollView>
+    );
+};
+
+export default GalleryScene;

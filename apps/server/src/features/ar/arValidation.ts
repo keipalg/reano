@@ -22,6 +22,10 @@ export const videoParamsSchema = v.object({
     videoId: v.pipe(v.string(), v.uuid()),
 });
 
+export const sceneParamsSchema = v.object({
+    sceneId: v.pipe(v.string(), v.uuid()),
+});
+
 // =========================================
 // Request Body Validation Schemas for AR Routes
 // =========================================
@@ -57,6 +61,20 @@ export const postVideoSchema = v.object({
         ),
         v.check(
             (file) => ALLOWED_VIDEO_TYPES.includes(file.type),
+            "Invalid file type",
+        ),
+    ),
+});
+
+export const postSceneThumbnailSchema = v.object({
+    file: v.pipe(
+        v.custom<File>((file) => file instanceof File, "Data must be a file"),
+        v.check(
+            (file) => file.size <= MAX_IMAGE_SIZE,
+            `File size must be less than ${MAX_IMAGE_SIZE / 1024 / 1024}MB`,
+        ),
+        v.check(
+            (file) => ALLOWED_IMAGE_TYPES.includes(file.type),
             "Invalid file type",
         ),
     ),
