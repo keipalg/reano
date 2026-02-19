@@ -49,6 +49,10 @@ export default function RootLayout() {
                             name="(tabs)"
                             options={{ headerShown: false }}
                         />
+                        <Stack.Screen
+                            name="recolouring/index"
+                            options={{ title: "Recolour Your Space" }}
+                        />
                     </Stack.Protected>
                 </Stack>
             </QueryClientProvider>
