@@ -22,6 +22,7 @@
         "@react-navigation/elements": "^2.6.3",
         "@react-navigation/native": "^7.1.8",
         "@reano/server": "workspace:*",
+        "@shopify/react-native-skia": "2.2.12",
         "@tanstack/react-query": "^5.90.21",
         "expo": "~54.0.31",
         "expo-constants": "~18.0.13",
