@@ -1,11 +1,21 @@
 import { type NeonDbTx, type SQL, skuTable, furnitureTable, furnitureCategoryTable, brandTable, retailerTable, furnitureImageTable, object3DTable, eq, and, gte, lte, gt, lt, asc } from "@reano/db";
+import { createStorage, type IStorageProvider } from "@reano/storage";
 import { FurnitureListError } from "./furnitureListError.js";
 
 /**
  * Service for handling furniture list
  */
 export class FurnitureListService {
-    constructor(private readonly db: NeonDbTx) {}
+    private storage: IStorageProvider;
+
+    constructor(private readonly db: NeonDbTx) {
+        const bucket = process.env.S3_BUCKET;
+        const region = process.env.S3_REGION;
+        if (!bucket || !region) {
+            throw new Error("S3 bucket or region not set");
+        }
+        this.storage = createStorage(bucket, region);
+    }
 
     /**
      * Retrieve room types with their associated furniture categories
@@ -85,7 +95,7 @@ export class FurnitureListService {
         }
 
         try {
-            return await this.db
+            const rows = await this.db
                 .select()
                 .from(skuTable)
                 .leftJoin(furnitureTable, eq(skuTable.furnitureId, furnitureTable.id))
@@ -95,6 +105,27 @@ export class FurnitureListService {
                 .leftJoin(furnitureImageTable, eq(furnitureImageTable.skuId, skuTable.id))
                 .leftJoin(object3DTable, eq(object3DTable.skuId, skuTable.id))
                 .where(conditions.length > 0 ? and(...conditions) : undefined);
+
+            const withTimeout = <T>(promise: Promise<T>, ms: number): Promise<T> =>
+                Promise.race([promise, new Promise<T>((_, reject) => setTimeout(() => reject(new Error("timeout")), ms))]);
+
+            return await Promise.all(
+                rows.map(async (row) => {
+                    if (!row.furniture_image) return row;
+                    try {
+                        const signedUrl = await withTimeout(
+                            this.storage.getSignedUrl!(row.furniture_image.path, { expiresIn: 60 * 60 }),
+                            5000,
+                        );
+                        return {
+                            ...row,
+                            furniture_image: { ...row.furniture_image, path: signedUrl ?? row.furniture_image.path },
+                        };
+                    } catch {
+                        return row;
+                    }
+                }),
+            );
         } catch (error: unknown) {
             console.error("Error retrieving furniture list:", error);
             throw new FurnitureListError("Failed to retrieve furniture list");
