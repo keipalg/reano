@@ -36,6 +36,21 @@ Client only:
 pnpm --filter @reano/client start
 ```
 
+#### Development (VS Code Tasks)
+You can launch the dev server and client via VS Code tasks (defined in [.vscode/tasks.json](.vscode/tasks.json)):
+
+- Run both services at once:
+  - Command Palette → `Tasks: Run Task` → select **Start All Reano Dev Services**
+  - This runs the compound task that depends on **Run Reano Dev Server** and **Run Reano Dev Client (Expo)**.
+  - You can also use a Keyboard shortcut (<kbd>Shift</kbd> + <kbd>Command</kbd> + <kbd>B</kbd> on Mac by default) to start this task.
+
+- Run individually:
+  - Command Palette → `Tasks: Run Task` → select **Run Reano Dev Server** or **Run Reano Dev Client (Expo)**.
+
+- Stop tasks:
+  - Terminal → `Task` panel → click the stop button for the running task.
+
+
 ## Project structure
 
 ```
