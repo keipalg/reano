@@ -53,6 +53,10 @@ export default function RootLayout() {
                             name="recolouring/index"
                             options={{ title: "Recolour Your Space" }}
                         />
+                        <Stack.Screen
+                            name="recolouring/select-surface"
+                            options={{ title: "Select Surface" }}
+                        />
                     </Stack.Protected>
                 </Stack>
             </QueryClientProvider>
