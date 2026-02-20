@@ -1,12 +1,16 @@
-import { Stack } from "expo-router";
+import {
+    RethinkSans_600SemiBold,
+    useFonts,
+} from "@expo-google-fonts/rethink-sans";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { useAuthStore } from "../store/authStore";
+import { Stack } from "expo-router";
 import { useEffect } from "react";
 import { Text } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 import { GluestackUIProvider } from "@/components/ui/gluestack-ui-provider";
 import "@/global.css";
+import { useAuthStore } from "../store/authStore";
 
 const queryClient = new QueryClient();
 
@@ -14,12 +18,13 @@ export default function RootLayout() {
     const isLoggedIn = useAuthStore((state) => state.isLoggedIn);
     const isLoading = useAuthStore((state) => state.isLoading);
     const loadAuth = useAuthStore((state) => state.loadAuth);
+    const [fontsLoaded] = useFonts({ RethinkSans_600SemiBold });
 
     useEffect(() => {
         loadAuth();
     }, [loadAuth]);
 
-    if (isLoading) {
+    if (isLoading || !fontsLoaded) {
         return (
             <GestureHandlerRootView style={{ flex: 1 }}>
                 <GluestackUIProvider mode="light">
@@ -62,8 +67,12 @@ export default function RootLayout() {
                                 options={{ title: "Select Surface" }}
                             />
                             <Stack.Screen
-                                name="tempFurnitureList"
+                                name="furniture/index"
                                 options={{ title: "Furniture List" }}
+                            />
+                            <Stack.Screen
+                                name="furniture/[id]"
+                                options={{ headerShown: false }}
                             />
                         </Stack.Protected>
                     </Stack>

@@ -7,16 +7,9 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { BottomSheetDragIndicator } from "@/components/ui/bottomsheet";
 import { Text } from "@/components/ui/text";
 import { useAuthStore } from "@/store/authStore";
-import createClient from "@/utils/honoClient";
+import { fetchFurnitureList } from "@/utils/furnitureApi";
 import FurnitureCard from "./furnitureCard";
 import type { FurnitureItem } from "./types";
-
-const fetchFurnitureList = async (token: string) => {
-    const client = createClient(token);
-    const res = await client.api.furniture.$get({ query: {} });
-    if (!res.ok) throw new Error("Failed to fetch furniture list");
-    return (await res.json()) as FurnitureItem[];
-};
 
 export default function FurnitureListBottomSheet() {
     const bottomSheetRef = useRef<GorhomBottomSheet>(null);
