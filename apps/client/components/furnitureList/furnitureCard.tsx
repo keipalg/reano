@@ -1,19 +1,30 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { Image, Pressable, View } from "react-native";
+import { Image } from "expo-image";
+import { useRouter } from "expo-router";
+import { Pressable, View } from "react-native";
 
 import { Text } from "@/components/ui/text";
+import { useFurnitureStore } from "@/store/furnitureStore";
 import type { FurnitureItem } from "./types";
 
 export default function FurnitureCard({ item }: { item: FurnitureItem }) {
-    const name = item.furniture?.name ?? item.sku.name;
+    const router = useRouter();
+    const setSelectedItem = useFurnitureStore((state) => state.setSelectedItem);
+
+    const name = item.sku.name;
     const category = item.furniture_category?.name ?? "";
     const price = item.sku.price
         ? `$${parseFloat(item.sku.price).toFixed(2)}`
         : "";
 
+    function handlePress() {
+        setSelectedItem(item);
+        router.push(`/furniture/${item.sku.id}`);
+    }
+
     return (
         <View style={{ flex: 1, margin: 8 }}>
-            <Pressable>
+            <Pressable onPress={handlePress}>
                 {/* Image area */}
                 <View
                     style={{
@@ -24,11 +35,12 @@ export default function FurnitureCard({ item }: { item: FurnitureItem }) {
                         overflow: "hidden",
                     }}
                 >
-                    {item.furniture_image?.path ? (
+                    {item.images[0]?.path ? (
                         <Image
-                            source={{ uri: item.furniture_image.path }}
+                            source={item.images[0].path}
                             style={{ width: "100%", height: "100%" }}
-                            resizeMode="cover"
+                            contentFit="cover"
+                            transition={150}
                         />
                     ) : null}
                     <Pressable className="absolute bottom-2 right-2">

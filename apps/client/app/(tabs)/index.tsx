@@ -5,7 +5,7 @@ import { Text } from "@/components/ui/text";
 import { Heading } from "@/components/ui/heading";
 import { VStack } from "@/components/ui/vstack";
 import { useAuthStore } from "../../store/authStore";
-import FeatureCard from "@/components/cards/FeatureCard";
+import FeatureCard from "@/components/common/cards/FeatureCard";
 
 export default function Index() {
     const name = useAuthStore((state) => state.user?.name);
@@ -25,8 +25,8 @@ export default function Index() {
                 />
             </VStack>
 
-            {/* TODO: After AR screen is ready, tempFurnitureList.tsx has to be removed */}
-            <Link href="/tempFurnitureList" asChild>
+            {/* TODO: After AR screen is ready, furniture/index.tsx has to be removed */}
+            <Link href="/furniture" asChild>
                 <Pressable>
                     <Text>Browse Furniture</Text>
                 </Pressable>

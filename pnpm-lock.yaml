@@ -17,6 +17,9 @@ importers:
 
   apps/client:
     dependencies:
+      '@expo-google-fonts/rethink-sans':
+        specifier: ^0.4.2
+        version: 0.4.2
       '@expo/html-elements':
         specifier: ^0.10.1
         version: 0.10.1
@@ -1492,6 +1495,9 @@ packages:
   '@eslint/plugin-kit@0.4.1':
     resolution: {integrity: sha512-43/qtrDUokr7LJqoF2c3+RInu/t4zfrpYdoSDfYyhg52rwLV6TnOvdG4fXm7IkSB3wErkcmJS9iEhjVtOSEjjA==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
+
+  '@expo-google-fonts/rethink-sans@0.4.2':
+    resolution: {integrity: sha512-H7RYB9C0tWhOrycfPr8vHg3O01hSmVWlozou3fbOZF9XWO5R5vrKfzW1VvS/pWvRzcOkBrn3QEJVNxWRMxRxvg==}
 
   '@expo/cli@54.0.21':
     resolution: {integrity: sha512-L/FdpyZDsg/Nq6xW6kfiyF9DUzKfLZCKFXEVZcDqCNar6bXxQVotQyvgexRvtUF5nLinuT/UafLOdC3FUALUmA==}
@@ -8443,6 +8449,8 @@ snapshots:
     dependencies:
       '@eslint/core': 0.17.0
       levn: 0.4.1
+
+  '@expo-google-fonts/rethink-sans@0.4.2': {}
 
   '@expo/cli@54.0.21(expo-router@6.0.22)(expo@54.0.31)(react-native@0.81.5(@babel/core@7.28.6)(@types/react@19.1.17)(react@19.1.0))':
     dependencies:

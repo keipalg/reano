@@ -109,21 +109,41 @@ export class FurnitureListService {
             const withTimeout = <T>(promise: Promise<T>, ms: number): Promise<T> =>
                 Promise.race([promise, new Promise<T>((_, reject) => setTimeout(() => reject(new Error("timeout")), ms))]);
 
+            // Group rows by sku.id, collecting all images per SKU.
+            type ImageRow = { id: string; skuId: string; path: string; createdAt: Date; updatedAt: Date };
+            type GroupedItem = Omit<(typeof rows)[0], "furniture_image"> & { images: ImageRow[] };
+
+            const grouped = new Map<string, GroupedItem>();
+            for (const row of rows) {
+                const existing = grouped.get(row.sku.id);
+                if (existing) {
+                    if (row.furniture_image) existing.images.push(row.furniture_image);
+                } else {
+                    const { furniture_image, ...rest } = row;
+                    grouped.set(row.sku.id, {
+                        ...rest,
+                        images: furniture_image ? [furniture_image] : [],
+                    });
+                }
+            }
+
+            // Sign all image paths in parallel.
             return await Promise.all(
-                rows.map(async (row) => {
-                    if (!row.furniture_image) return row;
-                    try {
-                        const signedUrl = await withTimeout(
-                            this.storage.getSignedUrl!(row.furniture_image.path, { expiresIn: 60 * 60 }),
-                            5000,
-                        );
-                        return {
-                            ...row,
-                            furniture_image: { ...row.furniture_image, path: signedUrl ?? row.furniture_image.path },
-                        };
-                    } catch {
-                        return row;
-                    }
+                [...grouped.values()].map(async (item) => {
+                    const signedImages = await Promise.all(
+                        item.images.map(async (img) => {
+                            try {
+                                const signedUrl = await withTimeout(
+                                    this.storage.getSignedUrl!(img.path, { expiresIn: 60 * 60 }),
+                                    5000,
+                                );
+                                return { ...img, path: signedUrl ?? img.path };
+                            } catch {
+                                return img;
+                            }
+                        }),
+                    );
+                    return { ...item, images: signedImages };
                 }),
             );
         } catch (error: unknown) {

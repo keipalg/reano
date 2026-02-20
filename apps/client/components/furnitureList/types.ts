@@ -46,13 +46,13 @@ export type FurnitureItem = {
         createdAt: string;
         updatedAt: string;
     } | null;
-    furniture_image: {
+    images: {
         id: string;
         skuId: string;
         path: string;
         createdAt: string;
         updatedAt: string;
-    } | null;
+    }[];
     object_3d: {
         id: string;
         skuId: string;
