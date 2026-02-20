@@ -13,235 +13,261 @@ import {
     type UpdatedVbInput,
 } from "./vbValidation.js";
 
-const vbRoutes = new Hono();
-
-/**
- * Overview: Get a VisionBoard List
- * GET /api/visionboard
- * Body: None
- * Response: { visionBoardList }
- */
-vbRoutes.get("/", async (c) => {
-    const payload = c.get("jwtPayload");
-    if (!payload || !payload.sub) {
-        return c.json({ error: "Unauthorized: Missing or invalid token" }, 401);
-    }
-
-    const vbService = new VbService(db);
-    try {
-        const vbList = await vbService.getVBList(payload.id);
-        return c.json({ visionBoards: vbList });
-    } catch (error) {
-        if (error instanceof VisionBoardError) {
-            console.error("Error retrieving VisionBoard list:", error.message);
-        }
-        return c.json({ error: "Failed to retrieve VisionBoard list" }, 500);
-    }
-});
-
-/**
- * Overview: Get a VisionBoard Detail
- * GET /api/visionboard/:id
- * :id - VisionBoard ID to retrieve
- * Body: None
- * Response: { visionBoard: { id, title, font, createdAt, updatedAt, colors: VbColor[], images: VbImage[], keywords: VbKeyword[] } }
- */
-vbRoutes.get("/:id", async (c) => {
-    const payload = c.get("jwtPayload");
-    if (!payload || !payload.sub) {
-        return c.json({ error: "Unauthorized: Missing or invalid token" }, 401);
-    }
-
-    const vbId = c.req.param("id");
-    if (!vbId) {
-        return c.json({ error: "VisionBoard ID is required" }, 400);
-    }
-
-    const vbService = new VbService(db);
-    try {
-        const vbDetail = await vbService.getVisionBoard(payload.id, vbId);
-        return c.json({ visionBoard: vbDetail });
-    } catch (error) {
-        if (error instanceof VisionBoardError) {
-            console.error(
-                "Error retrieving VisionBoard detail:",
-                error.message,
+const vbRoutes = new Hono()
+    /**
+     * Overview: Get a VisionBoard List
+     * GET /api/visionboard
+     * Body: None
+     * Response: { visionBoardList }
+     */
+    .get("/", async (c) => {
+        const payload = c.get("jwtPayload");
+        if (!payload || !payload.sub) {
+            return c.json(
+                { error: "Unauthorized: Missing or invalid token" },
+                401,
             );
         }
-        return c.json({ error: "Failed to retrieve VisionBoard detail" }, 500);
-    }
-});
 
-/**
- * Overview: Post a new VisionBoard
- * POST /api/visionboard
- * Body:
- * Response: Newly created VisionBoard with details
- */
-vbRoutes.post("/", vbValidator(ValidationNewVb), async (c) => {
-    const payload = c.get("jwtPayload");
-    if (!payload || !payload.sub) {
-        return c.json({ error: "Unauthorized: Missing or invalid token" }, 401);
-    }
-
-    const newVbData: NewVbInput = c.req.valid("json");
-
-    const vbService = new VbService(db);
-    try {
-        const newVbId = await vbService.createVisionBoard(
-            payload.id,
-            newVbData,
-        );
-
-        // Trigger recommendation generation in the background
-        const recService = new RecommendationService(db);
-        recService.getRecommendations(newVbId).catch((err) => {
-            console.error("Failed to generate recommendations for new VB:", err);
-        });
-
-        return c.json({ vbId: newVbId });
-    } catch (error) {
-        console.error("Error creating VisionBoard:", error);
-        return c.json(
-            {
-                error: "Failed to create VisionBoard",
-                details: error instanceof Error ? error.message : error,
-            },
-            500,
-        );
-    }
-});
-
-/**
- * Overview: Patch a VisionBoard
- * Patch /api/visionboard/:id
- * :id - VisionBoard ID to update
- * Body:
- * Response:
- */
-vbRoutes.patch("/:id", vbValidator(ValidationUpdatedVb), async (c) => {
-    const payload = c.get("jwtPayload");
-    if (!payload || !payload.sub) {
-        return c.json({ error: "Unauthorized: Missing or invalid token" }, 401);
-    }
-
-    const vbId = c.req.param("id");
-    const updateVbData: UpdatedVbInput = c.req.valid("json");
-
-    const vbService = new VbService(db);
-    try {
-        const updatedVbId = await vbService.updateVisionBoard(
-            payload.id,
-            vbId,
-            updateVbData,
-        );
-
-        // Trigger recommendation generation in the background
-        const recService = new RecommendationService(db);
-        recService.getRecommendations(vbId).catch((err) => {
-            console.error("Failed to generate recommendations for updated VB:", err);
-        });
-
-        return c.json({ vbId: updatedVbId });
-    } catch (error) {
-        console.error("Error updating VisionBoard:", error);
-        return c.json(
-            {
-                error: "Failed to update VisionBoard",
-                details: error instanceof Error ? error.message : error,
-            },
-            500,
-        );
-    }
-});
-
-/**
- * Overview:
- * Post /api/visionboard/:id/screenshot
- * :id - VisionBoard ID to upload screenshot for
- * Body: FormData with "screenshot" field containing the image file
- * Response: { signedUrl } for uploading the screenshot to S3
- */
-vbRoutes.post("/:id/screenshot", async (c) => {
-    const payload = c.get("jwtPayload");
-    if (!payload || !payload.sub) {
-        return c.json({ error: "Unauthorized: Missing or invalid token" }, 401);
-    }
-    const vbId = c.req.param("id");
-    if (!vbId) {
-        return c.json({ error: "VisionBoard ID is required" }, 400);
-    }
-    const formData = await c.req.formData();
-    const screenshotFile = formData.get("screenshot") as File;
-    if (!screenshotFile) {
-        return c.json({ error: "Screenshot file is required" }, 400);
-    }
-
-    const vbService = new VbService(db);
-    try {
-        const { signedUrl } = await vbService.uploadVbScreenshot(
-            payload.id,
-            vbId,
-            screenshotFile,
-            screenshotFile.name.split(".").pop()!,
-        );
-        return c.json({ signedUrl });
-    } catch (error) {
-        if (error instanceof VisionBoardError) {
-            console.error(
-                "Error uploading VisionBoard screenshot:",
-                error.message,
+        const vbService = new VbService(db);
+        try {
+            const vbList = await vbService.getVBList(payload.id);
+            return c.json({ visionBoards: vbList });
+        } catch (error) {
+            console.error("Error retrieving VisionBoard list:", error);
+            if (error instanceof VisionBoardError) {
+                console.error(
+                    "Error retrieving VisionBoard list:",
+                    error.message,
+                );
+            }
+            return c.json(
+                { error: "Failed to retrieve VisionBoard list" },
+                500,
             );
         }
-        return c.json(
-            {
-                error: "Failed to upload VisionBoard screenshot",
-                details: error,
-            },
-            500,
-        );
-    }
-});
-
-/**
- * Overview: Analyze the image to extract colors, keywords, title,font
- * Get /api/visionboard/:id/analysis/:type
- * :id - VisionBoard ID to analyze
- * :type - Type of analysis to perform ( "colors", "keywords", "title", "all")
- * Body: None
- * Response: Analysis result based on the type (e.g., list of colors, keywords, title, font)
- */
-
-vbRoutes.get("/:id/analysis/:type", async (c) => {
-    const payload = c.get("jwtPayload");
-    if (!payload || !payload.sub) {
-        return c.json({ error: "Unauthorized: Missing or invalid token" }, 401);
-    }
-
-    const vbId = c.req.param("id");
-    if (!vbId) {
-        return c.json({ error: "VisionBoard ID is required" }, 400);
-    }
-
-    const typeParam = c.req.param("type");
-    if (!VBAnalysisTypeList.includes(typeParam as AnalysisType)) {
-        return c.json({ error: "Invalid analysis type" }, 400);
-    }
-    const type: AnalysisType = typeParam as AnalysisType;
-
-    const vbService = new VbService(db);
-    try {
-        const analysisResult = await vbService.analyzeVb(vbId, type);
-        return c.json({ analysis: analysisResult });
-    } catch (error) {
-        if (error instanceof VisionBoardError) {
-            console.error("Error analyzing VisionBoard:", error.message);
+    })
+    /**
+     * Overview: Get a VisionBoard Detail
+     * GET /api/visionboard/:id
+     * :id - VisionBoard ID to retrieve
+     * Body: None
+     * Response: { visionBoard: { id, title, font, createdAt, updatedAt, colors: VbColor[], images: VbImage[], keywords: VbKeyword[] } }
+     */
+    .get("/:id", async (c) => {
+        const payload = c.get("jwtPayload");
+        if (!payload || !payload.sub) {
+            return c.json(
+                { error: "Unauthorized: Missing or invalid token" },
+                401,
+            );
         }
-        return c.json(
-            { error: "Failed to analyze VisionBoard", details: error },
-            500,
-        );
-    }
-});
 
+        const vbId = c.req.param("id");
+        if (!vbId) {
+            return c.json({ error: "VisionBoard ID is required" }, 400);
+        }
+
+        const vbService = new VbService(db);
+        try {
+            const vbDetail = await vbService.getVisionBoard(payload.id, vbId);
+            return c.json({ visionBoard: vbDetail });
+        } catch (error) {
+            if (error instanceof VisionBoardError) {
+                console.error(
+                    "Error retrieving VisionBoard detail:",
+                    error.message,
+                );
+            }
+            return c.json(
+                { error: "Failed to retrieve VisionBoard detail" },
+                500,
+            );
+        }
+    })
+    /**
+     * Overview: Post a new VisionBoard
+     * POST /api/visionboard
+     * Body:
+     * Response: Newly created VisionBoard with details
+     */
+    .post("/", vbValidator(ValidationNewVb), async (c) => {
+        const payload = c.get("jwtPayload");
+        if (!payload || !payload.sub) {
+            return c.json(
+                { error: "Unauthorized: Missing or invalid token" },
+                401,
+            );
+        }
+
+        const newVbData: NewVbInput = c.req.valid("json");
+
+        const vbService = new VbService(db);
+        try {
+            const newVbId = await vbService.createVisionBoard(
+                payload.id,
+                newVbData,
+            );
+
+            // Trigger recommendation generation in the background
+            const recService = new RecommendationService(db);
+            recService.getRecommendations(newVbId).catch((err) => {
+                console.error(
+                    "Failed to generate recommendations for new VB:",
+                    err,
+                );
+            });
+
+            return c.json({ vbId: newVbId });
+        } catch (error) {
+            console.error("Error creating VisionBoard:", error);
+            return c.json(
+                {
+                    error: "Failed to create VisionBoard",
+                    details: error instanceof Error ? error.message : error,
+                },
+                500,
+            );
+        }
+    })
+    /**
+     * Overview: Patch a VisionBoard
+     * Patch /api/visionboard/:id
+     * :id - VisionBoard ID to update
+     * Body:
+     * Response:
+     */
+    .patch("/:id", vbValidator(ValidationUpdatedVb), async (c) => {
+        const payload = c.get("jwtPayload");
+        if (!payload || !payload.sub) {
+            return c.json(
+                { error: "Unauthorized: Missing or invalid token" },
+                401,
+            );
+        }
+
+        const vbId = c.req.param("id");
+        const updateVbData: UpdatedVbInput = c.req.valid("json");
+
+        const vbService = new VbService(db);
+        try {
+            const updatedVbId = await vbService.updateVisionBoard(
+                payload.id,
+                vbId,
+                updateVbData,
+            );
+
+            // Trigger recommendation generation in the background
+            const recService = new RecommendationService(db);
+            recService.getRecommendations(vbId).catch((err) => {
+                console.error(
+                    "Failed to generate recommendations for updated VB:",
+                    err,
+                );
+            });
+
+            return c.json({ vbId: updatedVbId });
+        } catch (error) {
+            console.error("Error updating VisionBoard:", error);
+            return c.json(
+                {
+                    error: "Failed to update VisionBoard",
+                    details: error instanceof Error ? error.message : error,
+                },
+                500,
+            );
+        }
+    })
+    /**
+     * Overview:
+     * Post /api/visionboard/:id/screenshot
+     * :id - VisionBoard ID to upload screenshot for
+     * Body: FormData with "screenshot" field containing the image file
+     * Response: { signedUrl } for uploading the screenshot to S3
+     */
+    .post("/:id/screenshot", async (c) => {
+        const payload = c.get("jwtPayload");
+        if (!payload || !payload.sub) {
+            return c.json(
+                { error: "Unauthorized: Missing or invalid token" },
+                401,
+            );
+        }
+        const vbId = c.req.param("id");
+        if (!vbId) {
+            return c.json({ error: "VisionBoard ID is required" }, 400);
+        }
+        const formData = await c.req.formData();
+        const screenshotFile = formData.get("screenshot") as File;
+        if (!screenshotFile) {
+            return c.json({ error: "Screenshot file is required" }, 400);
+        }
+
+        const vbService = new VbService(db);
+        try {
+            const { signedUrl } = await vbService.uploadVbScreenshot(
+                payload.id,
+                vbId,
+                screenshotFile,
+                screenshotFile.name.split(".").pop()!,
+            );
+            return c.json({ signedUrl });
+        } catch (error) {
+            if (error instanceof VisionBoardError) {
+                console.error(
+                    "Error uploading VisionBoard screenshot:",
+                    error.message,
+                );
+            }
+            return c.json(
+                {
+                    error: "Failed to upload VisionBoard screenshot",
+                    details: error,
+                },
+                500,
+            );
+        }
+    })
+    /**
+     * Overview: Analyze the image to extract colors, keywords, title,font
+     * Get /api/visionboard/:id/analysis/:type
+     * :id - VisionBoard ID to analyze
+     * :type - Type of analysis to perform ( "colors", "keywords", "title", "all")
+     * Body: None
+     * Response: Analysis result based on the type (e.g., list of colors, keywords, title, font)
+     */
+    .get("/:id/analysis/:type", async (c) => {
+        const payload = c.get("jwtPayload");
+        if (!payload || !payload.sub) {
+            return c.json(
+                { error: "Unauthorized: Missing or invalid token" },
+                401,
+            );
+        }
+
+        const vbId = c.req.param("id");
+        if (!vbId) {
+            return c.json({ error: "VisionBoard ID is required" }, 400);
+        }
+
+        const typeParam = c.req.param("type");
+        if (!VBAnalysisTypeList.includes(typeParam as AnalysisType)) {
+            return c.json({ error: "Invalid analysis type" }, 400);
+        }
+        const type: AnalysisType = typeParam as AnalysisType;
+
+        const vbService = new VbService(db);
+        try {
+            const analysisResult = await vbService.analyzeVb(vbId, type);
+            return c.json({ analysis: analysisResult });
+        } catch (error) {
+            if (error instanceof VisionBoardError) {
+                console.error("Error analyzing VisionBoard:", error.message);
+            }
+            return c.json(
+                { error: "Failed to analyze VisionBoard", details: error },
+                500,
+            );
+        }
+    });
 export default vbRoutes;

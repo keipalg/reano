@@ -35,6 +35,14 @@ export class VbService {
             .select()
             .from(vision_board)
             .where(eq(vision_board.userId, userId));
+
+        await Promise.all(
+            vbList.map(async (vb) => {
+                vb.screenshotPath = vb.screenshotPath
+                    ? ((await this.getSignedScreenshotUrl(vb.id)) ?? null)
+                    : null;
+            }),
+        );
         return vbList;
     }
 
@@ -206,9 +214,17 @@ export class VbService {
                         ),
                     )
                     .returning({ id: vision_board.id });
-                console.log("VB update result:", result, "fields:", updateVBFields);
+                console.log(
+                    "VB update result:",
+                    result,
+                    "fields:",
+                    updateVBFields,
+                );
             } else {
-                console.log("No VB fields to update, updateData keys:", Object.keys(updateData));
+                console.log(
+                    "No VB fields to update, updateData keys:",
+                    Object.keys(updateData),
+                );
             }
             /* ---------------------- */
             // Update vb_color
