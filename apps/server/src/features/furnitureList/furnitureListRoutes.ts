@@ -6,113 +6,107 @@ import { RecommendationError } from "./recommendationError.js";
 import { db } from "../../util/dbClient.js";
 import { vision_board, eq, and } from "@reano/db";
 
-const furnitureListRoutes = new Hono();
-
-// Route for furniture category list
-furnitureListRoutes.get("/category", async (c) => {
-    const furnitureListService = new FurnitureListService(db);
-    try {
-        const result = await furnitureListService.getFurnitureCategories();
-        return c.json(result);
-    } catch (e: any) {
-        if (e instanceof FurnitureListError) {
+const furnitureListRoutes = new Hono()
+    // Route for furniture category list
+    .get("/category", async (c) => {
+        const furnitureListService = new FurnitureListService(db);
+        try {
+            const result = await furnitureListService.getFurnitureCategories();
+            return c.json(result);
+        } catch (e: any) {
+            if (e instanceof FurnitureListError) {
+                return c.json({ error: e.message }, 500);
+            }
             return c.json({ error: e.message }, 500);
         }
-        return c.json({ error: e.message }, 500);
-    }
-});
-
-// Route for furniture filter options
-furnitureListRoutes.get("/filters", async (c) => {
-    const furnitureListService = new FurnitureListService(db);
-    try {
-        const result = await furnitureListService.getFilterOptions();
-        return c.json(result);
-    } catch (e: any) {
-        if (e instanceof FurnitureListError) {
+    })
+    // Route for furniture filter options
+    .get("/filters", async (c) => {
+        const furnitureListService = new FurnitureListService(db);
+        try {
+            const result = await furnitureListService.getFilterOptions();
+            return c.json(result);
+        } catch (e: any) {
+            if (e instanceof FurnitureListError) {
+                return c.json({ error: e.message }, 500);
+            }
             return c.json({ error: e.message }, 500);
         }
-        return c.json({ error: e.message }, 500);
-    }
-});
-
-// Route for furniture list with optional filters
-furnitureListRoutes.get("/", async (c) => {
-    const furnitureListService = new FurnitureListService(db);
-    const categoryId = c.req.query("categoryId");
-    const priceRange = c.req.query("priceRange"); // "lower" | "average" | "higher"
-    const brandId = c.req.query("brandId");
-    const color = c.req.query("color");
-    try {
-        const result = await furnitureListService.getFurnitureList(categoryId, priceRange, brandId, color);
-        return c.json(result);
-    } catch (e: any) {
-        if (e instanceof FurnitureListError) {
-            return c.json({ error: e.message }, 400);
-        }
-        return c.json({ error: e.message }, 500);
-    }
-});
-
-// Route for furniture by sku id
-furnitureListRoutes.get("/:skuId", async (c) => {
-    const furnitureListService = new FurnitureListService(db);
-    const skuId = c.req.param("skuId");
-    try {
-        const result = await furnitureListService.getFurnitureBySkuId(skuId);
-        return c.json(result);
-    } catch (e: any) {
-        if (e instanceof FurnitureListError) {
-            return c.json({ error: e.message }, 404);
-        }
-        return c.json({ error: e.message }, 500);
-    }
-});
-
-// Route for generating SKU embeddings (run once or when new SKUs are added)
-furnitureListRoutes.post("/embeddings/generate", async (c) => {
-    const recommendationService = new RecommendationService(db);
-    try {
-        const result = await recommendationService.generateSkuEmbeddings();
-        return c.json(result);
-    } catch (e: any) {
-        if (e instanceof RecommendationError) {
+    })
+    // Route for furniture list with optional filters
+    .get("/", async (c) => {
+        const furnitureListService = new FurnitureListService(db);
+        const categoryId = c.req.query("categoryId");
+        const priceRange = c.req.query("priceRange"); // "lower" | "average" | "higher"
+        const brandId = c.req.query("brandId");
+        const color = c.req.query("color");
+        try {
+            const result = await furnitureListService.getFurnitureList(categoryId, priceRange, brandId, color);
+            return c.json(result);
+        } catch (e: any) {
+            if (e instanceof FurnitureListError) {
+                return c.json({ error: e.message }, 400);
+            }
             return c.json({ error: e.message }, 500);
         }
-        return c.json({ error: e.message }, 500);
-    }
-});
+    })
+    // Route for furniture by sku id
+    .get("/:skuId", async (c) => {
+        const furnitureListService = new FurnitureListService(db);
+        const skuId = c.req.param("skuId");
+        try {
+            const result = await furnitureListService.getFurnitureBySkuId(skuId);
+            return c.json(result);
+        } catch (e: any) {
+            if (e instanceof FurnitureListError) {
+                return c.json({ error: e.message }, 404);
+            }
+            return c.json({ error: e.message }, 500);
+        }
+    })
+    // Route for generating SKU embeddings (run once or when new SKUs are added)
+    .post("/embeddings/generate", async (c) => {
+        const recommendationService = new RecommendationService(db);
+        try {
+            const result = await recommendationService.generateSkuEmbeddings();
+            return c.json(result);
+        } catch (e: any) {
+            if (e instanceof RecommendationError) {
+                return c.json({ error: e.message }, 500);
+            }
+            return c.json({ error: e.message }, 500);
+        }
+    })
+    // Route for fetching stored recommendations for a vision board
+    .get("/recommendations/:visionBoardId", async (c) => {
+        const payload = c.get("jwtPayload");
+        if (!payload || !payload.sub) {
+            return c.json({ error: "Unauthorized: Missing or invalid token" }, 401);
+        }
 
-// Route for fetching stored recommendations for a vision board
-furnitureListRoutes.get("/recommendations/:visionBoardId", async (c) => {
-    const payload = c.get("jwtPayload");
-    if (!payload || !payload.sub) {
-        return c.json({ error: "Unauthorized: Missing or invalid token" }, 401);
-    }
+        const visionBoardId = c.req.param("visionBoardId");
 
-    const visionBoardId = c.req.param("visionBoardId");
+        // Verify the vision board belongs to the requesting user
+        const vb = await db.query.vision_board.findFirst({
+            where: and(
+                eq(vision_board.id, visionBoardId),
+                eq(vision_board.userId, payload.id),
+            ),
+        });
+        if (!vb) {
+            return c.json({ error: "Vision board not found" }, 404);
+        }
 
-    // Verify the vision board belongs to the requesting user
-    const vb = await db.query.vision_board.findFirst({
-        where: and(
-            eq(vision_board.id, visionBoardId),
-            eq(vision_board.userId, payload.id),
-        ),
+        const recommendationService = new RecommendationService(db);
+        try {
+            const result = await recommendationService.getStoredRecommendations(visionBoardId);
+            return c.json(result);
+        } catch (e: any) {
+            if (e instanceof RecommendationError) {
+                return c.json({ error: e.message }, 404);
+            }
+            return c.json({ error: e.message }, 500);
+        }
     });
-    if (!vb) {
-        return c.json({ error: "Vision board not found" }, 404);
-    }
-
-    const recommendationService = new RecommendationService(db);
-    try {
-        const result = await recommendationService.getStoredRecommendations(visionBoardId);
-        return c.json(result);
-    } catch (e: any) {
-        if (e instanceof RecommendationError) {
-            return c.json({ error: e.message }, 404);
-        }
-        return c.json({ error: e.message }, 500);
-    }
-});
 
 export default furnitureListRoutes;

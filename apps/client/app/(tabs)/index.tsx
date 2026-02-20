@@ -1,5 +1,6 @@
+import { Link, useRouter } from "expo-router";
+import { Pressable } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useRouter } from "expo-router";
 import { Text } from "@/components/ui/text";
 import { Heading } from "@/components/ui/heading";
 import { VStack } from "@/components/ui/vstack";
@@ -23,6 +24,13 @@ export default function Index() {
                     onPress={() => router.push("/recolouring")}
                 />
             </VStack>
+
+            {/* TODO: After AR screen is ready, tempFurnitureList.tsx has to be removed */}
+            <Link href="/tempFurnitureList" asChild>
+                <Pressable>
+                    <Text>Browse Furniture</Text>
+                </Pressable>
+            </Link>
         </SafeAreaView>
     );
 }
