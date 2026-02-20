@@ -5,8 +5,10 @@ import {
     modelParamsSchema,
     screenshotParamsSchema,
     videoParamsSchema,
+    sceneParamsSchema,
     postScreenshotSchema,
     postVideoSchema,
+    postSceneThumbnailSchema,
     sceneSchema,
 } from "./arValidation.js";
 import { getUserInfo } from "../../util/user.js";
@@ -30,6 +32,15 @@ const arRoute = new Hono()
             return c.json({ error: e.message }, 404);
         }
     })
+    .get("/scene", async (c) => {
+        const userId = getUserInfo(c)!.id;
+        try {
+            const scenes = await arService.getScenesForUser(userId);
+            return c.json(scenes);
+        } catch (e: any) {
+            return c.json({ error: e.message }, 500);
+        }
+    })
     /**
      * Create a new AR scene.
      */
@@ -44,6 +55,7 @@ const arRoute = new Hono()
             return c.json({ error: e.message }, 500);
         }
     })
+
     /**
      * Get a signed URL for a screenshot by its ID.
      */
@@ -124,6 +136,71 @@ const arRoute = new Hono()
         } catch (e: any) {
             return c.json({ error: e.message }, 500);
         }
-    });
+    })
+    /**
+     * Get a signed URL for a scene thumbnail.
+     */
+    .get(
+        "/scene/:sceneId/thumbnail",
+        validateParams(sceneParamsSchema),
+        async (c) => {
+            const { sceneId } = (c as any).get(
+                "validatedParams",
+            ) as v.InferOutput<typeof sceneParamsSchema>;
+            const userId = getUserInfo(c)!.id;
+
+            try {
+                // Verify scene belongs to user
+                const scene = await arService.getScene(sceneId, userId);
+                if (!scene) {
+                    return c.json({ error: "Scene not found" }, 404);
+                }
+
+                const result = await arService.getSceneThumbnailSignedUrl(sceneId);
+                if (!result) {
+                    return c.json({ error: "No thumbnail found" }, 404);
+                }
+
+                return c.json(result);
+            } catch (e: any) {
+                return c.json({ error: e.message }, 500);
+            }
+        },
+    )
+    /**
+     * Upload a thumbnail for a scene.
+     */
+    .post(
+        "/scene/:sceneId/thumbnail",
+        validateParams(sceneParamsSchema),
+        sValidator("form", postSceneThumbnailSchema),
+        async (c) => {
+            const { sceneId } = (c as any).get(
+                "validatedParams",
+            ) as v.InferOutput<typeof sceneParamsSchema>;
+            const { file } = c.req.valid("form");
+            const userId = getUserInfo(c)!.sub;
+
+            try {
+                // Verify scene belongs to user
+                const scene = await arService.getScene(sceneId, userId);
+                if (!scene) {
+                    return c.json({ error: "Scene not found" }, 404);
+                }
+
+                const buffer = Buffer.from(await file!.arrayBuffer());
+                const res = await arService.uploadSceneThumbnail(
+                    userId,
+                    sceneId,
+                    buffer,
+                    file!.type,
+                    file!.name.split(".").pop()!,
+                );
+                return c.json(res);
+            } catch (e: any) {
+                return c.json({ error: e.message }, 500);
+            }
+        },
+    );
 
 export default arRoute;

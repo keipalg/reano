@@ -2,7 +2,12 @@ import { db } from "../../util/dbClient.js";
 import { arSceneTable, screenshotTable } from "@reano/db";
 import type { NewArScene } from "@reano/db";
 import { createStorage, type IStorageProvider } from "@reano/storage";
-import { SCREENSHOT_DIR, VIDEO_DIR } from "../../constants/fileConstants.js";
+import {
+    SCREENSHOT_DIR,
+    VIDEO_DIR,
+    SCENE_THUMBNAILS_DIR,
+} from "../../constants/fileConstants.js";
+import { eq } from "drizzle-orm";
 
 /**
  * Service for AR-related operations.
@@ -38,6 +43,14 @@ export class ArService {
             expiresIn: 60 * 60,
         });
         return url;
+    }
+
+    async getScenesForUser(userId: string) {
+        const scenes = await db.query.arSceneTable.findMany({
+            where: (table, { eq }) => eq(table.userId, userId),
+            orderBy: (table, { desc }) => [desc(table.updatedAt)],
+        });
+        return scenes;
     }
 
     /**
@@ -144,5 +157,69 @@ export class ArService {
             expiresIn: 60 * 60,
         });
         return { id: v.id, url };
+    }
+
+    /**
+     * Get a scene by ID and verify it belongs to the user.
+     * @param sceneId - The ID of the scene.
+     * @param userId - The ID of the user.
+     * @returns The scene record or null if not found.
+     */
+    async getScene(sceneId: string, userId: string) {
+        const scene = await db.query.arSceneTable.findFirst({
+            where: (table, { eq }) => eq(table.id, sceneId),
+        });
+        if (!scene || scene.userId !== userId) {
+            return null;
+        }
+        return scene;
+    }
+
+    /**
+     * Get a signed URL for a scene thumbnail.
+     * @param sceneId - The ID of the scene.
+     * @returns An object with the signed URL and S3 path, or null if no thumbnail.
+     */
+    async getSceneThumbnailSignedUrl(sceneId: string) {
+        const scene = await db.query.arSceneTable.findFirst({
+            where: (table, { eq }) => eq(table.id, sceneId),
+        });
+        if (!scene?.thumbnailPath) return null;
+
+        const url = await this.storage.getSignedUrl?.(scene.thumbnailPath, {
+            expiresIn: 60 * 60,
+        });
+        return { url, path: scene.thumbnailPath };
+    }
+
+    /**
+     * Upload a thumbnail for a scene and update the scene record.
+     * @param userId - The ID of the user uploading.
+     * @param sceneId - The ID of the scene.
+     * @param buffer - The image buffer to upload.
+     * @param contentType - MIME type of the file.
+     * @param fileExtension - File extension (e.g., "png", "jpg").
+     * @returns An object with the S3 path and signed URL.
+     */
+    async uploadSceneThumbnail(
+        userId: string,
+        sceneId: string,
+        buffer: Buffer,
+        contentType: string,
+        fileExtension: string,
+    ) {
+        const path = `${SCENE_THUMBNAILS_DIR}/${userId}/${sceneId}_${Date.now()}.${fileExtension}`;
+        await this.storage.upload(path, buffer, { contentType });
+
+        // Update the scene record with the new thumbnail path
+        await db
+            .update(arSceneTable)
+            .set({ thumbnailPath: path })
+            .where(eq(arSceneTable.id, sceneId));
+
+        const url = await this.storage.getSignedUrl?.(path, {
+            expiresIn: 60 * 60,
+        });
+        return { path, url };
     }
 }

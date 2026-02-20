@@ -1,46 +1,64 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMemo } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
-import createClient from "@/utils/honoClient";
-import { useAuthStore } from "@/store/authStore";
 import { Heading } from "@/components/ui/heading";
 import { Text } from "@/components/ui/text";
-import { Image } from "@/components/ui/image";
+import { Pressable } from "react-native";
+import { Box } from "@/components/ui/box";
+import Ionicons from "@expo/vector-icons/Ionicons";
+import { Link } from "expo-router";
+import ThumbnailHorizontalScroll from "@/components/horizontal-scroll/ThumbnailHorizontalScroll";
+import { useScenes } from "@/hooks/useScenes";
+import { ThumbnailCardProps } from "@/components/cards/ThumbnailCard";
 
-const SCREENSHOT_ID = "02b5153f-1325-406e-9700-d03e71db85be";
-
-type screenshotResponse = {
-    url: string;
-};
-
-const fetchScreenshotWithAuth = async (token: string) => {
-    const client = createClient(token);
-    const ssres = await client.api.ar.screenshot[":screenshotId"].$get({
-        param: {
-            screenshotId: SCREENSHOT_ID,
-        },
-    });
-
-    if (!ssres.ok) {
-        throw new Error("Network response was not ok");
-    }
-    return (await ssres.json()) as screenshotResponse;
-};
+const sampleItems = [
+    { title: "Sample 1" },
+    { title: "Sample 2" },
+    { title: "Sample 3" },
+    { title: "Sample 4" },
+];
 
 export default function Gallery() {
-    const token = useAuthStore((state) => state.token);
+    const { scenes, isLoading } = useScenes();
 
-    const { data, isLoading, error } = useQuery({
-        queryKey: ["ar", "screenshot", SCREENSHOT_ID],
-        queryFn: () => fetchScreenshotWithAuth(token!),
-        enabled: !!token,
-    });
+    const sceneItems: ThumbnailCardProps[] = useMemo(() => {
+        return scenes.slice(0, 5).map((scene) => ({
+            title: scene.title,
+            imageUrl: scene.thumbnailUrl,
+        }));
+    }, [scenes]);
 
     return (
-        <SafeAreaView>
-            <Heading>Gallery</Heading>
-            {isLoading && <Text>Loading...</Text>}
-            {error && <Text>Error: {error.message}</Text>}
-            {data && <Image source={{ uri: data.url }} size="xl" />}
+        <SafeAreaView className="p-4 gap-4">
+            <Heading size="2xl">Gallery</Heading>
+            <Box>
+                <Link href="/gallery/scene" asChild>
+                    <Pressable className="flex-row items-center gap-1">
+                        <Heading size="xl">Scenes</Heading>
+                        <Ionicons name="chevron-forward" size={20} />
+                    </Pressable>
+                </Link>
+                {isLoading ? null : scenes.length === 0 ? (
+                    <Text className="text-gray-500 py-4">No scenes yet</Text>
+                ) : (
+                    <ThumbnailHorizontalScroll items={sceneItems} />
+                )}
+            </Box>
+            <Box>
+                <Link href="/gallery/recolor" asChild>
+                    <Pressable className="flex-row items-center gap-1">
+                        <Heading size="xl">Recolored Images</Heading>
+                        <Ionicons name="chevron-forward" size={20} />
+                    </Pressable>
+                </Link>
+                <ThumbnailHorizontalScroll items={sampleItems} />
+            </Box>
+            <Box>
+                <Pressable className="flex-row items-center gap-1">
+                    <Heading size="xl">Favorites</Heading>
+                    <Ionicons name="chevron-forward" size={20} />
+                </Pressable>
+                <ThumbnailHorizontalScroll items={sampleItems} />
+            </Box>
         </SafeAreaView>
     );
 }

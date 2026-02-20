@@ -46,8 +46,12 @@ export const VIDEO_DIR = "videos";
 /**
  * Directory for storing recoloured images.
  */
-
 export const RECOLOURED_IMAGES_DIR = "recoloured-images";
+
+/**
+ * Directory for storing scene thumbnails.
+ */
+export const SCENE_THUMBNAILS_DIR = "scene_thumbnails";
 
 /**
  * Temporary directory for recoloured images pending user save.
