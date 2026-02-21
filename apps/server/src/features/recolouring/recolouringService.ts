@@ -4,9 +4,13 @@ import { replicate } from "../../util/replicate.js";
 import { createStorage, type IStorageProvider } from "@reano/storage";
 import { RECOLOURING_TEMP_DIR } from "../../constants/fileConstants.js";
 import { RecolouringError } from "./recolouringError.js";
+import sharp from "sharp";
 
 const SEGFORMER_MODEL =
     "simbrams/segformer-b5-finetuned-ade-640-640:a2e13e3527942cb26fd17f896cafd648875f80feeb842444f0cd253acc093cd0";
+
+// OpenAI images.edit always returns a square at this fixed resolution.
+const OPENAI_OUTPUT_SIZE = 1024;
 
 export type MaskResult = {
     mask: string;
@@ -103,9 +107,90 @@ export class RecolouringService {
     }
 
     /**
+     * Pad an image into a square canvas (letterbox) centred on a white background.
+     * Returns the square PNG buffer plus the offsets needed to crop the result back.
+     * @param buffer - The original image buffer.
+     * @returns An object containing the square buffer, its size, offsets, and original dimensions.
+     */
+    private async letterboxToSquare(buffer: Buffer): Promise<{
+        squareBuffer: Buffer;
+        squareSize: number;
+        offsetX: number;
+        offsetY: number;
+        originalWidth: number;
+        originalHeight: number;
+    }> {
+        const { width, height } = await sharp(buffer).metadata();
+        if (!width || !height) {
+            throw new RecolouringError("Failed to read image dimensions");
+        }
+
+        const squareSize = Math.max(width, height);
+        const offsetX = Math.round((squareSize - width) / 2);
+        const offsetY = Math.round((squareSize - height) / 2);
+
+        const squareBuffer = await sharp({
+            create: {
+                width: squareSize,
+                height: squareSize,
+                channels: 4,
+                background: { r: 255, g: 255, b: 255, alpha: 1 },
+            },
+        })
+            .composite([{ input: buffer, left: offsetX, top: offsetY }])
+            .png()
+            .toBuffer();
+
+        return {
+            squareBuffer,
+            squareSize,
+            offsetX,
+            offsetY,
+            originalWidth: width,
+            originalHeight: height,
+        };
+    }
+
+    /**
+     * Crop a 1024×1024 OpenAI result back to the original aspect ratio by reversing
+     * the letterbox offsets.
+     * @param resultBuffer - The buffer returned by OpenAI (1024×1024).
+     * @param squareSize - The size of the square canvas that was sent to OpenAI.
+     * @param offsetX - The horizontal offset of the original image within the square.
+     * @param offsetY - The vertical offset of the original image within the square.
+     * @param originalWidth - The width of the original image.
+     * @param originalHeight - The height of the original image.
+     * @returns A buffer containing the cropped image matching the original dimensions.
+     */
+    private cropFromSquare(
+        resultBuffer: Buffer,
+        squareSize: number,
+        offsetX: number,
+        offsetY: number,
+        originalWidth: number,
+        originalHeight: number,
+    ): Promise<Buffer> {
+        const scale = OPENAI_OUTPUT_SIZE / squareSize;
+
+        return sharp(resultBuffer)
+            .extract({
+                left: Math.round(offsetX * scale),
+                top: Math.round(offsetY * scale),
+                width: Math.round(originalWidth * scale),
+                height: Math.round(originalHeight * scale),
+            })
+            .png()
+            .toBuffer();
+    }
+
+    /**
      * Enhance the image by recolouring the specified area (wall or floor) to the given
      * color using OpenAI's image editing API, then saves the result to a temporary S3
      * location pending the user's decision to save.
+     *
+     * The image is letterboxed to a square before being sent to OpenAI (which always
+     * returns 1024×1024) and then cropped back to the original aspect ratio, so the
+     * result aligns with the original without any zoom or shift.
      *
      * The temp file is automatically expired by an S3 lifecycle rule (see RECOLOURING_TEMP_DIR).
      * If the user decides to save, the "recoloured-image" service will copy it from the
@@ -123,13 +208,25 @@ export class RecolouringService {
         area: string,
         userId: string,
     ): Promise<{ tempPath: string; url: string }> {
-        const openaiFile = await toFile(imageFile, imageFile.name, {
-            type: imageFile.type,
+        const rawBuffer = Buffer.from(await imageFile.arrayBuffer());
+        const {
+            squareBuffer,
+            squareSize,
+            offsetX,
+            offsetY,
+            originalWidth,
+            originalHeight,
+        } = await this.letterboxToSquare(rawBuffer);
+
+        const openaiFile = await toFile(squareBuffer, "image.png", {
+            type: "image/png",
         });
 
         const prompt = [
             `Change the color of the ${area} to the color ${colorHex}.`,
             `Do NOT change the ${area === "wall" ? "floor" : "wall"}, ceilings, bed, windows, doors, chairs, tables, decorations, or any other parts of the image.`,
+            `All parts except from the ${area} color must remain exactly the same.`,
+            `Do NOT alter any details that are not related to the color change.`,
         ].join(" ");
 
         console.log("[RecolouringService] Sending prompt to OpenAI:", prompt);
@@ -145,9 +242,18 @@ export class RecolouringService {
             throw new RecolouringError("Failed to generate recoloured image");
         }
 
-        const buffer = Buffer.from(b64, "base64");
+        const squareResult = Buffer.from(b64, "base64");
+        const croppedBuffer = await this.cropFromSquare(
+            squareResult,
+            squareSize,
+            offsetX,
+            offsetY,
+            originalWidth,
+            originalHeight,
+        );
+
         const tempPath = `${RECOLOURING_TEMP_DIR}/${userId}/${Date.now()}.png`;
-        await this.storage.upload(tempPath, buffer, {
+        await this.storage.upload(tempPath, croppedBuffer, {
             contentType: "image/png",
         });
 

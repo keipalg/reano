@@ -3,6 +3,7 @@ import ColorPickerModal from "@/components/common/colorpicker/ColorPickerModal";
 import RecolouringCanvas from "@/components/recolouring/RecolouringCanvas";
 import RecolouringColorBar from "@/components/recolouring/RecolouringColorBar";
 import RecolouringToolbar from "@/components/recolouring/RecolouringToolbar";
+import { useEnhanceImage } from "@/hooks/recolouring/useEnhanceImage";
 import { useRecolouringStore } from "@/store/recolouringStore";
 import { useRef, useState } from "react";
 import { StyleSheet, View, useWindowDimensions } from "react-native";
@@ -16,7 +17,11 @@ export default function ApplyScreen() {
     const [isPreviewMode, setIsPreviewMode] = useState(false);
     const [pickerVisible, setPickerVisible] = useState(false);
 
+    // TODO: use isError to show an error state when polishing fails.
+    const { enhanceImage, isPending: isEnhancePending } = useEnhanceImage();
+
     const imageUri = useRecolouringStore((state) => state.imageUri);
+    const imageMimeType = useRecolouringStore((state) => state.imageMimeType);
     const isSuggestColorsPending = useRecolouringStore(
         (state) => state.isSuggestColorsPending,
     );
@@ -25,6 +30,7 @@ export default function ApplyScreen() {
         (state) => state.selectedSurface,
     );
     const selectedColor = useRecolouringStore((state) => state.selectedColor);
+    const enhancedImages = useRecolouringStore((state) => state.enhancedImages);
     const setSelectedColor = useRecolouringStore(
         (state) => state.setSelectedColor,
     );
@@ -44,6 +50,10 @@ export default function ApplyScreen() {
         ? (masks?.[selectedSurface] ?? null)
         : null;
 
+    const enhancedImageUri = selectedSurface
+        ? (enhancedImages[`${selectedColor}_${selectedSurface}`] ?? null)
+        : null;
+
     return (
         <View style={styles.screen}>
             {/* Full-screen canvas */}
@@ -55,6 +65,7 @@ export default function ApplyScreen() {
                     width={width}
                     height={height}
                     maskOpacity={0.85}
+                    enhancedImageUri={enhancedImageUri}
                 />
             )}
 
@@ -65,6 +76,16 @@ export default function ApplyScreen() {
             <RecolouringToolbar
                 isPreviewMode={isPreviewMode}
                 onTogglePreview={() => setIsPreviewMode((prev) => !prev)}
+                isEnhancePending={isEnhancePending}
+                onPolish={() => {
+                    if (!imageUri || !imageMimeType || !selectedSurface) return;
+                    enhanceImage({
+                        uri: imageUri,
+                        mimeType: imageMimeType,
+                        colorHex: selectedColor,
+                        area: selectedSurface,
+                    });
+                }}
             />
 
             {/*

@@ -1,5 +1,10 @@
 import { Ionicons } from "@expo/vector-icons";
-import { StyleSheet, TouchableOpacity, View } from "react-native";
+import {
+    ActivityIndicator,
+    StyleSheet,
+    TouchableOpacity,
+    View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 type Props = {
@@ -7,18 +12,18 @@ type Props = {
     // TODO: onTogglePreview — hides BackButton, ColorBar, and the bookmark/wand buttons;
     // switches icon to eye-off-outline; tapping again restores all elements.
     onTogglePreview: () => void;
-    // TODO: onBookmark — saves the current recoloured result to the user's style board.
-    onBookmark?: () => void;
-    // TODO: onBrush (Polish/Magic Wand) — calls the enhance-image API to polish the
-    // recoloured image and updates the canvas with the improved result.
-    onBrush?: () => void;
+    // TODO: onSave — saves the current recoloured result to app gallery
+    onSave?: () => void;
+    onPolish?: () => void;
+    isEnhancePending?: boolean;
 };
 
 export default function RecolouringToolbar({
     isPreviewMode,
     onTogglePreview,
-    onBookmark,
-    onBrush,
+    onSave,
+    onPolish,
+    isEnhancePending = false,
 }: Props) {
     const { top } = useSafeAreaInsets();
 
@@ -31,11 +36,23 @@ export default function RecolouringToolbar({
                     color="#fff"
                 />
             </TouchableOpacity>
-            <TouchableOpacity style={styles.button} onPress={onBookmark}>
+            <TouchableOpacity style={styles.button} onPress={onSave}>
                 <Ionicons name="bookmark-outline" size={22} color="#fff" />
             </TouchableOpacity>
-            <TouchableOpacity style={styles.button} onPress={onBrush}>
-                <Ionicons name="color-wand-outline" size={22} color="#fff" />
+            <TouchableOpacity
+                style={styles.button}
+                onPress={onPolish}
+                disabled={isEnhancePending}
+            >
+                {isEnhancePending ? (
+                    <ActivityIndicator size="small" color="#fff" />
+                ) : (
+                    <Ionicons
+                        name="color-wand-outline"
+                        size={22}
+                        color="#fff"
+                    />
+                )}
             </TouchableOpacity>
         </View>
     );

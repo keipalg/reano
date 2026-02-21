@@ -17,6 +17,9 @@ type RecolouringState = {
     selectedSurface: Surface | null;
     selectedColor: string;
     recentColors: string[];
+    // Keyed by `${colorHex}_${surface}` so polished results persist when the
+    // user switches colors and comes back.
+    enhancedImages: Record<string, string>;
     setImageUri: (uri: string) => void;
     setImageMimeType: (mimeType: string) => void;
     setMasks: (masks: Masks) => void;
@@ -26,6 +29,7 @@ type RecolouringState = {
     setSelectedSurface: (surface: Surface) => void;
     setSelectedColor: (color: string) => void;
     setRecentColors: (colors: string[]) => void;
+    setEnhancedImage: (colorHex: string, surface: Surface, uri: string) => void;
     reset: () => void;
 };
 
@@ -37,8 +41,9 @@ export const useRecolouringStore = create<RecolouringState>()((set) => ({
     suggestedColors: null,
     isSuggestColorsPending: false,
     selectedSurface: null,
-    selectedColor: "#4482F5",
+    selectedColor: "#FFC1C1",
     recentColors: [],
+    enhancedImages: {},
     setIsMasksPending: (pending) => set({ isMaskPending: pending }),
     setImageUri: (uri) => set({ imageUri: uri }),
     setImageMimeType: (mimeType) => set({ imageMimeType: mimeType }),
@@ -54,6 +59,13 @@ export const useRecolouringStore = create<RecolouringState>()((set) => ({
     setSelectedSurface: (surface) => set({ selectedSurface: surface }),
     setSelectedColor: (color) => set({ selectedColor: color }),
     setRecentColors: (colors) => set({ recentColors: colors }),
+    setEnhancedImage: (colorHex, surface, uri) =>
+        set((state) => ({
+            enhancedImages: {
+                ...state.enhancedImages,
+                [`${colorHex}_${surface}`]: uri,
+            },
+        })),
     reset: () =>
         set({
             imageUri: null,
@@ -65,5 +77,6 @@ export const useRecolouringStore = create<RecolouringState>()((set) => ({
             selectedSurface: null,
             selectedColor: "#4482F5",
             recentColors: [],
+            enhancedImages: {},
         }),
 }));
