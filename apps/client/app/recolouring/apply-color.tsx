@@ -17,6 +17,9 @@ export default function ApplyScreen() {
     const [pickerVisible, setPickerVisible] = useState(false);
 
     const imageUri = useRecolouringStore((state) => state.imageUri);
+    const isSuggestColorsPending = useRecolouringStore(
+        (state) => state.isSuggestColorsPending,
+    );
     const masks = useRecolouringStore((state) => state.masks);
     const selectedSurface = useRecolouringStore(
         (state) => state.selectedSurface,
@@ -86,6 +89,7 @@ export default function ApplyScreen() {
 
             {/* Floating color bar — bottom, rendered last so it's always on top */}
             <RecolouringColorBar
+                isPending={isSuggestColorsPending}
                 onOpenPicker={() => {
                     colorBeforePickerRef.current = selectedColor;
                     setPickerVisible(true);
