@@ -15,6 +15,9 @@ type Props = {
     height: number;
     // Opacity of the color overlay painted over the masked area. Defaults to 0.5.
     maskOpacity?: number;
+    // When set, shows the AI-enhanced image instead of the live color overlay.
+    // Cleared automatically when the user changes color or surface.
+    enhancedImageUri?: string | null;
 };
 
 function hexToRgb(hex: string): [number, number, number] {
@@ -32,6 +35,7 @@ export default function RecolouringCanvas({
     width,
     height,
     maskOpacity = 0.5,
+    enhancedImageUri,
 }: Props) {
     const maskImage = useMemo(() => {
         if (!maskBase64) return null;
@@ -51,6 +55,18 @@ export default function RecolouringCanvas({
             maskOpacity, 0, 0, 0, 0,
         ];
     }, [color, maskOpacity]);
+
+    if (enhancedImageUri) {
+        return (
+            <View style={[styles.container, { width, height }]}>
+                <Image
+                    source={{ uri: enhancedImageUri }}
+                    style={{ width, height }}
+                    resizeMode="cover"
+                />
+            </View>
+        );
+    }
 
     return (
         <View style={[styles.container, { width, height }]}>
