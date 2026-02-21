@@ -59,6 +59,10 @@ export default function RootLayout() {
                                 options={{ headerShown: false }}
                             />
                             <Stack.Screen
+                                name="ar/index"
+                                options={{ headerShown: false }}
+                            />
+                            <Stack.Screen
                                 name="recolouring/index"
                                 options={{ title: "Recolour Your Space" }}
                             />
@@ -67,8 +71,8 @@ export default function RootLayout() {
                                 options={{ title: "Select Surface" }}
                             />
                             <Stack.Screen
-                                name="furniture/index"
-                                options={{ title: "Furniture List" }}
+                                name="furniture/filter"
+                                options={{ headerShown: false }}
                             />
                             <Stack.Screen
                                 name="furniture/[id]"

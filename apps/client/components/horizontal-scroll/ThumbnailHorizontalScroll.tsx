@@ -1,6 +1,8 @@
 import { ScrollView } from "react-native";
-import ThumbnailCard, { ThumbnailCardProps } from "../cards/ThumbnailCard";
-import { HStack } from "../ui/hstack";
+import ThumbnailCard, {
+    ThumbnailCardProps,
+} from "@/components/common/cards/ThumbnailCard";
+import { HStack } from "@/components/ui/hstack";
 
 type ThumbnailHorizontalScrollProps = {
     items?: ThumbnailCardProps[];

@@ -1,6 +1,6 @@
-import { Box } from "../ui/box";
-import { Image } from "../ui/image";
-import { Text } from "../ui/text";
+import { Box } from "@/components/ui/box";
+import { Image } from "@/components/ui/image";
+import { Text } from "@/components/ui/text";
 
 export type ThumbnailCardProps = {
     imageUrl?: string;

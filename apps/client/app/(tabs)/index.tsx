@@ -1,10 +1,9 @@
-import { Link, useRouter } from "expo-router";
-import { Pressable } from "react-native";
+import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Text } from "@/components/ui/text";
 import { Heading } from "@/components/ui/heading";
 import { VStack } from "@/components/ui/vstack";
-import { useAuthStore } from "../../store/authStore";
+import { useAuthStore } from "@/store/authStore";
 import FeatureCard from "@/components/common/cards/FeatureCard";
 
 export default function Index() {
@@ -25,12 +24,14 @@ export default function Index() {
                 />
             </VStack>
 
-            {/* TODO: After AR screen is ready, furniture/index.tsx has to be removed */}
-            <Link href="/furniture" asChild>
-                <Pressable>
-                    <Text>Browse Furniture</Text>
-                </Pressable>
-            </Link>
+            <VStack space="sm">
+                <Heading size="xl">Browse Furniture</Heading>
+                <FeatureCard
+                    heading="Temp menu for test furniture list"
+                    subtext=""
+                    onPress={() => router.push("/ar")}
+                />
+            </VStack>
         </SafeAreaView>
     );
 }

@@ -1,5 +1,7 @@
-import ThumbnailCard, { ThumbnailCardProps } from "../cards/ThumbnailCard";
-import { Grid, GridItem } from "../ui/grid";
+import ThumbnailCard, {
+    ThumbnailCardProps,
+} from "@/components/common/cards/ThumbnailCard";
+import { Grid, GridItem } from "@/components/ui/grid";
 
 type ThumbnailGridProps = {
     columns?: number;

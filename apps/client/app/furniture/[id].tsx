@@ -86,9 +86,6 @@ export default function FurnitureDetailScreen() {
     );
 
     function handleVariantPress(variant: FurnitureItem) {
-        // Don't replace the route — keep the component mounted so Image instances
-        // stay alive and expo-image crossfades the source change instead of
-        // fading from transparent (the blink).
         setSelectedItem(variant);
     }
 

@@ -9,12 +9,14 @@ export default function AccordionRow({
     onToggle,
     children,
     isLast = false,
+    count,
 }: {
     label: string;
     open: boolean;
     onToggle: () => void;
     children?: React.ReactNode;
     isLast?: boolean;
+    count?: number;
 }) {
     return (
         <View
@@ -24,7 +26,16 @@ export default function AccordionRow({
                 onPress={onToggle}
                 className="flex-row items-center justify-between"
             >
-                <Text bold>{label}</Text>
+                <View className="flex-row items-center gap-2">
+                    <Text bold>{label}</Text>
+                    {count !== undefined && count > 0 && (
+                        <View className="bg-gray-900 rounded-full px-1.5 py-0.5 items-center justify-center">
+                            <Text className="text-white text-xs leading-none">
+                                {count}
+                            </Text>
+                        </View>
+                    )}
+                </View>
                 <Ionicons
                     name={open ? "remove-outline" : "add-outline"}
                     size={20}

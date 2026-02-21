@@ -8,7 +8,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { Link } from "expo-router";
 import ThumbnailHorizontalScroll from "@/components/horizontal-scroll/ThumbnailHorizontalScroll";
 import { useScenes } from "@/hooks/useScenes";
-import { ThumbnailCardProps } from "@/components/cards/ThumbnailCard";
+import { ThumbnailCardProps } from "@/components/common/cards/ThumbnailCard";
 
 const sampleItems = [
     { title: "Sample 1" },

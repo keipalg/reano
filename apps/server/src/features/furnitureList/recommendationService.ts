@@ -91,7 +91,6 @@ export class RecommendationService {
      * Results are upserted into the recommendation table.
      * @param visionBoardId - UUID of the vision board to generate recommendations for
      */
-    // TODO: implement this into Vision barod api to be called when vision board saved
     async getRecommendations(visionBoardId: string) {
         //Fetch vision board with related data
         const vbData = await this.fetchVisionBoardData(visionBoardId);
