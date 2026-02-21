@@ -1,4 +1,5 @@
-import { type NeonDbTx, type SQL, skuTable, furnitureTable, furnitureCategoryTable, brandTable, retailerTable, furnitureImageTable, object3DTable, eq, and, gte, lte, gt, lt, asc } from "@reano/db";
+import { type NeonDbTx, type SQL, skuTable, furnitureTable, furnitureCategoryTable, brandTable, retailerTable, furnitureImageTable, object3DTable, eq, and, gte, lte, asc } from "@reano/db";
+import { inArray } from "drizzle-orm";
 import { createStorage, type IStorageProvider } from "@reano/storage";
 import { FurnitureListError } from "./furnitureListError.js";
 
@@ -61,37 +62,29 @@ export class FurnitureListService {
      * Retrieve SKU-based furniture list with optional filters.
      * All parameters are optional — omit to skip that filter.
      *
-     * @param categoryId - UUID of the furniture category to filter by
-     * @param priceRange - Price tier relative to the category's mid price range:
-     *   - "lower"   ($)  : sku.price < category.midPriceRangeLow
-     *   - "average" ($$) : category.midPriceRangeLow <= sku.price <= category.midPriceRangeHigh
-     *   - "higher"  ($$$): sku.price > category.midPriceRangeHigh
-     * @param brandId - UUID of the brand to filter by
-     * @param color - Exact color string to filter by (e.g. "blue", "red")
+     * @param categoryIds - UUIDs of furniture categories to filter by (OR logic)
+     * @param brandIds - UUIDs of brands to filter by (OR logic)
+     * @param minPrice - Minimum absolute price (inclusive)
+     * @param maxPrice - Maximum absolute price (inclusive)
+     * @param color - Exact hex color string to filter by (e.g. "#FF0000")
      */
-    async getFurnitureList(categoryId?: string, priceRange?: string, brandId?: string, color?: string) {
-        if (priceRange && !["lower", "average", "higher"].includes(priceRange)) {
-            throw new FurnitureListError("Invalid price range. Must be 'lower', 'average', or 'higher'");
-        }
-
+    async getFurnitureList(categoryIds?: string[], brandIds?: string[], minPrice?: number, maxPrice?: number, colors?: string[]) {
         const conditions: SQL[] = [];
-        if (categoryId) {
-            conditions.push(eq(furnitureTable.furnitureCtegoryId, categoryId));
+        if (categoryIds && categoryIds.length > 0) {
+            conditions.push(inArray(furnitureTable.furnitureCtegoryId, categoryIds));
         }
-        if (priceRange === "lower") {
-            conditions.push(lt(skuTable.price, furnitureCategoryTable.midPriceRangeLow));
-        } else if (priceRange === "average") {
-            conditions.push(gte(skuTable.price, furnitureCategoryTable.midPriceRangeLow));
-            conditions.push(lte(skuTable.price, furnitureCategoryTable.midPriceRangeHigh));
-        } else if (priceRange === "higher") {
-            conditions.push(gt(skuTable.price, furnitureCategoryTable.midPriceRangeHigh));
+        if (brandIds && brandIds.length > 0) {
+            conditions.push(inArray(brandTable.id, brandIds));
         }
-        if (brandId) {
-            conditions.push(eq(brandTable.id, brandId));
+        if (minPrice !== undefined) {
+            conditions.push(gte(skuTable.price, String(minPrice)));
         }
-        if (color) {
-            const normalizedColor = color.startsWith("#") ? color : `#${color}`;
-            conditions.push(eq(skuTable.color, normalizedColor));
+        if (maxPrice !== undefined) {
+            conditions.push(lte(skuTable.price, String(maxPrice)));
+        }
+        if (colors && colors.length > 0) {
+            const normalizedColors = colors.map((c) => (c.startsWith("#") ? c : `#${c}`));
+            conditions.push(inArray(skuTable.color, normalizedColors));
         }
 
         try {

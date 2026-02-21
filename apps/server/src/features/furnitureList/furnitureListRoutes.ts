@@ -36,12 +36,15 @@ const furnitureListRoutes = new Hono()
     // Route for furniture list with optional filters
     .get("/", async (c) => {
         const furnitureListService = new FurnitureListService(db);
-        const categoryId = c.req.query("categoryId");
-        const priceRange = c.req.query("priceRange"); // "lower" | "average" | "higher"
-        const brandId = c.req.query("brandId");
-        const color = c.req.query("color");
+        const categoryIds = c.req.query("categoryIds")?.split(",").filter(Boolean);
+        const brandIds = c.req.query("brandIds")?.split(",").filter(Boolean);
+        const minPriceRaw = c.req.query("minPrice");
+        const maxPriceRaw = c.req.query("maxPrice");
+        const minPrice = minPriceRaw !== undefined ? Number(minPriceRaw) : undefined;
+        const maxPrice = maxPriceRaw !== undefined ? Number(maxPriceRaw) : undefined;
+        const colors = c.req.query("colors")?.split(",").filter(Boolean);
         try {
-            const result = await furnitureListService.getFurnitureList(categoryId, priceRange, brandId, color);
+            const result = await furnitureListService.getFurnitureList(categoryIds, brandIds, minPrice, maxPrice, colors);
             return c.json(result);
         } catch (e: any) {
             if (e instanceof FurnitureListError) {

@@ -6,7 +6,7 @@ import { Heading } from "@/components/ui/heading";
 import { Text } from "@/components/ui/text";
 import { HStack } from "@/components/ui/hstack";
 import { useScenes } from "@/hooks/useScenes";
-import { ThumbnailCardProps } from "@/components/cards/ThumbnailCard";
+import { ThumbnailCardProps } from "@/components/common/cards/ThumbnailCard";
 
 const GalleryScene = () => {
     const { scenes, isLoading, isSyncing, isOffline, error, refresh } =
