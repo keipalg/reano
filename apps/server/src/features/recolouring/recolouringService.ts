@@ -93,6 +93,12 @@ export class RecolouringService {
             );
         }
 
+        console.log(
+            "[RecolouringService] Successfully generated masks. Wall found:",
+            !!wall,
+            "Floor found:",
+            !!floor,
+        );
         return { wall, floor };
     }
 
@@ -154,6 +160,10 @@ export class RecolouringService {
             );
         }
 
+        console.log(
+            "[RecolouringService] Successfully enhanced image",
+            tempPath,
+        );
         return { tempPath, url };
     }
 
@@ -174,12 +184,10 @@ export class RecolouringService {
             imageDataUri = image;
         }
 
-        const prompt = [
-            `Suggest 5 new colors in hex format for the wall or floor that would match the style of the objects in the room.`,
-            `The colors should be suitable for painting the wall or floor and should complement the existing decor.`,
-            `Format response in comma separated string e.g. "#color1, #color2, #color3, #color4, #color5"`,
-            `Don't add any extra text or explanation, just the colors in the specified format.`,
-        ].join(" ");
+        const prompt =
+            `Suggest 5 wall/floor paint colors (hex) that complement this room's decor. ` +
+            `Max two of them must be from the same hue — no three from the same color family. ` +
+            `Reply only with: #color1, #color2, #color3, #color4, #color5`;
 
         console.log("[RecolouringService] Sending prompt to OpenAI:", prompt);
 
@@ -204,6 +212,10 @@ export class RecolouringService {
         const colors = content
             .split(",")
             .map((color) => color.trim().replace(/"/g, ""));
+        console.log(
+            "[RecolouringService] Generated color suggestions:",
+            colors,
+        );
         return { colors };
     }
 }

@@ -1,14 +1,24 @@
 import { useRecolouringStore } from "@/store/recolouringStore";
 import { Ionicons } from "@expo/vector-icons";
-import { ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
+import {
+    ScrollView,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 type Props = {
     // Opens the color picker modal in the parent screen.
     onOpenPicker: () => void;
+    isPending: boolean;
 };
 
-export default function RecolouringColorBar({ onOpenPicker }: Props) {
+export default function RecolouringColorBar({
+    onOpenPicker,
+    isPending,
+}: Props) {
     const { bottom } = useSafeAreaInsets();
     const selectedColor = useRecolouringStore((state) => state.selectedColor);
     const setSelectedColor = useRecolouringStore(
@@ -33,18 +43,33 @@ export default function RecolouringColorBar({ onOpenPicker }: Props) {
                         <Ionicons name="add" size={22} color="#555" />
                     </TouchableOpacity>
 
-                    {/* Recent / preset swatches — newest on the left */}
-                    {recentColors.map((hex) => (
-                        <TouchableOpacity
-                            key={hex}
-                            style={[
-                                styles.swatch,
-                                { backgroundColor: hex },
-                                selectedColor === hex && styles.swatchSelected,
-                            ]}
-                            onPress={() => setSelectedColor(hex)}
-                        />
-                    ))}
+                    {/* Colour swatches — placeholder circles if suggest colors API is pending */}
+                    {recentColors.length === 0 ? (
+                        <View style={styles.loadingContainer}>
+                            {Array.from({ length: 5 }).map((_, i) => (
+                                <View
+                                    key={i}
+                                    style={[
+                                        styles.swatch,
+                                        styles.swatchPlaceholder,
+                                    ]}
+                                />
+                            ))}
+                        </View>
+                    ) : (
+                        recentColors.map((hex) => (
+                            <TouchableOpacity
+                                key={hex}
+                                style={[
+                                    styles.swatch,
+                                    { backgroundColor: hex },
+                                    selectedColor === hex &&
+                                        styles.swatchSelected,
+                                ]}
+                                onPress={() => setSelectedColor(hex)}
+                            />
+                        ))
+                    )}
 
                     {/* TODO: onSelectPalette — opens a bottom sheet showing the user's existing
                         style boards so they can pick a palette from one to populate the swatches. */}
@@ -56,6 +81,15 @@ export default function RecolouringColorBar({ onOpenPicker }: Props) {
                         />
                     </TouchableOpacity>
                 </ScrollView>
+
+                {/* Loading overlay — covers the whole bar (border radius handled by overflow:hidden on bar) */}
+                {isPending && (
+                    <View style={styles.loadingOverlay}>
+                        <Text style={styles.loadingText}>
+                            Getting color suggestions...
+                        </Text>
+                    </View>
+                )}
             </View>
         </View>
     );
@@ -92,8 +126,25 @@ const styles = StyleSheet.create({
         alignItems: "center",
         justifyContent: "center",
     },
+    swatchPlaceholder: {
+        backgroundColor: "#e5e7eb",
+    },
     swatchSelected: {
         borderWidth: 3,
         borderColor: "#000",
+    },
+    loadingContainer: {
+        flexDirection: "row",
+        gap: 12,
+    },
+    loadingOverlay: {
+        ...StyleSheet.absoluteFillObject,
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: "rgba(255,255,255,0.85)",
+    },
+    loadingText: {
+        fontSize: 13,
+        color: "#374151",
     },
 });

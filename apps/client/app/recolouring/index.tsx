@@ -5,6 +5,7 @@ import { Heading } from "@/components/ui/heading";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
 import { useGenerateMasks } from "@/hooks/recolouring/useGenerateMasks";
+import { useSuggestColors } from "@/hooks/recolouring/useSuggestColors";
 import { useRecolouringStore } from "@/store/recolouringStore";
 import * as ImagePicker from "expo-image-picker";
 import { useRouter } from "expo-router";
@@ -14,7 +15,11 @@ import { SafeAreaView } from "react-native-safe-area-context";
 export default function RecolouringScreen() {
     const router = useRouter();
     const setImageUri = useRecolouringStore((state) => state.setImageUri);
+    const setImageMimeType = useRecolouringStore(
+        (state) => state.setImageMimeType,
+    );
     const { generateMasks } = useGenerateMasks();
+    const { suggestColors } = useSuggestColors();
 
     async function handlePickFromGallery() {
         const result = await ImagePicker.launchImageLibraryAsync({
@@ -26,12 +31,12 @@ export default function RecolouringScreen() {
         if (result.canceled) return;
 
         const asset = result.assets[0];
+        const mimeType = asset.mimeType ?? "image/jpeg";
 
-        setImageUri(result.assets[0].uri);
-        generateMasks({
-            uri: asset.uri,
-            mimeType: asset.mimeType ?? "image/jpeg",
-        });
+        setImageUri(asset.uri);
+        setImageMimeType(mimeType);
+        generateMasks({ uri: asset.uri, mimeType });
+        suggestColors({ uri: asset.uri, mimeType });
         router.push("/recolouring/select-surface");
     }
 
