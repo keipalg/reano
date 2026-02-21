@@ -1,8 +1,8 @@
 import {
     Canvas,
     ColorMatrix,
-    Image as SkiaImage,
     Skia,
+    Image as SkiaImage,
 } from "@shopify/react-native-skia";
 import { useMemo } from "react";
 import { Image, StyleSheet, View } from "react-native";
@@ -10,17 +10,28 @@ import { Image, StyleSheet, View } from "react-native";
 type Props = {
     imageUri: string;
     maskBase64: string | null;
+    color: string;
     width: number;
     height: number;
+    // Opacity of the color overlay painted over the masked area. Defaults to 0.5.
+    maskOpacity?: number;
 };
 
-const HIGHLIGHT = { r: 0.27, g: 0.51, b: 0.96 }; // blue-ish tint
+function hexToRgb(hex: string): [number, number, number] {
+    const h = hex.replace("#", "");
+    const r = parseInt(h.slice(0, 2), 16) / 255;
+    const g = parseInt(h.slice(2, 4), 16) / 255;
+    const b = parseInt(h.slice(4, 6), 16) / 255;
+    return [r, g, b];
+}
 
 export default function RecolouringCanvas({
     imageUri,
     maskBase64,
+    color,
     width,
     height,
+    maskOpacity = 0.5,
 }: Props) {
     const maskImage = useMemo(() => {
         if (!maskBase64) return null;
@@ -28,14 +39,18 @@ export default function RecolouringCanvas({
         return Skia.Image.MakeImageFromEncoded(data);
     }, [maskBase64]);
 
-    // Adding ignore here for readabilty
     // prettier-ignore
-    const colorMatrix = useMemo(() => [
-        HIGHLIGHT.r, 0, 0, 0, 0,
-        HIGHLIGHT.g, 0, 0, 0, 0,
-        HIGHLIGHT.b, 0, 0, 0, 0,
-        1,           0, 0, 0, 0,
-    ], []);
+    const colorMatrix = useMemo(() => {
+        const [r, g, b] = hexToRgb(color);
+        // Alpha row: A_out = maskOpacity × R_in. The mask is greyscale so R
+        // encodes the mask shape; multiplying by maskOpacity controls transparency.
+        return [
+            r,           0, 0, 0, 0,
+            g,           0, 0, 0, 0,
+            b,           0, 0, 0, 0,
+            maskOpacity, 0, 0, 0, 0,
+        ];
+    }, [color, maskOpacity]);
 
     return (
         <View style={[styles.container, { width, height }]}>
@@ -53,7 +68,6 @@ export default function RecolouringCanvas({
                         width={width}
                         height={height}
                         fit="cover"
-                        opacity={0.5}
                     >
                         <ColorMatrix matrix={colorMatrix} />
                     </SkiaImage>

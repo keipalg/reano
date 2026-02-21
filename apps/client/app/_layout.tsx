@@ -60,11 +60,15 @@ export default function RootLayout() {
                             />
                             <Stack.Screen
                                 name="recolouring/index"
-                                options={{ title: "Recolour Your Space" }}
+                                options={{ headerShown: false }}
                             />
                             <Stack.Screen
                                 name="recolouring/select-surface"
-                                options={{ title: "Select Surface" }}
+                                options={{ headerShown: false }}
+                            />
+                            <Stack.Screen
+                                name="recolouring/apply-color"
+                                options={{ headerShown: false }}
                             />
                             <Stack.Screen
                                 name="furniture/index"

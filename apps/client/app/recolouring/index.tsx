@@ -1,5 +1,6 @@
+import BackButton from "@/components/common/button/BackButton";
+import PrimaryButton from "@/components/common/button/PrimaryButton";
 import { Box } from "@/components/ui/box";
-import { Button, ButtonText } from "@/components/ui/button";
 import { Heading } from "@/components/ui/heading";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
@@ -7,6 +8,7 @@ import { useGenerateMasks } from "@/hooks/recolouring/useGenerateMasks";
 import { useRecolouringStore } from "@/store/recolouringStore";
 import * as ImagePicker from "expo-image-picker";
 import { useRouter } from "expo-router";
+import { View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function RecolouringScreen() {
@@ -34,30 +36,31 @@ export default function RecolouringScreen() {
     }
 
     return (
-        <SafeAreaView className="flex-1 bg-white px-4">
-            <VStack className="flex-1 pt-6 gap-4">
-                <Heading size="2xl">Image Recolouring</Heading>
-                <Text className="text-gray-500">
-                    Choose a photo to recolour your wall or floor instantly
-                </Text>
-
-                {/* Portrait image placeholder */}
-                <Box className="flex-1 bg-gray-100 rounded-2xl items-center justify-center">
-                    <Text className="text-gray-400 text-sm">
-                        No photo selected
+        <View className="flex-1 bg-white">
+            <BackButton />
+            <SafeAreaView className="flex-1 px-4">
+                <VStack className="flex-1 pt-20 gap-4">
+                    <Heading size="2xl">Image Recolouring</Heading>
+                    <Text className="text-gray-500">
+                        Choose a photo to recolour your wall or floor instantly
                     </Text>
-                </Box>
 
-                {/* Action buttons */}
-                <VStack space="md" className="pb-6">
-                    <Button size="lg" onPress={handlePickFromGallery}>
-                        <ButtonText>Take or Choose a Photo</ButtonText>
-                    </Button>
-                    <Button size="lg">
-                        <ButtonText>Choose from Image Gallery</ButtonText>
-                    </Button>
+                    {/* Portrait image placeholder */}
+                    <Box className="flex-1 bg-gray-100 rounded-2xl items-center justify-center">
+                        <Text className="text-gray-400 text-sm">
+                            No photo selected
+                        </Text>
+                    </Box>
+
+                    {/* Action buttons */}
+                    <VStack space="md" className="pb-6">
+                        <PrimaryButton onPress={handlePickFromGallery}>
+                            Take or Choose a Photo
+                        </PrimaryButton>
+                        <PrimaryButton>Choose from Image Gallery</PrimaryButton>
+                    </VStack>
                 </VStack>
-            </VStack>
-        </SafeAreaView>
+            </SafeAreaView>
+        </View>
     );
 }
