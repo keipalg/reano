@@ -33,6 +33,7 @@ export class WishListService {
         const items = await db
             .select({
                 id: shoppingListItemTable.id,
+                skuId: shoppingListItemTable.skuId,
                 status: shoppingListItemTable.status,
                 quantity: shoppingListItemTable.quantity,
                 furnitureName: furnitureTable.name,
@@ -66,6 +67,7 @@ export class WishListService {
         const res = await db
             .select({
                 id: shoppingListItemTable.id,
+                skuId: shoppingListItemTable.skuId,
                 status: shoppingListItemTable.status,
                 quantity: shoppingListItemTable.quantity,
                 furnitureName: furnitureTable.name,
