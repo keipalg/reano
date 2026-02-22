@@ -3,14 +3,14 @@ import { useRouter } from "expo-router";
 import { StyleSheet, TouchableOpacity } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-export default function BackButton() {
+export default function BackButton({ onPress }: { onPress?: () => void }) {
     const router = useRouter();
     const { top } = useSafeAreaInsets();
 
     return (
         <TouchableOpacity
             style={[styles.button, { top: top + 16 }]}
-            onPress={() => router.back()}
+            onPress={onPress ?? (() => router.back())}
         >
             {/* TODO update to appropriate icon as in the design */}
             <Ionicons name="chevron-back" size={24} color="#fff" />

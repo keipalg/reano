@@ -1,15 +1,55 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { Pressable, View } from "react-native";
 
+import IconButton from "@/components/common/button/IconButton";
 import { Text } from "@/components/ui/text";
+import { useAuthStore } from "@/store/authStore";
 import { useFurnitureStore } from "@/store/furnitureStore";
+import {
+    addToWishList,
+    fetchWishList,
+    removeFromWishList,
+} from "@/utils/wishlistApi";
 import type { FurnitureItem } from "./types";
 
 export default function FurnitureCard({ item }: { item: FurnitureItem }) {
     const router = useRouter();
     const setSelectedItem = useFurnitureStore((state) => state.setSelectedItem);
+    const token = useAuthStore((state) => state.token);
+    const queryClient = useQueryClient();
+
+    const { data: wishListData } = useQuery({
+        queryKey: ["wishlist"],
+        queryFn: () => fetchWishList(token!),
+        enabled: !!token,
+    });
+
+    const wishListItem = wishListData?.items.find(
+        (i) => i.skuId === item.sku.id,
+    );
+    const isInWishList = !!wishListItem;
+
+    const addMutation = useMutation({
+        mutationFn: (skuId: string) => addToWishList(token!, skuId),
+        onSuccess: () =>
+            queryClient.invalidateQueries({ queryKey: ["wishlist"] }),
+    });
+
+    const removeMutation = useMutation({
+        mutationFn: (id: string) => removeFromWishList(token!, id),
+        onSuccess: () =>
+            queryClient.invalidateQueries({ queryKey: ["wishlist"] }),
+    });
+
+    function handleWishListPress() {
+        if (isInWishList) {
+            removeMutation.mutate(wishListItem!.id);
+        } else {
+            addMutation.mutate(item.sku.id);
+        }
+    }
 
     const name = item.sku.name;
     const category = item.furniture_category?.name ?? "";
@@ -43,9 +83,13 @@ export default function FurnitureCard({ item }: { item: FurnitureItem }) {
                             transition={150}
                         />
                     ) : null}
-                    <Pressable className="absolute bottom-2 right-2">
-                        <Ionicons name="cart-outline" size={20} color="#999" />
-                    </Pressable>
+                    <IconButton
+                        name={isInWishList ? "cart" : "cart-outline"}
+                        onPress={handleWishListPress}
+                        size={20}
+                        color={isInWishList ? "#000" : "#999"}
+                        className="absolute bottom-2 right-2"
+                    />
                 </View>
                 {/* Info */}
                 <Text size="xs" className="text-orange-500">
