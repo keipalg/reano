@@ -4,12 +4,21 @@ import { WishListService } from "./wishListService.js";
 
 // ======== Mocks ========================================================
 
+const mockGetSignedUrl = vi.fn();
+
+vi.mock("@reano/storage", () => ({
+    createStorage: vi.fn(() => ({
+        getSignedUrl: mockGetSignedUrl,
+    })),
+}));
+
 vi.mock("../../util/dbClient.js", () => {
     const mockReturningInsert = vi.fn();
     const mockReturningUpdate = vi.fn();
     const mockReturningDelete = vi.fn();
     const mockFindFirst = vi.fn();
-    const mockWhere = vi.fn();
+    const mockOrderBy = vi.fn();
+    const mockWhere = vi.fn(() => ({ orderBy: mockOrderBy }));
     const mockLimit = vi.fn();
 
     return {
@@ -31,6 +40,13 @@ vi.mock("../../util/dbClient.js", () => {
                     where: mockWhere,
                 })),
             })),
+            selectDistinctOn: vi.fn(() => ({
+                from: vi.fn(() => ({
+                    orderBy: vi.fn(() => ({
+                        as: vi.fn(() => ({})),
+                    })),
+                })),
+            })),
             query: {
                 shoppingListItemTable: {
                     findFirst: mockFindFirst,
@@ -41,6 +57,7 @@ vi.mock("../../util/dbClient.js", () => {
                 mockReturningUpdate,
                 mockReturningDelete,
                 mockFindFirst,
+                mockOrderBy,
                 mockWhere,
                 mockLimit,
             },
@@ -53,7 +70,10 @@ vi.mock("../../util/dbClient.js", () => {
 const FAKE_USER_ID = "00000000-0000-0000-0000-000000000001";
 const FAKE_ITEM_ID = "00000000-0000-0000-0000-000000000002";
 const FAKE_SKU_ID = "00000000-0000-0000-0000-000000000003";
+const FAKE_IMAGE_PATH = "images/furniture/abc123.jpg";
+const FAKE_SIGNED_URL = "https://s3.amazonaws.com/bucket/signed-url";
 
+// Raw ShoppingListItem — returned by mutation methods (insert/update/delete)
 const FAKE_ITEM = {
     id: FAKE_ITEM_ID,
     userId: FAKE_USER_ID,
@@ -65,6 +85,19 @@ const FAKE_ITEM = {
     fbPrice: null,
 };
 
+// Full wish list item — returned by getWishList / getWishListItem
+const FAKE_WISH_LIST_ITEM = {
+    id: FAKE_ITEM_ID,
+    status: "pending",
+    quantity: 2,
+    furnitureName: "Test Chair",
+    skuPrice: "199.99",
+    skuName: "Standard",
+    retailerName: "IKEA",
+    retailerPageUrl: "https://ikea.com/product",
+    imageUrl: null as string | null,
+};
+
 async function getDbMocks() {
     const { db } = await import("../../util/dbClient.js");
     return (db as any).__mocks as {
@@ -72,6 +105,7 @@ async function getDbMocks() {
         mockReturningUpdate: ReturnType<typeof vi.fn>;
         mockReturningDelete: ReturnType<typeof vi.fn>;
         mockFindFirst: ReturnType<typeof vi.fn>;
+        mockOrderBy: ReturnType<typeof vi.fn>;
         mockWhere: ReturnType<typeof vi.fn>;
         mockLimit: ReturnType<typeof vi.fn>;
     };
@@ -84,27 +118,42 @@ describe("WishListService", () => {
 
     beforeEach(() => {
         vi.clearAllMocks();
+        process.env.S3_BUCKET = "test-bucket";
+        process.env.S3_REGION = "us-east-1";
         service = new WishListService();
     });
 
     describe("getWishList", () => {
-        it("returns items for the user", async () => {
-            const { mockWhere } = await getDbMocks();
-            mockWhere.mockResolvedValue([FAKE_ITEM]);
+        it("returns items with imageUrl null when no image path exists", async () => {
+            const { mockOrderBy } = await getDbMocks();
+            mockOrderBy.mockResolvedValue([FAKE_WISH_LIST_ITEM]);
 
             const result = await service.getWishList(FAKE_USER_ID);
 
-            expect(result).toEqual([FAKE_ITEM]);
+            expect(result).toEqual([{ ...FAKE_WISH_LIST_ITEM, imageUrl: null }]);
         });
 
         it("returns empty array when user has no items", async () => {
-            const { mockWhere } = await getDbMocks();
-            mockWhere.mockResolvedValue([]);
+            const { mockOrderBy } = await getDbMocks();
+            mockOrderBy.mockResolvedValue([]);
 
             const result = await service.getWishList(FAKE_USER_ID);
 
             expect(result).toEqual([]);
         });
+
+        it("signs imageUrl when an image path is present", async () => {
+            const { mockOrderBy } = await getDbMocks();
+            mockOrderBy.mockResolvedValue([
+                { ...FAKE_WISH_LIST_ITEM, imageUrl: FAKE_IMAGE_PATH },
+            ]);
+            mockGetSignedUrl.mockResolvedValue(FAKE_SIGNED_URL);
+
+            const result = await service.getWishList(FAKE_USER_ID);
+
+            expect(result[0].imageUrl).toBe(FAKE_SIGNED_URL);
+        });
+
     });
 
     describe("getWishListItem", () => {
@@ -114,7 +163,7 @@ describe("WishListService", () => {
                 from: vi.fn(() => ({
                     leftJoin: vi.fn().mockReturnThis(),
                     where: vi.fn(() => ({
-                        limit: vi.fn().mockResolvedValue([FAKE_ITEM]),
+                        limit: vi.fn().mockResolvedValue([FAKE_WISH_LIST_ITEM]),
                     })),
                 })),
             } as any);
@@ -124,8 +173,9 @@ describe("WishListService", () => {
                 FAKE_ITEM_ID,
             );
 
-            expect(result).toEqual(FAKE_ITEM);
+            expect(result).toEqual({ ...FAKE_WISH_LIST_ITEM, imageUrl: null });
         });
+
 
         it("throws WishListError when not found", async () => {
             const { db } = await import("../../util/dbClient.js");
@@ -267,9 +317,8 @@ describe("WishListService", () => {
         });
 
         it("deletes the item and returns null when quantity is 1", async () => {
-            const { mockFindFirst, mockReturningDelete } = await getDbMocks();
+            const { mockFindFirst } = await getDbMocks();
             mockFindFirst.mockResolvedValue({ ...FAKE_ITEM, quantity: 1 });
-            mockReturningDelete.mockResolvedValue([{ id: FAKE_ITEM_ID }]);
 
             const result = await service.decrementQuantity(
                 FAKE_USER_ID,

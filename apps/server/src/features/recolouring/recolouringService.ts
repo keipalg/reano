@@ -1,16 +1,15 @@
-import { toFile } from "openai";
-import { openai } from "../../util/openai.js";
-import { replicate } from "../../util/replicate.js";
 import { createStorage, type IStorageProvider } from "@reano/storage";
-import { RECOLOURING_TEMP_DIR } from "../../constants/fileConstants.js";
-import { RecolouringError } from "./recolouringError.js";
+import { toFile } from "openai";
 import sharp from "sharp";
-
-const SEGFORMER_MODEL =
-    "simbrams/segformer-b5-finetuned-ade-640-640:a2e13e3527942cb26fd17f896cafd648875f80feeb842444f0cd253acc093cd0";
-
-// OpenAI images.edit always returns a square at this fixed resolution.
-const OPENAI_OUTPUT_SIZE = 1024;
+import { RECOLOURING_TEMP_DIR, SIGNED_URL_EXPIRY_SECONDS } from "../../constants/fileConstants.js";
+import {
+    COLOR_SUGGESTION_COUNT,
+    OPENAI_OUTPUT_SIZE,
+    SEGMENTATION_LABELS,
+} from "../../constants/recolouringConstants.js";
+import { openai, OPENAI_IMAGE_EDIT_MODEL, OPENAI_VISION_MODEL } from "../../util/openai.js";
+import { replicate, SEGFORMER_MODEL } from "../../util/replicate.js";
+import { RecolouringError } from "./recolouringError.js";
 
 export type MaskResult = {
     mask: string;
@@ -88,8 +87,8 @@ export class RecolouringService {
         );
         const segments = await this.runSegmentation(imageUri);
 
-        const wall = segments.find((s) => s.label === "wall")?.mask ?? null;
-        const floor = segments.find((s) => s.label === "floor")?.mask ?? null;
+        const wall = segments.find((s) => s.label === SEGMENTATION_LABELS.WALL)?.mask ?? null;
+        const floor = segments.find((s) => s.label === SEGMENTATION_LABELS.FLOOR)?.mask ?? null;
 
         if (!wall && !floor) {
             throw new RecolouringError(
@@ -232,7 +231,7 @@ export class RecolouringService {
         console.log("[RecolouringService] Sending prompt to OpenAI:", prompt);
 
         const result = await openai.images.edit({
-            model: "gpt-image-1.5",
+            model: OPENAI_IMAGE_EDIT_MODEL,
             image: openaiFile,
             prompt,
         });
@@ -258,7 +257,7 @@ export class RecolouringService {
         });
 
         const url = await this.storage.getSignedUrl?.(tempPath, {
-            expiresIn: 60 * 60,
+            expiresIn: SIGNED_URL_EXPIRY_SECONDS,
         });
         if (!url) {
             throw new RecolouringError(
@@ -291,14 +290,14 @@ export class RecolouringService {
         }
 
         const prompt =
-            `Suggest 5 wall/floor paint colors (hex) that complement this room's decor. ` +
+            `Suggest ${COLOR_SUGGESTION_COUNT} wall/floor paint colors (hex) that complement this room's decor. ` +
             `Max two of them must be from the same hue — no three from the same color family. ` +
             `Reply only with: #color1, #color2, #color3, #color4, #color5`;
 
         console.log("[RecolouringService] Sending prompt to OpenAI:", prompt);
 
         const response = await openai.chat.completions.create({
-            model: "gpt-4o",
+            model: OPENAI_VISION_MODEL,
             messages: [
                 {
                     role: "user",
