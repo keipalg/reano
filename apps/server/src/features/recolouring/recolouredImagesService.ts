@@ -3,10 +3,13 @@ import {
     type NewRecolouredImage,
     type RecolouredImage,
 } from "@reano/db";
-import { and, eq } from "drizzle-orm";
-import { db } from "../../util/dbClient.js";
-import { RECOLOURED_IMAGES_DIR } from "../../constants/fileConstants.js";
 import { createStorage, type IStorageProvider } from "@reano/storage";
+import { and, eq } from "drizzle-orm";
+import {
+    RECOLOURED_IMAGES_DIR,
+    SIGNED_URL_EXPIRY_SECONDS,
+} from "../../constants/fileConstants.js";
+import { db } from "../../util/dbClient.js";
 import { RecolouredImageError } from "./recolouredImageError.js";
 
 type SaveRecolouredImageInput = Omit<NewRecolouredImage, "path"> & {
@@ -55,8 +58,13 @@ export class RecolouredImagesService {
             .returning();
         const record = res[0];
 
-        const url = await this.storage.getSignedUrl?.(path, { expiresIn: 60 * 60 });
-        console.log("[RecolouredImagesService] Saved recoloured image:", record.id);
+        const url = await this.storage.getSignedUrl?.(path, {
+            expiresIn: SIGNED_URL_EXPIRY_SECONDS,
+        });
+        console.log(
+            "[RecolouredImagesService] Saved recoloured image:",
+            record.id,
+        );
         return { record, url };
     }
 
@@ -70,7 +78,11 @@ export class RecolouredImagesService {
             .select()
             .from(recolouredImageTable)
             .where(eq(recolouredImageTable.userId, userId));
-        console.log("[RecolouredImagesService] Retrieved recoloured images:", images.length, "items");
+        console.log(
+            "[RecolouredImagesService] Retrieved recoloured images:",
+            images.length,
+            "items",
+        );
         return images;
     }
 
@@ -94,8 +106,13 @@ export class RecolouredImagesService {
         if (!record)
             throw new RecolouredImageError("Recoloured image not found");
 
-        const url = await this.storage.getSignedUrl?.(record.path, { expiresIn: 60 * 60 });
-        console.log("[RecolouredImagesService] Retrieved recoloured image:", record.id);
+        const url = await this.storage.getSignedUrl?.(record.path, {
+            expiresIn: SIGNED_URL_EXPIRY_SECONDS,
+        });
+        console.log(
+            "[RecolouredImagesService] Retrieved recoloured image:",
+            record.id,
+        );
         return { record, url };
     }
 

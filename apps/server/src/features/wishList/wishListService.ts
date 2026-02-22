@@ -1,22 +1,73 @@
 import {
     and,
+    asc,
     brandTable,
     eq,
+    furnitureImageTable,
     furnitureTable,
     retailerTable,
     shoppingListItemTable,
     skuTable,
     type ShoppingListItem,
 } from "@reano/db";
+import { createStorage, type IStorageProvider } from "@reano/storage";
 import { sql } from "drizzle-orm";
+import {
+    SIGNED_URL_EXPIRY_SECONDS,
+    SIGNED_URL_TIMEOUT_MS,
+} from "../../constants/fileConstants.js";
 import { db } from "../../util/dbClient.js";
 import { WishListError } from "./wishListError.js";
+
+// Subquery: one thumbnail per SKU (first image by insertion order)
+const firstImageSq = db
+    .selectDistinctOn([furnitureImageTable.skuId], {
+        skuId: furnitureImageTable.skuId,
+        imageUrl: furnitureImageTable.path,
+    })
+    .from(furnitureImageTable)
+    .orderBy(furnitureImageTable.skuId, furnitureImageTable.createdAt)
+    .as("first_image");
+
+const withTimeout = <T>(promise: Promise<T>, ms: number): Promise<T> =>
+    Promise.race([
+        promise,
+        new Promise<T>((_, reject) =>
+            setTimeout(() => reject(new Error("timeout")), ms),
+        ),
+    ]);
 
 type AddToWishListInput = Pick<ShoppingListItem, "skuId">;
 
 type UpdateWishListItemInput = Pick<ShoppingListItem, "status">;
 
 export class WishListService {
+    private storage: IStorageProvider;
+
+    constructor() {
+        const bucket = process.env.S3_BUCKET;
+        const region = process.env.S3_REGION;
+        if (!bucket || !region) {
+            throw new Error("S3 bucket or region not set");
+        }
+        this.storage = createStorage(bucket, region);
+    }
+
+    private async signImageUrl(path: string | null): Promise<string | null> {
+        if (!path) return null;
+        try {
+            return (
+                (await withTimeout(
+                    this.storage.getSignedUrl!(path, {
+                        expiresIn: SIGNED_URL_EXPIRY_SECONDS,
+                    }),
+                    SIGNED_URL_TIMEOUT_MS,
+                )) ?? path
+            );
+        } catch {
+            return path;
+        }
+    }
     /**
      * Get all wish list items for a user, optionally filtered by status.
      * Joins sku and furniture for enriched data.
@@ -37,11 +88,11 @@ export class WishListService {
                 status: shoppingListItemTable.status,
                 quantity: shoppingListItemTable.quantity,
                 furnitureName: furnitureTable.name,
-                brandName: brandTable.name,
                 skuPrice: skuTable.price,
                 skuName: skuTable.name,
                 retailerName: retailerTable.name,
                 retailerPageUrl: skuTable.retailerPageUrl,
+                imageUrl: firstImageSq.imageUrl,
             })
             .from(shoppingListItemTable)
             .leftJoin(skuTable, eq(shoppingListItemTable.skuId, skuTable.id))
@@ -51,9 +102,22 @@ export class WishListService {
             )
             .leftJoin(brandTable, eq(furnitureTable.brandId, brandTable.id))
             .leftJoin(retailerTable, eq(skuTable.retailerId, retailerTable.id))
-            .where(and(...conditions));
-        console.log("[WishListService] Retrieved wish list:", items.length, "items");
-        return items;
+            .leftJoin(firstImageSq, eq(firstImageSq.skuId, skuTable.id))
+            .where(and(...conditions))
+            .orderBy(asc(shoppingListItemTable.addedAt));
+
+        const signed = await Promise.all(
+            items.map(async (item) => ({
+                ...item,
+                imageUrl: await this.signImageUrl(item.imageUrl),
+            })),
+        );
+        console.log(
+            "[WishListService] Retrieved wish list:",
+            signed.length,
+            "items",
+        );
+        return signed;
     }
 
     /**
@@ -71,11 +135,11 @@ export class WishListService {
                 status: shoppingListItemTable.status,
                 quantity: shoppingListItemTable.quantity,
                 furnitureName: furnitureTable.name,
-                brandName: brandTable.name,
                 skuPrice: skuTable.price,
                 skuName: skuTable.name,
                 retailerName: retailerTable.name,
                 retailerPageUrl: skuTable.retailerPageUrl,
+                imageUrl: firstImageSq.imageUrl,
             })
             .from(shoppingListItemTable)
             .leftJoin(skuTable, eq(shoppingListItemTable.skuId, skuTable.id))
@@ -85,6 +149,7 @@ export class WishListService {
             )
             .leftJoin(brandTable, eq(furnitureTable.brandId, brandTable.id))
             .leftJoin(retailerTable, eq(skuTable.retailerId, retailerTable.id))
+            .leftJoin(firstImageSq, eq(firstImageSq.skuId, skuTable.id))
             .where(
                 and(
                     eq(shoppingListItemTable.id, id),
@@ -96,8 +161,9 @@ export class WishListService {
         if (res.length === 0) {
             throw new WishListError("Wish list item not found");
         }
-        console.log("[WishListService] Retrieved wish list item:", res[0].id);
-        return res[0];
+        const item = res[0];
+        console.log("[WishListService] Retrieved wish list item:", item.id);
+        return { ...item, imageUrl: await this.signImageUrl(item.imageUrl) };
     }
 
     /**
@@ -126,7 +192,10 @@ export class WishListService {
                 .set({ quantity: sql`${shoppingListItemTable.quantity} + 1` })
                 .where(eq(shoppingListItemTable.id, existing.id))
                 .returning();
-            console.log("[WishListService] Incremented existing item:", res[0].id);
+            console.log(
+                "[WishListService] Incremented existing item:",
+                res[0].id,
+            );
             return res[0];
         }
 
@@ -134,7 +203,10 @@ export class WishListService {
             .insert(shoppingListItemTable)
             .values({ userId, ...input, quantity: 1, status: "pending" })
             .returning();
-        console.log("[WishListService] Added new item to wish list:", res[0].id);
+        console.log(
+            "[WishListService] Added new item to wish list:",
+            res[0].id,
+        );
         return res[0];
     }
 
@@ -256,7 +328,10 @@ export class WishListService {
             await db
                 .delete(shoppingListItemTable)
                 .where(eq(shoppingListItemTable.id, id));
-            console.log("[WishListService] Deleted item after decrement to 0:", id);
+            console.log(
+                "[WishListService] Deleted item after decrement to 0:",
+                id,
+            );
             return null;
         }
 

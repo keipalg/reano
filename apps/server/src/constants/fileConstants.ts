@@ -29,6 +29,18 @@ export const MAX_IMAGE_SIZE = 10 * 1024 * 1024;
 export const MAX_VIDEO_SIZE = 100 * 1024 * 1024;
 
 /**
+ * Signed URL expiry time in seconds (1 hour).
+ * Used consistently across all services when generating presigned S3 URLs.
+ */
+export const SIGNED_URL_EXPIRY_SECONDS = 60 * 60;
+
+/**
+ * Timeout in milliseconds for signed URL generation requests.
+ * Falls back to the raw storage path if the signing call exceeds this limit.
+ */
+export const SIGNED_URL_TIMEOUT_MS = 5_000;
+
+/**
  * Directory for storing 3d model files.
  */
 export const MODEL_DIR = "models";

@@ -1,12 +1,14 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { RecolouringService } from "./recolouringService.js";
-import { replicate } from "../../util/replicate.js";
+import sharp from "sharp";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { openai } from "../../util/openai.js";
+import { replicate } from "../../util/replicate.js";
+import { RecolouringService } from "./recolouringService.js";
 
 vi.mock("../../util/replicate.js", () => ({
     replicate: {
         run: vi.fn(),
     },
+    SEGFORMER_MODEL: "simbrams/segformer-b5-finetuned-ade-640-640:mock",
 }));
 
 vi.mock("../../util/openai.js", () => ({
@@ -20,6 +22,8 @@ vi.mock("../../util/openai.js", () => ({
             },
         },
     },
+    OPENAI_IMAGE_EDIT_MODEL: "gpt-image-1.5",
+    OPENAI_VISION_MODEL: "gpt-4o",
 }));
 
 const FAKE_SIGNED_URL = "https://s3.example.com/signed?token=abc";
@@ -43,8 +47,25 @@ const makeJpegFile = (name = "room.jpg") =>
         type: "image/jpeg",
     });
 
+// OpenAI always returns a 1024×1024 PNG — the crop math requires a real-sized buffer.
+let fakeOpenAiOutputB64: string;
+
 describe("RecolouringService", () => {
     let service: RecolouringService;
+
+    beforeAll(async () => {
+        const buf = await sharp({
+            create: {
+                width: 1024,
+                height: 1024,
+                channels: 3,
+                background: { r: 200, g: 200, b: 200 },
+            },
+        })
+            .png()
+            .toBuffer();
+        fakeOpenAiOutputB64 = buf.toString("base64");
+    });
 
     beforeEach(() => {
         process.env.S3_BUCKET = "reano";
@@ -150,7 +171,7 @@ describe("RecolouringService", () => {
         it("returns tempPath and signed url when successful", async () => {
             vi.mocked(openai.images.edit).mockResolvedValue({
                 created: Date.now(),
-                data: [{ b64_json: FAKE_IMAGE_B64 }],
+                data: [{ b64_json: fakeOpenAiOutputB64 }],
             });
 
             const result = await service.enhanceImage(
@@ -169,7 +190,7 @@ describe("RecolouringService", () => {
         it("uploads the recoloured buffer to the temp S3 path", async () => {
             vi.mocked(openai.images.edit).mockResolvedValue({
                 created: Date.now(),
-                data: [{ b64_json: FAKE_IMAGE_B64 }],
+                data: [{ b64_json: fakeOpenAiOutputB64 }],
             });
 
             await service.enhanceImage(
@@ -204,7 +225,7 @@ describe("RecolouringService", () => {
         it("includes correct area and color in prompt for floor", async () => {
             vi.mocked(openai.images.edit).mockResolvedValue({
                 created: Date.now(),
-                data: [{ b64_json: FAKE_IMAGE_B64 }],
+                data: [{ b64_json: fakeOpenAiOutputB64 }],
             });
 
             await service.enhanceImage(
@@ -216,14 +237,14 @@ describe("RecolouringService", () => {
 
             const callArgs = vi.mocked(openai.images.edit).mock.calls[0][0];
             expect(callArgs.prompt).toBe(
-                "Change the color of the floor to the color #ffbbfc. Do NOT change the wall, ceilings, bed, windows, doors, chairs, tables, decorations, or any other parts of the image.",
+                "Change the color of the floor to the color #ffbbfc. Do NOT change the wall, ceilings, bed, windows, doors, chairs, tables, decorations, or any other parts of the image. All parts except from the floor color must remain exactly the same. Do NOT alter any details that are not related to the color change.",
             );
         });
 
         it("includes correct area and color in prompt for wall", async () => {
             vi.mocked(openai.images.edit).mockResolvedValue({
                 created: Date.now(),
-                data: [{ b64_json: FAKE_IMAGE_B64 }],
+                data: [{ b64_json: fakeOpenAiOutputB64 }],
             });
 
             await service.enhanceImage(
@@ -235,7 +256,7 @@ describe("RecolouringService", () => {
 
             const callArgs = vi.mocked(openai.images.edit).mock.calls[0][0];
             expect(callArgs.prompt).toBe(
-                "Change the color of the wall to the color #ee00ff. Do NOT change the floor, ceilings, bed, windows, doors, chairs, tables, decorations, or any other parts of the image.",
+                "Change the color of the wall to the color #ee00ff. Do NOT change the floor, ceilings, bed, windows, doors, chairs, tables, decorations, or any other parts of the image. All parts except from the wall color must remain exactly the same. Do NOT alter any details that are not related to the color change.",
             );
         });
     });

@@ -1,86 +1,90 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ScrollView, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { createMaterialTopTabNavigator } from "@react-navigation/material-top-tabs";
+import { View } from "react-native";
+import {
+    SafeAreaView,
+    useSafeAreaInsets,
+} from "react-native-safe-area-context";
 
-import IconButton from "@/components/common/button/IconButton";
-import { Heading } from "@/components/ui/heading";
-import { Text } from "@/components/ui/text";
-import { useAuthStore } from "@/store/authStore";
-import { fetchWishList, removeFromWishList } from "@/utils/wishlistApi";
+import BackButton from "@/components/common/button/BackButton";
+import { StyleBoardTopTab } from "@/components/styleBoard/styleBoardTopTab";
+import WishlistTotalBar from "@/components/wishlist/WishlistTotalBar";
+import { Spinner } from "@/components/ui/spinner";
+import WishlistEmptyState from "@/components/wishlist/WishlistEmptyState";
+import WishlistItemList from "@/components/wishlist/WishlistItemList";
+import { useWishlist } from "@/hooks/wishlist/useWishlist";
+
+const Tab = createMaterialTopTabNavigator();
 
 export default function WishList() {
-    const token = useAuthStore((state) => state.token);
-    const queryClient = useQueryClient();
-
-    const { data, isLoading } = useQuery({
-        queryKey: ["wishlist"],
-        queryFn: () => fetchWishList(token!),
-        enabled: !!token,
-    });
-
-    const removeMutation = useMutation({
-        mutationFn: (id: string) => removeFromWishList(token!, id),
-        onSuccess: () =>
-            queryClient.invalidateQueries({ queryKey: ["wishlist"] }),
-    });
-
-    const items = data?.items ?? [];
+    const { top } = useSafeAreaInsets();
+    const { isPending, isEmpty, pendingItems, boughtItems, updateQuantity } =
+        useWishlist();
 
     return (
-        <SafeAreaView className="flex-1 bg-white">
-            <Heading className="px-4 pt-4 pb-2">Wish List</Heading>
-            {isLoading ? (
-                <View className="flex-1 items-center justify-center">
-                    <Text>Loading...</Text>
-                </View>
-            ) : items.length === 0 ? (
-                <View className="flex-1 items-center justify-center">
-                    <Text className="text-gray-400">
-                        Your wish list is empty.
-                    </Text>
-                </View>
-            ) : (
-                <ScrollView contentContainerStyle={{ paddingBottom: 32 }}>
-                    {items.map((item) => (
-                        <View
-                            key={item.id}
-                            className="flex-row items-center px-4 py-3 border-b border-gray-100"
-                        >
-                            <View className="flex-1">
-                                <Text bold>
-                                    {item.furnitureName ?? item.skuName}
-                                </Text>
-                                {item.skuName && item.furnitureName ? (
-                                    <Text size="sm" className="text-gray-500">
-                                        {item.skuName}
-                                    </Text>
-                                ) : null}
-                                {item.skuPrice ? (
-                                    <Text size="sm">
-                                        C$
-                                        {parseFloat(item.skuPrice).toFixed(2)}
-                                    </Text>
-                                ) : null}
-                                {item.brandName ? (
-                                    <Text size="xs" className="text-gray-400">
-                                        {item.brandName}
-                                        {item.retailerName
-                                            ? ` · ${item.retailerName}`
-                                            : ""}
-                                    </Text>
-                                ) : null}
+        <SafeAreaView className="flex-1" edges={["left", "right"]}>
+            <BackButton />
+
+            <View style={{ paddingTop: top + 68 }} className="flex-1">
+                {isPending ? (
+                    <View className="flex-1 items-center justify-center px-4">
+                        <Spinner size="large" />
+                    </View>
+                ) : isEmpty ? (
+                    <WishlistEmptyState
+                        title="Make a Wishlist"
+                        description="Items will appear here after you select furniture for purchase in the AR screen."
+                    />
+                ) : (
+                    <Tab.Navigator
+                        tabBar={(props) => (
+                            <View className="px-4">
+                                <StyleBoardTopTab {...props} />
                             </View>
-                            <IconButton
-                                name="trash-outline"
-                                onPress={() => removeMutation.mutate(item.id)}
-                                size={20}
-                                color="#f97316"
-                                className="p-2"
-                            />
-                        </View>
-                    ))}
-                </ScrollView>
-            )}
+                        )}
+                        // Disabled because each card has its own swipe actions that conflict with the tab swipe gesture
+                        screenOptions={{ swipeEnabled: false }}
+                    >
+                        <Tab.Screen name="Wish List">
+                            {() => (
+                                <View className="flex-1">
+                                    <WishlistItemList
+                                        items={pendingItems}
+                                        onIncrement={(id) =>
+                                            updateQuantity({
+                                                id,
+                                                action: "increment",
+                                            })
+                                        }
+                                        onDecrement={(id) =>
+                                            updateQuantity({
+                                                id,
+                                                action: "decrement",
+                                            })
+                                        }
+                                        emptyTitle="Make a Wishlist"
+                                        emptyDescription="Items will appear here after you select furniture for purchase in the AR screen."
+                                    />
+                                    {pendingItems.length > 0 && (
+                                        <WishlistTotalBar
+                                            items={pendingItems}
+                                        />
+                                    )}
+                                </View>
+                            )}
+                        </Tab.Screen>
+                        <Tab.Screen name="Purchased">
+                            {() => (
+                                <WishlistItemList
+                                    items={boughtItems}
+                                    showStepper={false}
+                                    emptyTitle="Make a Purchased List"
+                                    emptyDescription="Items marked as purchased will appear here."
+                                />
+                            )}
+                        </Tab.Screen>
+                    </Tab.Navigator>
+                )}
+            </View>
         </SafeAreaView>
     );
 }
