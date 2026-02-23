@@ -17,8 +17,15 @@ const Tab = createMaterialTopTabNavigator();
 
 export default function WishList() {
     const { top } = useSafeAreaInsets();
-    const { isPending, isEmpty, pendingItems, boughtItems, updateQuantity } =
-        useWishlist();
+    const {
+        isPending,
+        isEmpty,
+        pendingItems,
+        boughtItems,
+        updateQuantity,
+        updateStatus,
+        removeItem,
+    } = useWishlist();
 
     return (
         <SafeAreaView className="flex-1" edges={["left", "right"]}>
@@ -61,6 +68,16 @@ export default function WishList() {
                                                 action: "decrement",
                                             })
                                         }
+                                        onSwipeRight={(id) =>
+                                            updateStatus({
+                                                id,
+                                                status: "bought",
+                                            })
+                                        }
+                                        onSwipeLeft={(id) => removeItem(id)}
+                                        rightActionColor="#16a34a"
+                                        rightActionIcon="checkmark-circle"
+                                        rightActionLabel="Bought"
                                         emptyTitle="Make a Wishlist"
                                         emptyDescription="Items will appear here after you select furniture for purchase in the AR screen."
                                     />
@@ -77,6 +94,16 @@ export default function WishList() {
                                 <WishlistItemList
                                     items={boughtItems}
                                     showStepper={false}
+                                    onSwipeRight={(id) =>
+                                        updateStatus({
+                                            id,
+                                            status: "pending",
+                                        })
+                                    }
+                                    onSwipeLeft={(id) => removeItem(id)}
+                                    rightActionColor="#2563eb"
+                                    rightActionIcon="refresh"
+                                    rightActionLabel="To Buy"
                                     emptyTitle="Make a Purchased List"
                                     emptyDescription="Items marked as purchased will appear here."
                                 />

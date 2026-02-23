@@ -37,7 +37,7 @@ export default function WishlistItemCard({
 
     return (
         <Pressable onPress={onPress} className="mb-3">
-            <Card size="md" variant="outline" className="rounded-2xl">
+            <Card size="md" variant="outline" className="rounded-2xl bg-white">
                 <View className="flex-row gap-3">
                     {/* Thumbnail */}
                     <View className="w-32 aspect-square bg-gray-100 rounded-lg overflow-hidden items-center justify-center">
