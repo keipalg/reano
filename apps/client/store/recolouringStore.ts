@@ -1,5 +1,7 @@
 import { create } from "zustand";
 
+export const DEFAULT_COLOR = "#FFC1C1";
+
 type Masks = {
     wall: string | null;
     floor: string | null;
@@ -15,11 +17,11 @@ type RecolouringState = {
     suggestedColors: string[] | null;
     isSuggestColorsPending: boolean;
     selectedSurface: Surface | null;
-    selectedColor: string;
+    selectedColor: string | null;
     recentColors: string[];
     // Keyed by `${colorHex}_${surface}` so polished results persist when the
     // user switches colors and comes back.
-    enhancedImages: Record<string, string>;
+    enhancedImages: Record<string, { url: string; tempPath: string }>;
     setImageUri: (uri: string) => void;
     setImageMimeType: (mimeType: string) => void;
     setMasks: (masks: Masks) => void;
@@ -27,9 +29,14 @@ type RecolouringState = {
     setIsSuggestColorsPending: (pending: boolean) => void;
     applyColorSuggestions: (colors: string[]) => void;
     setSelectedSurface: (surface: Surface) => void;
-    setSelectedColor: (color: string) => void;
+    setSelectedColor: (color: string | null) => void;
     setRecentColors: (colors: string[]) => void;
-    setEnhancedImage: (colorHex: string, surface: Surface, uri: string) => void;
+    setEnhancedImage: (
+        colorHex: string,
+        surface: Surface,
+        url: string,
+        tempPath: string,
+    ) => void;
     reset: () => void;
 };
 
@@ -41,7 +48,7 @@ export const useRecolouringStore = create<RecolouringState>()((set) => ({
     suggestedColors: null,
     isSuggestColorsPending: false,
     selectedSurface: null,
-    selectedColor: "#FFC1C1",
+    selectedColor: null,
     recentColors: [],
     enhancedImages: {},
     setIsMasksPending: (pending) => set({ isMaskPending: pending }),
@@ -59,11 +66,11 @@ export const useRecolouringStore = create<RecolouringState>()((set) => ({
     setSelectedSurface: (surface) => set({ selectedSurface: surface }),
     setSelectedColor: (color) => set({ selectedColor: color }),
     setRecentColors: (colors) => set({ recentColors: colors }),
-    setEnhancedImage: (colorHex, surface, uri) =>
+    setEnhancedImage: (colorHex, surface, url, tempPath) =>
         set((state) => ({
             enhancedImages: {
                 ...state.enhancedImages,
-                [`${colorHex}_${surface}`]: uri,
+                [`${colorHex}_${surface}`]: { url, tempPath },
             },
         })),
     reset: () =>
@@ -75,7 +82,7 @@ export const useRecolouringStore = create<RecolouringState>()((set) => ({
             suggestedColors: null,
             isSuggestColorsPending: false,
             selectedSurface: null,
-            selectedColor: "#4482F5",
+            selectedColor: DEFAULT_COLOR,
             recentColors: [],
             enhancedImages: {},
         }),

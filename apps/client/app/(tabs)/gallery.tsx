@@ -44,7 +44,7 @@ export default function Gallery() {
                 )}
             </Box>
             <Box>
-                <Link href="/gallery/recolor" asChild>
+                <Link href="/gallery/recolour" asChild>
                     <Pressable className="flex-row items-center gap-1">
                         <Heading size="xl">Recolored Images</Heading>
                         <Ionicons name="chevron-forward" size={20} />

@@ -3,14 +3,17 @@ import {
     ColorMatrix,
     Skia,
     Image as SkiaImage,
+    useImage,
 } from "@shopify/react-native-skia";
 import { useMemo } from "react";
-import { Image, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { DEFAULT_COLOR } from "@/store/recolouringStore";
 
 type Props = {
     imageUri: string;
     maskBase64: string | null;
-    color: string;
+    // null = no color chosen yet; DEFAULT_COLOR is shown as a preview.
+    color: string | null;
     width: number;
     height: number;
     // Opacity of the color overlay painted over the masked area. Defaults to 0.5.
@@ -37,6 +40,9 @@ export default function RecolouringCanvas({
     maskOpacity = 0.5,
     enhancedImageUri,
 }: Props) {
+    // useImage handles both local file:// URIs and remote https:// URLs.
+    const bgImage = useImage(enhancedImageUri ?? imageUri);
+
     const maskImage = useMemo(() => {
         if (!maskBase64) return null;
         const data = Skia.Data.fromBase64(maskBase64);
@@ -45,7 +51,7 @@ export default function RecolouringCanvas({
 
     // prettier-ignore
     const colorMatrix = useMemo(() => {
-        const [r, g, b] = hexToRgb(color);
+        const [r, g, b] = hexToRgb(color ?? DEFAULT_COLOR);
         // Alpha row: A_out = maskOpacity × R_in. The mask is greyscale so R
         // encodes the mask shape; multiplying by maskOpacity controls transparency.
         return [
@@ -54,29 +60,23 @@ export default function RecolouringCanvas({
             b,           0, 0, 0, 0,
             maskOpacity, 0, 0, 0, 0,
         ];
-    }, [color, maskOpacity]);
-
-    if (enhancedImageUri) {
-        return (
-            <View style={[styles.container, { width, height }]}>
-                <Image
-                    source={{ uri: enhancedImageUri }}
-                    style={{ width, height }}
-                    resizeMode="cover"
-                />
-            </View>
-        );
-    }
+    }, [color, maskOpacity]); // color null → falls back to DEFAULT_COLOR
 
     return (
         <View style={[styles.container, { width, height }]}>
-            <Image
-                source={{ uri: imageUri }}
-                style={{ width, height }}
-                resizeMode="cover"
-            />
-            {maskImage && (
-                <Canvas opaque={false} style={StyleSheet.absoluteFill}>
+            <Canvas style={{ width, height }}>
+                {bgImage && (
+                    <SkiaImage
+                        image={bgImage}
+                        x={0}
+                        y={0}
+                        width={width}
+                        height={height}
+                        fit="cover"
+                    />
+                )}
+                {/* Mask overlay is only shown when viewing the original image, not the enhanced one. */}
+                {maskImage && !enhancedImageUri && (
                     <SkiaImage
                         image={maskImage}
                         x={0}
@@ -87,8 +87,8 @@ export default function RecolouringCanvas({
                     >
                         <ColorMatrix matrix={colorMatrix} />
                     </SkiaImage>
-                </Canvas>
-            )}
+                )}
+            </Canvas>
         </View>
     );
 }

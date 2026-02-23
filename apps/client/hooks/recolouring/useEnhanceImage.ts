@@ -47,7 +47,7 @@ export function useEnhanceImage() {
             return res.json();
         },
         onSuccess: (data, { colorHex, area }) =>
-            setEnhancedImage(colorHex, area, data.url),
+            setEnhancedImage(colorHex, area, data.url, data.tempPath),
     });
 
     return { enhanceImage, isPending, isError };

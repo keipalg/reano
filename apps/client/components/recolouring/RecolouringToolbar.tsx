@@ -12,8 +12,8 @@ type Props = {
     // TODO: onTogglePreview — hides BackButton, ColorBar, and the bookmark/wand buttons;
     // switches icon to eye-off-outline; tapping again restores all elements.
     onTogglePreview: () => void;
-    // TODO: onSave — saves the current recoloured result to app gallery
     onSave?: () => void;
+    isSavePending?: boolean;
     onPolish?: () => void;
     isEnhancePending?: boolean;
 };
@@ -22,6 +22,7 @@ export default function RecolouringToolbar({
     isPreviewMode,
     onTogglePreview,
     onSave,
+    isSavePending = false,
     onPolish,
     isEnhancePending = false,
 }: Props) {
@@ -36,13 +37,21 @@ export default function RecolouringToolbar({
                     color="#fff"
                 />
             </TouchableOpacity>
-            <TouchableOpacity style={styles.button} onPress={onSave}>
-                <Ionicons name="bookmark-outline" size={22} color="#fff" />
+            <TouchableOpacity
+                style={[styles.button, !onSave && styles.inactive]}
+                onPress={onSave}
+                disabled={isSavePending || !onSave}
+            >
+                {isSavePending ? (
+                    <ActivityIndicator size="small" color="#fff" />
+                ) : (
+                    <Ionicons name="bookmark-outline" size={22} color="#fff" />
+                )}
             </TouchableOpacity>
             <TouchableOpacity
-                style={styles.button}
+                style={[styles.button, !onPolish && styles.inactive]}
                 onPress={onPolish}
-                disabled={isEnhancePending}
+                disabled={isEnhancePending || !onPolish}
             >
                 {isEnhancePending ? (
                     <ActivityIndicator size="small" color="#fff" />
@@ -72,5 +81,8 @@ const styles = StyleSheet.create({
         backgroundColor: "rgba(0,0,0,0.4)",
         alignItems: "center",
         justifyContent: "center",
+    },
+    inactive: {
+        opacity: 0.35,
     },
 });
