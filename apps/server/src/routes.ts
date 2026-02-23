@@ -9,6 +9,7 @@ import furnitureListRoutes from "./features/furnitureList/furnitureListRoutes.js
 import vbRoutes from "./features/visionboard/vbRoutes.js";
 import recolouredImagesRoute from "./features/recolouring/recolouredImagesRoute.js";
 import wishListRoute from "./features/wishList/wishListRoute.js";
+import marketplaceRoute from "./features/wishList/marketplaceRoute.js";
 
 export const app = new Hono()
     .use(cors())
@@ -23,6 +24,7 @@ export const app = new Hono()
     )
     .route("/api/ar", arRoute)
     .route("/api/furniture", furnitureListRoutes)
+    .route("/api/marketplace", marketplaceRoute)
     .route("/api/recoloured-images", recolouredImagesRoute)
     .route("/api/recolouring", recolouringRoute)
     .route("/api/visionboard", vbRoutes)
