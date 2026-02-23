@@ -30,9 +30,12 @@ REPLICATE_API_TOKEN=<your-replicate-api-token-here>
 ## Example Client `.env` File
 ```env
 EXPO_PUBLIC_API_BASE_URL=http://<YOUR_LOCAL_IP>:8080
+EXPO_PUBLIC_ENABLE_AR=true
 ```
-Set the API base URL to your machine's local IP (do not use localhost).
-Find your local IP with ifconfig (use the inet address for your primary interface, e.g. en0 or wlan0). Using localhost will not work for Expo on a device/emulator. Use the machine IP instead.
+Set the API base URL to your machine's local IP.  d
+Find your local IP with ifconfig (use the inet address for your primary interface, e.g. en0 or wlan0). Using localhost will not work for Expo on a device/ Android emulator. Use the machine IP instead.
+
+Add the following variable to the client .env to enable or disable AR features in the Expo app: EXPO_PUBLIC_ENABLE_AR=true
 
 ## Example db package `.env` File
 ```env

@@ -14,6 +14,7 @@ import ARView from "@/components/ar/arView";
 export default function ARScreen() {
     const router = useRouter();
     const navigatorRef = useRef<any>(null);
+    const arEnabled = process.env.EXPO_PUBLIC_ENABLE_AR === "true";
 
     const handleTakeScreenshot = async () => {
         if (!navigatorRef.current) return;
@@ -43,7 +44,7 @@ export default function ARScreen() {
 
             {/* AR placeholder */}
             <Box className="flex-1 bg-black relative">
-                {Device.isDevice ? (
+                {arEnabled && Device.isDevice ? (
                     <ARView />
                 ) : (
                     <Text className="text-white text-center mt-4">
