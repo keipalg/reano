@@ -48,6 +48,39 @@ const vbRoutes = new Hono()
         }
     })
     /**
+     * Overview: Get color palettes for all vision(style) boards for the user
+     * Note: Vision Boards with empty color palettes will not be included in the response
+     * GET /api/visionboard/colors
+     * Body: None
+     * Response: { boards: { id, title, colors: string[] }[] }
+     */
+    .get("/colors", async (c) => {
+        const payload = c.get("jwtPayload");
+        if (!payload || !payload.sub) {
+            return c.json(
+                { error: "Unauthorized: Missing or invalid token" },
+                401,
+            );
+        }
+
+        const vbService = new VbService(db);
+        try {
+            const boards = await vbService.getVbColorPalettes(payload.id);
+            return c.json({ boards });
+        } catch (error) {
+            if (error instanceof VisionBoardError) {
+                console.error(
+                    "Error retrieving VisionBoard color palettes:",
+                    error.message,
+                );
+            }
+            return c.json(
+                { error: "Failed to retrieve VisionBoard color palettes" },
+                500,
+            );
+        }
+    })
+    /**
      * Overview: Get a VisionBoard Detail
      * GET /api/visionboard/:id
      * :id - VisionBoard ID to retrieve

@@ -8,6 +8,7 @@ import {
     type NeonDbTx,
     type NewVisionBoard,
 } from "@reano/db";
+import { VisionBoardError } from "./vbError.js";
 import { and, eq, inArray } from "drizzle-orm";
 import type {
     AnalysisType,
@@ -651,6 +652,57 @@ export class VbService {
         });
 
         return { parsed };
+    }
+
+    /**
+     * Get all color palettes for a user's vision boards
+     * @param userId - the ID of the user
+     * @returns an array of board color palettes
+     * @throws VisionBoardError if there is an issue retrieving the data
+     */
+    async getVbColorPalettes(userId: string) {
+        try {
+            const boards = await this.db
+                .select({
+                    id: vision_board.id,
+                    title: vision_board.title,
+                    hexCode: vb_color.hexCode,
+                })
+                .from(vision_board)
+                .leftJoin(vb_color, eq(vb_color.vbId, vision_board.id))
+                .where(eq(vision_board.userId, userId));
+
+            const boardMap = new Map<
+                string,
+                { id: string; title: string; colors: string[] }
+            >();
+            for (const row of boards) {
+                if (!boardMap.has(row.id)) {
+                    boardMap.set(row.id, {
+                        id: row.id,
+                        title: row.title ?? "",
+                        colors: [],
+                    });
+                }
+                if (row.hexCode) {
+                    boardMap.get(row.id)!.colors.push(row.hexCode);
+                }
+            }
+            const palettes = Array.from(boardMap.values()).filter(
+                // Filter out boards with no colors
+                (b) => b.colors.length > 0,
+            );
+            console.log(
+                "[VbService] Retrieved",
+                palettes.length,
+                "non-empty color palettes for user",
+            );
+            return palettes;
+        } catch (error) {
+            throw new VisionBoardError(
+                "Failed to retrieve VisionBoard color palettes",
+            );
+        }
     }
 
     async getSignedScreenshotUrl(vbId: string) {
