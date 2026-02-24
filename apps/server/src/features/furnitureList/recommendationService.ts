@@ -8,6 +8,7 @@ import {
     vb_color,
     recommendationTable,
     eq,
+    and,
     isNull,
     isNotNull,
 } from "@reano/db";
@@ -142,11 +143,19 @@ export class RecommendationService {
                 });
         }
 
-        return topResults.map((r) => ({
+        const mappedResults = topResults.map((r) => ({
             skuId: r.skuId,
             ranking: Math.round(r.similarity * 100),
             similarity: r.similarity,
         }));
+
+        // TODO: Remove before production
+        console.log(
+            `[RecommendationService] visionBoardId=${visionBoardId} topN=${topN} results:`,
+            mappedResults,
+        );
+
+        return mappedResults;
     }
 
     /**
@@ -192,7 +201,7 @@ export class RecommendationService {
             this.db
                 .select({ hexCode: vb_color.hexCode })
                 .from(vb_color)
-                .where(eq(vb_color.vbId, visionBoardId)),
+                .where(and(eq(vb_color.vbId, visionBoardId), eq(vb_color.dominant, true))),
         ]);
 
         return {

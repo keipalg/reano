@@ -1,9 +1,11 @@
-import { View, Text, FlatList, ScrollView, TouchableOpacity } from "react-native";
+import { View, Text, ScrollView, TouchableOpacity } from "react-native";
+import { useRouter } from "expo-router";
 import { Card } from "@/components/ui/card";
 import { Image } from "@/components/ui/image";
 import { Spinner } from "@/components/ui/spinner";
 import Entypo from '@expo/vector-icons/Entypo';
 import AntDesign from "@expo/vector-icons/AntDesign";
+import { useVisionBoardStore } from "@/store/visionBoardStore";
 
 type StyleBoard = {
 	id: string;
@@ -26,6 +28,17 @@ type StyleBoardListProps = {
 };
 
 export const StyleBoardCardList = ({ styleBoards, isPending, error, showAddNewButton }: StyleBoardListProps) => {
+	const router = useRouter();
+	const setSelectedVisionBoardId = useVisionBoardStore(
+		(state) => state.setSelectedVisionBoardId,
+	);
+
+	const handleSelectBoard = (id: string) => {
+		setSelectedVisionBoardId(id);
+		// TODO: Change this path to navigate to the vision board detail screen
+		// once it is implemented (e.g. router.push(`/visionboard/${id}`))
+		router.push("/ar");
+	};
 
 	if (isPending) {
 		return (
@@ -65,6 +78,7 @@ export const StyleBoardCardList = ({ styleBoards, isPending, error, showAddNewBu
 						<TouchableOpacity
 							key={item.id}
 							className="w-1/2"
+							onPress={() => handleSelectBoard(item.id)}
 						>
 							<Card className="p-5 rounded-lg bg-transparent">
 								{
