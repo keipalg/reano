@@ -89,3 +89,22 @@ export const fetchVisionBoardDetail = async (
     const json = (await res.json()) as { visionBoard: VisionBoardDetail };
     return json.visionBoard;
 };
+
+export type RecommendationItem = {
+    skuId: string;
+    ranking: number;
+};
+
+export const fetchRecommendations = async (
+    token: string,
+    visionBoardId: string,
+): Promise<RecommendationItem[]> => {
+    const client = createClient(token);
+    const res = await client.api.furniture.recommendations[
+        ":visionBoardId"
+    ].$get({
+        param: { visionBoardId },
+    });
+    if (!res.ok) return [];
+    return (await res.json()) as RecommendationItem[];
+};

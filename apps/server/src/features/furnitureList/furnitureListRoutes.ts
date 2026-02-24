@@ -102,8 +102,13 @@ const furnitureListRoutes = new Hono()
 
         const recommendationService = new RecommendationService(db);
         try {
-            const result = await recommendationService.getStoredRecommendations(visionBoardId);
-            return c.json(result);
+            const stored = await recommendationService.getStoredRecommendations(visionBoardId);
+            if (stored.length > 0) {
+                return c.json(stored);
+            }
+            // No stored recommendations yet — generate and store them now
+            const generated = await recommendationService.getRecommendations(visionBoardId);
+            return c.json(generated);
         } catch (e: any) {
             if (e instanceof RecommendationError) {
                 return c.json({ error: e.message }, 404);

@@ -1,5 +1,4 @@
 import GorhomBottomSheet from "@gorhom/bottom-sheet";
-import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { useRef, useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
@@ -7,11 +6,9 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 
 import { Text } from "@/components/ui/text";
 import SearchBar from "@/components/common/search/SearchBar";
-import { useAuthStore } from "@/store/authStore";
 import { useFilterStore } from "@/store/filterStore";
-import { fetchFurnitureList } from "@/utils/furnitureApi";
+import { useFurnitureList } from "@/hooks/furniture/useFurnitureList";
 import FurnitureCard from "./furnitureCard";
-import type { FurnitureItem } from "./types";
 
 // Defined outside component so GorhomBottomSheet never sees a new component type
 function DragHandle() {
@@ -25,24 +22,11 @@ function DragHandle() {
 export default function FurnitureListBottomSheet() {
     const bottomSheetRef = useRef<GorhomBottomSheet>(null);
     const router = useRouter();
-    const token = useAuthStore((state) => state.token);
     const filters = useFilterStore();
     const [isSearchOpen, setIsSearchOpen] = useState(false);
     const [searchQuery, setSearchQuery] = useState("");
 
-    const activeFilters = {
-        categoryIds: filters.categoryIds,
-        brandIds: filters.brandIds,
-        colors: filters.colors,
-        minPrice: filters.minPrice,
-        maxPrice: filters.maxPrice,
-    };
-
-    const { data, isLoading } = useQuery({
-        queryKey: ["furniture", activeFilters],
-        queryFn: () => fetchFurnitureList(token!, activeFilters),
-        enabled: !!token,
-    });
+    const { items: sortedItems, isLoading } = useFurnitureList();
 
     const handleOpen = () => {
         bottomSheetRef.current?.snapToIndex(0);
@@ -53,20 +37,11 @@ export default function FurnitureListBottomSheet() {
         setSearchQuery("");
     };
 
-    const uniqueItems = data
-        ? data.filter(
-              (item: FurnitureItem, index, self) =>
-                  index === self.findIndex((t) => t.sku.id === item.sku.id),
-          )
-        : [];
-
     const items = searchQuery
-        ? uniqueItems.filter((item) =>
-              item.sku.name
-                  .toLowerCase()
-                  .includes(searchQuery.toLowerCase()),
+        ? sortedItems.filter((item) =>
+              item.sku.name.toLowerCase().includes(searchQuery.toLowerCase()),
           )
-        : uniqueItems;
+        : sortedItems;
 
     return (
         <>
