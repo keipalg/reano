@@ -69,11 +69,29 @@ export class RecolouredImagesService {
     }
 
     /**
+     * Read a file from storage into a Buffer.
+     * Used to promote a temp-path enhanced image to permanent storage without
+     * requiring the client to re-upload the bytes.
+     * @param path - The S3 key to read.
+     * @returns The file contents as a Buffer.
+     */
+    async readBuffer(path: string): Promise<Buffer> {
+        const stream = await this.storage.get(path);
+        const chunks: Buffer[] = [];
+        for await (const chunk of stream) {
+            chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+        }
+        return Buffer.concat(chunks);
+    }
+
+    /**
      * Get all recoloured images for a user.
      * @param userId - The ID of the user.
-     * @returns Array of recoloured image records.
+     * @returns Array of recoloured image records with signed URLs.
      */
-    async getRecolouredImages(userId: string): Promise<RecolouredImage[]> {
+    async getRecolouredImages(
+        userId: string,
+    ): Promise<Array<{ record: RecolouredImage; url: string | undefined }>> {
         const images = await db
             .select()
             .from(recolouredImageTable)
@@ -83,7 +101,16 @@ export class RecolouredImagesService {
             images.length,
             "items",
         );
-        return images;
+        // TODO: join with arSceneTable to include the scene title alongside each
+        // record so the gallery can display it as a label when sceneId is set.
+        return Promise.all(
+            images.map(async (record) => ({
+                record,
+                url: await this.storage.getSignedUrl?.(record.path, {
+                    expiresIn: SIGNED_URL_EXPIRY_SECONDS,
+                }),
+            })),
+        );
     }
 
     /**
@@ -131,9 +158,14 @@ export class RecolouredImagesService {
                     eq(recolouredImageTable.userId, userId),
                 ),
             )
-            .returning({ id: recolouredImageTable.id });
-        if (res.length === 0)
+            .returning({
+                id: recolouredImageTable.id,
+                path: recolouredImageTable.path,
+            });
+        if (res.length === 0) {
             throw new RecolouredImageError("Recoloured image not found");
+        }
+        await this.storage.delete(res[0].path);
         console.log("[RecolouredImagesService] Deleted recoloured image:", id);
     }
 }

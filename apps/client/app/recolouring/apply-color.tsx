@@ -4,7 +4,8 @@ import RecolouringCanvas from "@/components/recolouring/RecolouringCanvas";
 import RecolouringColorBar from "@/components/recolouring/RecolouringColorBar";
 import RecolouringToolbar from "@/components/recolouring/RecolouringToolbar";
 import { useEnhanceImage } from "@/hooks/recolouring/useEnhanceImage";
-import { useRecolouringStore } from "@/store/recolouringStore";
+import { useSaveRecolouredImage } from "@/hooks/recolouring/useSaveRecolouredImage";
+import { DEFAULT_COLOR, useRecolouringStore } from "@/store/recolouringStore";
 import { useRef, useState } from "react";
 import { StyleSheet, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -19,6 +20,9 @@ export default function ApplyScreen() {
 
     // TODO: use isError to show an error state when polishing fails.
     const { enhanceImage, isPending: isEnhancePending } = useEnhanceImage();
+    // TODO: use isError to show an error state when saving fails.
+    const { saveRecolouredImage, isPending: isSavePending } =
+        useSaveRecolouredImage();
 
     const imageUri = useRecolouringStore((state) => state.imageUri);
     const imageMimeType = useRecolouringStore((state) => state.imageMimeType);
@@ -39,8 +43,9 @@ export default function ApplyScreen() {
         (state) => state.setRecentColors,
     );
 
-    // Saves the colour at the moment the picker opens so we can restore it on cancel.
-    const colorBeforePickerRef = useRef(selectedColor);
+    // Saves the colour at the moment the picker opens to be able to restore it on cancel.
+    // Falls back to DEFAULT_COLOR when no colour has been chosen yet.
+    const colorBeforePickerRef = useRef(selectedColor ?? DEFAULT_COLOR);
 
     // Height of the ColorBar from the bottom of the screen:
     // wrapper paddingBottom (bottom) + bar marginBottom (8) + bar height (64) + gap (16)
@@ -50,9 +55,17 @@ export default function ApplyScreen() {
         ? (masks?.[selectedSurface] ?? null)
         : null;
 
-    const enhancedImageUri = selectedSurface
-        ? (enhancedImages[`${selectedColor}_${selectedSurface}`] ?? null)
-        : null;
+    // Create a const to hold selectedColor because it cannot change after assignment,
+    // so that TypeScript can narrow string | null → string inside onPolish and onSave
+    // closures, otherwise it raises a type error.
+    const color = selectedColor;
+
+    const enhancedEntry =
+        color && selectedSurface
+            ? (enhancedImages[`${color}_${selectedSurface}`] ?? null)
+            : null;
+    const enhancedImageUri = enhancedEntry?.url ?? null;
+    const enhancedTempPath = enhancedEntry?.tempPath ?? null;
 
     return (
         <View style={styles.screen}>
@@ -77,15 +90,40 @@ export default function ApplyScreen() {
                 isPreviewMode={isPreviewMode}
                 onTogglePreview={() => setIsPreviewMode((prev) => !prev)}
                 isEnhancePending={isEnhancePending}
-                onPolish={() => {
-                    if (!imageUri || !imageMimeType || !selectedSurface) return;
-                    enhanceImage({
-                        uri: imageUri,
-                        mimeType: imageMimeType,
-                        colorHex: selectedColor,
-                        area: selectedSurface,
-                    });
-                }}
+                isSavePending={isSavePending}
+                onPolish={
+                    color
+                        ? () => {
+                              if (
+                                  !imageUri ||
+                                  !imageMimeType ||
+                                  !selectedSurface
+                              )
+                                  return;
+                              enhanceImage({
+                                  uri: imageUri,
+                                  mimeType: imageMimeType,
+                                  colorHex: color,
+                                  area: selectedSurface,
+                              });
+                          }
+                        : undefined
+                }
+                onSave={
+                    color
+                        ? () => {
+                              if (!imageUri || !selectedSurface) return;
+                              saveRecolouredImage({
+                                  enhancedTempPath,
+                                  imageUri,
+                                  maskBase64: activeMask,
+                                  colorHex: color,
+                                  area: selectedSurface,
+                                  maskOpacity: 0.85,
+                              });
+                          }
+                        : undefined
+                }
             />
 
             {/*
@@ -112,7 +150,8 @@ export default function ApplyScreen() {
             <RecolouringColorBar
                 isPending={isSuggestColorsPending}
                 onOpenPicker={() => {
-                    colorBeforePickerRef.current = selectedColor;
+                    colorBeforePickerRef.current =
+                        selectedColor ?? DEFAULT_COLOR;
                     setPickerVisible(true);
                 }}
             />

@@ -11,8 +11,6 @@ import { useEffect, useState } from "react";
 import { ActivityIndicator, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-const HIGHLIGHT_COLOR = "#FFC1C1";
-
 const SURFACES: Surface[] = ["wall", "floor"];
 
 export default function SelectSurfaceScreen() {
@@ -22,6 +20,9 @@ export default function SelectSurfaceScreen() {
     const isMaskPending = useRecolouringStore((state) => state.isMaskPending);
     const storeSetSelectedSurface = useRecolouringStore(
         (state) => state.setSelectedSurface,
+    );
+    const setSelectedColor = useRecolouringStore(
+        (state) => state.setSelectedColor,
     );
     const [selectedSurface, setSelectedSurface] = useState<Surface | null>(
         null,
@@ -64,7 +65,7 @@ export default function SelectSurfaceScreen() {
                             <RecolouringCanvas
                                 imageUri={imageUri}
                                 maskBase64={activeMask}
-                                color={HIGHLIGHT_COLOR}
+                                color={null}
                                 width={canvasSize.width}
                                 height={canvasSize.height}
                             />
@@ -124,6 +125,7 @@ export default function SelectSurfaceScreen() {
                             onPress={() => {
                                 if (isMaskPending || !selectedSurface) return;
                                 storeSetSelectedSurface(selectedSurface);
+                                setSelectedColor(null);
                                 router.push("/recolouring/apply-color");
                             }}
                             className={

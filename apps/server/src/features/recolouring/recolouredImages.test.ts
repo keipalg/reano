@@ -31,6 +31,7 @@ vi.mock("../../util/dbClient.js", () => {
 vi.mock("@reano/storage", () => ({
     createStorage: vi.fn(() => ({
         upload: vi.fn().mockResolvedValue({ key: "test-key" }),
+        delete: vi.fn().mockResolvedValue(undefined),
         getSignedUrl: vi
             .fn()
             .mockResolvedValue("https://s3.example.com/signed-url"),
@@ -126,14 +127,36 @@ describe("RecolouredImagesService", () => {
         });
     });
 
+    describe("getRecolouredImages", () => {
+        it("returns records with signed URLs", async () => {
+            const { mockWhereSelect } = await getDbMocks();
+            mockWhereSelect.mockResolvedValue([FAKE_RECORD]);
+
+            const result = await service.getRecolouredImages(FAKE_USER_ID);
+
+            expect(result).toHaveLength(1);
+            expect(result[0].record).toEqual(FAKE_RECORD);
+            expect(result[0].url).toBe(FAKE_SIGNED_URL);
+        });
+
+        it("returns an empty array when the user has no images", async () => {
+            const { mockWhereSelect } = await getDbMocks();
+            mockWhereSelect.mockResolvedValue([]);
+
+            const result = await service.getRecolouredImages(FAKE_USER_ID);
+
+            expect(result).toEqual([]);
+        });
+    });
+
     describe("deleteRecolouredImage", () => {
         it("resolves when the record is deleted", async () => {
             const { mockDelete } = await getDbMocks();
             mockDelete.mockReturnValue({
                 where: vi.fn(() => ({
-                    returning: vi
-                        .fn()
-                        .mockResolvedValue([{ id: FAKE_IMAGE_ID }]),
+                    returning: vi.fn().mockResolvedValue([
+                        { id: FAKE_IMAGE_ID, path: FAKE_RECORD.path },
+                    ]),
                 })),
             });
 
