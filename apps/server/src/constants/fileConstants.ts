@@ -66,6 +66,12 @@ export const RECOLOURED_IMAGES_DIR = "recoloured-images";
 export const SCENE_THUMBNAILS_DIR = "scene_thumbnails";
 
 /**
+ * Directory for storing style board images and screenshots.
+ */
+export const STYLE_BOARD_IMAGES_DIR = "style-board-images";
+export const STYLE_BOARD_SCREENSHOTS_DIR = "style-board-screenshots";
+
+/**
  * Temporary directory for recoloured images pending user save.
  * Files here are cleaned up automatically by an S3 lifecycle rule.
  *

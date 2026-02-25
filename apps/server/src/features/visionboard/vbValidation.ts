@@ -23,19 +23,18 @@ export const vbValidator = (schema: any) => {
 // Validation Schemas
 // =========================================
 /* New VisionBoard */
-export const ValidationNewVbSchemaImages = v.array(
-    v.object({
-        name: v.string(),
-        type: v.string(),
-        uri: v.string(),
-        x: v.number(),
-        y: v.number(),
-        width: v.number(),
-        height: v.number(),
-        rotation: v.number(),
-        zIndex: v.number(),
-    }),
-);
+export const ValidationVbImageMeta = v.object({
+    id: v.string(),
+    name: v.string(),
+    type: v.string(),
+    uri: v.string(),
+    x: v.number(),
+    y: v.number(),
+    width: v.number(),
+    height: v.number(),
+    rotation: v.number(),
+    zIndex: v.number(),
+});
 export const ValidationNewVbSchemaRoomTypeIds = v.array(v.string());
 export const ValidationNewVbSchemaScreenshot = v.object({
     uri: v.string(),
@@ -43,7 +42,7 @@ export const ValidationNewVbSchemaScreenshot = v.object({
     type: v.string(),
 });
 export type NewVbInput = {
-    images: v.InferOutput<typeof ValidationNewVbSchemaImages>;
+    images: v.InferOutput<typeof ValidationVbImageMeta>[];
     roomTypeIds: v.InferOutput<typeof ValidationNewVbSchemaRoomTypeIds>;
     screenshot: v.InferOutput<typeof ValidationNewVbSchemaScreenshot>;
 };

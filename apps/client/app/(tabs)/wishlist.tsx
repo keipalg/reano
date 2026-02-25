@@ -6,7 +6,7 @@ import {
 } from "react-native-safe-area-context";
 
 import BackButton from "@/components/common/button/BackButton";
-import { StyleBoardTopTab } from "@/components/styleBoard/StyleBoardTopTab";
+import StyleBoardTopTab from "@/components/styleBoard/StyleBoardTopTab";
 import WishlistTotalBar from "@/components/wishlist/WishlistTotalBar";
 import { Spinner } from "@/components/ui/spinner";
 import WishlistEmptyState from "@/components/wishlist/WishlistEmptyState";

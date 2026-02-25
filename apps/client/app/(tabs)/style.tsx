@@ -4,9 +4,11 @@ import createClient from "@/utils/honoClient";
 import { useMutation } from "@tanstack/react-query";
 import { useAuthStore } from "@/store/authStore";
 import { SafeAreaView } from 'react-native-safe-area-context';
-import StyleBoardTopTab from '@/components/styleBoard/StyleBoardTopTab';
-import StyleBoardCardList from '@/components/styleBoard/StyleBoardCardList';
+
 import StyleBoardNewBottomSheet from '@/components/styleBoard/StyleBoardNewBottomSheet';
+import StyleBoardCardList from '@/components/styleBoard/StyleBoardCardList';
+import StyleBoardTopTab from '@/components/styleBoard/StyleBoardTopTab';
+
 
 
 type StyleBoard = {
