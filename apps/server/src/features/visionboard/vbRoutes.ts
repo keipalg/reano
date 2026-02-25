@@ -4,7 +4,6 @@ import { VbService } from "./vbService.js";
 import { VisionBoardError } from "./vbError.js";
 import { RecommendationService } from "../furnitureList/recommendationService.js";
 import {
-    ValidationNewVb,
     ValidationUpdatedVb,
     VBAnalysisTypeList,
     vbValidator,
@@ -124,7 +123,7 @@ const vbRoutes = new Hono()
      * Body:
      * Response: Newly created VisionBoard with details
      */
-    .post("/", vbValidator(ValidationNewVb), async (c) => {
+    .post("/", async (c) => {
         const payload = c.get("jwtPayload");
         if (!payload || !payload.sub) {
             return c.json(
@@ -133,13 +132,29 @@ const vbRoutes = new Hono()
             );
         }
 
-        const newVbData: NewVbInput = c.req.valid("json");
-
+        const formData = await c.req.formData();
+        // screenshot
+        const screenshot = formData.get("screenshot");
+        if (!screenshot || !(screenshot instanceof File)) {
+            return c.json({ error: "Invalid screenshot" }, 400);
+        }
+        const screenshotBuffer = await screenshot.arrayBuffer();
+        // images
+        const images = formData.get("images");
+        // roomTypeIds
+        const roomTypeIds = formData.get("roomTypeIds");
+        console.log("Received new VisionBoard creation request with data:", {
+            images,
+            roomTypeIds,
+            screenshot,
+        });
         const vbService = new VbService(db);
         try {
             const newVbId = await vbService.createVisionBoard(
                 payload.id,
-                newVbData,
+                screenshotBuffer,
+                images,
+                roomTypeIds,
             );
 
             // Trigger recommendation generation in the background

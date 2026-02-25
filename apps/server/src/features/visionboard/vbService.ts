@@ -10,14 +10,20 @@ import {
 } from "@reano/db";
 import { VisionBoardError } from "./vbError.js";
 import { and, eq, inArray } from "drizzle-orm";
-import type {
-    AnalysisType,
-    NewVbInput,
-    UpdatedVbInput,
+import {
+    AllResultSchema,
+    ColorsResultSchema,
+    KeywordsResultSchema,
+    TitleResultSchema,
+    type AnalysisType,
+    type Color,
+    type NewVbInput,
+    type UpdatedVbInput,
 } from "./vbValidation.js";
 import { openai } from "../../util/openai.js";
 import { createStorage, type IStorageProvider } from "@reano/storage";
 import { SCREENSHOT_DIR } from "../../constants/fileConstants.js";
+import * as v from "valibot";
 
 export class VbService {
     private storage: IStorageProvider;
@@ -86,22 +92,45 @@ export class VbService {
         return vbDetail;
     }
 
-    async createVisionBoard(userId: string, newVbData: NewVbInput) {
+    async createVisionBoard(
+        userId: string,
+        screenshot: NewVbInput["screenshot"],
+        images: NewVbInput["images"],
+        roomTypeIds: NewVbInput["roomTypeIds"],
+    ) {
+        console.log("Received createVisionBoard request with data:", {
+            screenshot,
+            images,
+            roomTypeIds,
+        });
+
         return await this.db.transaction(async (tx) => {
+            // Store screenshot in storage and get the path
+            const path = await this.uploadVbScreenshot(
+                userId,
+                screenshot as File,
+                "png",
+            );
+            const signedUrl = await this.getSignedScreenshotUrl(path);
+            if (!signedUrl) {
+                throw new Error("Failed to get signed URL for screenshot");
+            }
+            const analysis = await this.analyzeVb(signedUrl, "all");
+
             /* insert vision_board */
             const [vb] = await tx
                 .insert(vision_board)
                 .values({
                     userId,
-                    title: newVbData.title,
-                    description: newVbData.description,
-                    font: newVbData.font,
-                    screenshotPath: newVbData.screenshotPath,
+                    title: analysis.title,
+                    description: "",
+                    font: "",
+                    screenshotPath: path,
                 })
                 .returning({ id: vision_board.id });
 
-            /* insert vb_color */
-            const vbColorInserts = newVbData.colors.map((color) => ({
+            // insert vb_color
+            const vbColorInserts = analysis.colors.map((color: Color) => ({
                 vbId: vb.id,
                 dominant: color.dominant,
                 hexCode: color.hexCode,
@@ -109,9 +138,9 @@ export class VbService {
             await tx.insert(vb_color).values(vbColorInserts);
 
             /* insert vb_image */
-            const vbImageInserts = newVbData.images.map((image) => ({
+            const vbImageInserts = images.map((image) => ({
                 vbId: vb.id,
-                imgPath: image.imagePath,
+                imgPath: image.uri,
                 x: image.x,
                 y: image.y,
                 width: image.width,
@@ -413,7 +442,6 @@ export class VbService {
 
     async uploadVbScreenshot(
         userId: string,
-        vbId: string,
         screenshotFile: File,
         fileExtension: string,
     ) {
@@ -427,24 +455,11 @@ export class VbService {
             "Screenshot uploaded successfully, now updating VB record with path:",
             path,
         );
-        await this.db
-            .update(vision_board)
-            .set({ screenshotPath: path })
-            .where(
-                and(eq(vision_board.id, vbId), eq(vision_board.userId, userId)),
-            )
-            .returning();
-        const signedUrl = await this.storage.getSignedUrl?.(path);
 
-        return { signedUrl };
+        return path;
     }
 
-    async analyzeVb(vbId: string, type: AnalysisType) {
-        const signedUrl = await this.getSignedScreenshotUrl(vbId);
-        if (!signedUrl) {
-            throw new Error("Failed to generate signed URL");
-        }
-
+    async analyzeVb(signedUrl: string, type: AnalysisType) {
         /* ---------------------- */
         // Analysis with OpenAI
         /* ---------------------- */
@@ -607,6 +622,22 @@ export class VbService {
         /* ---------------------- */
         const parsed = JSON.parse(text);
 
+        let validated: any;
+
+        switch (type) {
+            case "colors":
+                validated = v.parse(parsed, ColorsResultSchema);
+                break;
+            case "keywords":
+                validated = v.parse(parsed, KeywordsResultSchema);
+                break;
+            case "title":
+                validated = v.parse(parsed, TitleResultSchema);
+                break;
+            case "all":
+                validated = v.parse(parsed, AllResultSchema);
+                break;
+        }
         await this.db.transaction(async (tx) => {
             if (type === "colors" || type === "all") {
                 // First, delete existing colors for this VB
@@ -633,6 +664,7 @@ export class VbService {
                         y: 0,
                         width: 100,
                         height: 50,
+                        fontSize: 16,
                         rotation: 0,
                         zIndex: index,
                     }),
@@ -651,7 +683,7 @@ export class VbService {
             }
         });
 
-        return { parsed };
+        return parsed;
     }
 
     /**
@@ -705,14 +737,9 @@ export class VbService {
         }
     }
 
-    async getSignedScreenshotUrl(vbId: string) {
-        const ss = await this.db.query.vision_board.findFirst({
-            where: (table, { eq }) => eq(table.id, vbId),
-        });
-        if (ss?.screenshotPath) {
-            const signedUrl = await this.storage.getSignedUrl?.(
-                ss.screenshotPath,
-            );
+    async getSignedScreenshotUrl(path: string) {
+        if (path) {
+            const signedUrl = await this.storage.getSignedUrl?.(path);
             return signedUrl;
         } else {
             throw new Error("screenshot not found");
