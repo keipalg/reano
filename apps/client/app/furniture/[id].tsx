@@ -10,7 +10,6 @@ import {
     View,
     useWindowDimensions,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 
 import AccordionRow from "@/components/common/AccordionRow";
 import PaginationDots from "@/components/common/PaginationDots";
@@ -18,7 +17,6 @@ import BackButton from "@/components/common/button/BackButton";
 import IconButton from "@/components/common/button/IconButton";
 import PrimaryButton from "@/components/common/button/PrimaryButton";
 import ColorSwatch from "@/components/furnitureDetail/ColorSwatch";
-import SecondhandCard from "@/components/furnitureDetail/SecondhandCard";
 import type { FurnitureItem } from "@/components/furnitureList/types";
 import { Text } from "@/components/ui/text";
 import { useAuthStore } from "@/store/authStore";
@@ -32,7 +30,7 @@ import {
 
 export default function FurnitureDetailScreen() {
     const router = useRouter();
-    const { width: screenWidth } = useWindowDimensions();
+    const { width: screenWidth, height: screenHeight } = useWindowDimensions();
     const item = useFurnitureStore((state) => state.selectedItem);
     const setSelectedItem = useFurnitureStore((state) => state.setSelectedItem);
     const token = useAuthStore((state) => state.token);
@@ -105,7 +103,7 @@ export default function FurnitureDetailScreen() {
         }
     }
 
-    const name = item.furniture?.name ?? item.sku.name;
+    const name = item.sku.name;
     const category = item.furniture_category?.name ?? "";
     const price = item.sku.price
         ? `C$${parseFloat(item.sku.price).toFixed(2)}`
@@ -135,230 +133,200 @@ export default function FurnitureDetailScreen() {
     return (
         <View className="flex-1 bg-white">
             <BackButton />
-            <SafeAreaView className="flex-1">
-                <ScrollView showsVerticalScrollIndicator={false}>
-                    {/* Image carousel */}
-                    <View
-                        style={{ width: screenWidth }}
-                        className="aspect-square bg-gray-100"
-                    >
-                        {images.length > 0 ? (
-                            <ScrollView
-                                key={item.sku.id}
-                                ref={carouselRef}
-                                horizontal
-                                pagingEnabled
-                                showsHorizontalScrollIndicator={false}
-                                onMomentumScrollEnd={(e) => {
-                                    const index = Math.round(
-                                        e.nativeEvent.contentOffset.x /
-                                            screenWidth,
-                                    );
-                                    setActiveImageIndex(index);
-                                }}
-                            >
-                                {images.map((uri, idx) => (
-                                    <Image
-                                        key={idx}
-                                        source={uri}
-                                        style={{
-                                            width: screenWidth,
-                                            aspectRatio: 1,
-                                        }}
-                                        contentFit="cover"
-                                        transition={200}
-                                        priority={idx === 0 ? "high" : "low"}
-                                    />
-                                ))}
-                            </ScrollView>
-                        ) : (
-                            <View className="flex-1 items-center justify-center">
-                                <Ionicons
-                                    name="image-outline"
-                                    size={48}
-                                    color="#ccc"
+            <ScrollView showsVerticalScrollIndicator={false}>
+                {/* Image carousel */}
+                <View
+                    style={{ width: screenWidth, height: screenHeight * 0.55 }}
+                    className="bg-gray-100"
+                >
+                    {images.length > 0 ? (
+                        <ScrollView
+                            key={item.sku.id}
+                            ref={carouselRef}
+                            horizontal
+                            pagingEnabled
+                            showsHorizontalScrollIndicator={false}
+                            onMomentumScrollEnd={(e) => {
+                                const index = Math.round(
+                                    e.nativeEvent.contentOffset.x / screenWidth,
+                                );
+                                setActiveImageIndex(index);
+                            }}
+                        >
+                            {images.map((uri, idx) => (
+                                <Image
+                                    key={idx}
+                                    source={uri}
+                                    style={{
+                                        width: screenWidth,
+                                        height: screenHeight * 0.55,
+                                    }}
+                                    contentFit="cover"
+                                    transition={200}
+                                    priority={idx === 0 ? "high" : "low"}
                                 />
-                            </View>
-                        )}
-                    </View>
-
-                    {/* Dot indicators */}
-                    <PaginationDots
-                        count={images.length}
-                        activeIndex={activeImageIndex}
-                    />
-
-                    {/* Info block */}
-                    <View className="px-4 mt-4">
-                        {/* Category / Name / Price */}
-                        <Text size="xs" className="text-orange-500 uppercase">
-                            {category}
-                        </Text>
-                        <View className="flex-row items-start justify-between mt-1">
-                            <Text bold size="lg" className="flex-1 pr-4">
-                                {name}
-                            </Text>
-                            <Text bold size="lg">
-                                {price}
-                            </Text>
-                        </View>
-
-                        {/* Brand & Retailer links */}
-                        <View className="mt-2 gap-1">
-                            {brandName ? (
-                                <View className="flex-row items-center gap-2">
-                                    <Text
-                                        size="sm"
-                                        className="text-gray-400 w-16"
-                                    >
-                                        Brand
-                                    </Text>
-                                    {brandUrl ? (
-                                        <Pressable
-                                            onPress={() =>
-                                                Linking.openURL(brandUrl)
-                                            }
-                                            hitSlop={8}
-                                        >
-                                            <Text
-                                                size="sm"
-                                                className="text-orange-500"
-                                            >
-                                                {brandName}
-                                            </Text>
-                                        </Pressable>
-                                    ) : (
-                                        <Text size="sm">{brandName}</Text>
-                                    )}
-                                </View>
-                            ) : null}
-                            {retailerName ? (
-                                <View className="flex-row items-center gap-2">
-                                    <Text
-                                        size="sm"
-                                        className="text-gray-400 w-16"
-                                    >
-                                        Shop at
-                                    </Text>
-                                    {retailerUrl ? (
-                                        <Pressable
-                                            onPress={() =>
-                                                Linking.openURL(retailerUrl)
-                                            }
-                                            hitSlop={8}
-                                        >
-                                            <Text
-                                                size="sm"
-                                                className="text-orange-500"
-                                            >
-                                                {retailerName}
-                                            </Text>
-                                        </Pressable>
-                                    ) : (
-                                        <Text size="sm">{retailerName}</Text>
-                                    )}
-                                </View>
-                            ) : null}
-                        </View>
-
-                        {/* Colour swatches */}
-                        {showColourSection ? (
-                            <View className="mt-5">
-                                <Text size="sm" className="text-gray-500 mb-2">
-                                    Colour
-                                </Text>
-                                <View className="flex-row gap-3">
-                                    {color ? (
-                                        <ColorSwatch color={color} selected />
-                                    ) : null}
-                                    {colorVariants.map((variant) => (
-                                        <ColorSwatch
-                                            key={variant.sku.id}
-                                            color={variant.sku.color!}
-                                            onPress={() =>
-                                                handleVariantPress(variant)
-                                            }
-                                        />
-                                    ))}
-                                </View>
-                            </View>
-                        ) : null}
-
-                        {/* Try in your room + Wishlist */}
-                        <View className="flex-row gap-3 mt-6">
-                            <PrimaryButton
-                                onPress={() => {}}
-                                className="flex-1"
-                            >
-                                Try in your room
-                            </PrimaryButton>
-                            <IconButton
-                                name={isInWishList ? "cart" : "cart-outline"}
-                                onPress={handleWishListPress}
-                                size={24}
-                                className="bg-gray-100 rounded-xl items-center justify-center aspect-square"
+                            ))}
+                        </ScrollView>
+                    ) : (
+                        <View className="flex-1 items-center justify-center">
+                            <Ionicons
+                                name="image-outline"
+                                size={48}
+                                color="#ccc"
                             />
                         </View>
+                    )}
+                </View>
 
-                        {/* Check Secondhand */}
-                        <View className="mt-6">
-                            <Text bold size="sm" className="mb-3">
-                                Check Secondhand
+                {/* Dot indicators */}
+                <PaginationDots
+                    count={images.length}
+                    activeIndex={activeImageIndex}
+                />
+
+                {/* Info block */}
+                <View className="px-4 mt-4">
+                    {/* Category / Name / Price */}
+                    <Text size="xs" className="text-orange-500 uppercase">
+                        {category}
+                    </Text>
+                    <View className="flex-row items-start justify-between mt-1">
+                        <Text bold size="lg" className="flex-1 pr-4">
+                            {name}
+                        </Text>
+                        <Text bold size="lg">
+                            {price}
+                        </Text>
+                    </View>
+
+                    {/* Brand & Retailer links */}
+                    <View className="mt-2 gap-1">
+                        {brandName ? (
+                            <View className="flex-row items-center gap-2">
+                                <Text size="sm" className="text-gray-400 w-16">
+                                    Brand
+                                </Text>
+                                {brandUrl ? (
+                                    <Pressable
+                                        onPress={() =>
+                                            Linking.openURL(brandUrl)
+                                        }
+                                        hitSlop={8}
+                                    >
+                                        <Text
+                                            size="sm"
+                                            className="text-orange-500"
+                                        >
+                                            {brandName}
+                                        </Text>
+                                    </Pressable>
+                                ) : (
+                                    <Text size="sm">{brandName}</Text>
+                                )}
+                            </View>
+                        ) : null}
+                        {retailerName ? (
+                            <View className="flex-row items-center gap-2">
+                                <Text size="sm" className="text-gray-400 w-16">
+                                    Shop at
+                                </Text>
+                                {retailerUrl ? (
+                                    <Pressable
+                                        onPress={() =>
+                                            Linking.openURL(retailerUrl)
+                                        }
+                                        hitSlop={8}
+                                    >
+                                        <Text
+                                            size="sm"
+                                            className="text-orange-500"
+                                        >
+                                            {retailerName}
+                                        </Text>
+                                    </Pressable>
+                                ) : (
+                                    <Text size="sm">{retailerName}</Text>
+                                )}
+                            </View>
+                        ) : null}
+                    </View>
+
+                    {/* Colour swatches */}
+                    {showColourSection ? (
+                        <View className="mt-5">
+                            <Text size="sm" className="text-gray-500 mb-2">
+                                Colour
                             </Text>
-                            <ScrollView
-                                horizontal
-                                showsHorizontalScrollIndicator={false}
-                            >
-                                <SecondhandCard />
-                                <SecondhandCard />
-                            </ScrollView>
+                            <View className="flex-row gap-3">
+                                {color ? (
+                                    <ColorSwatch color={color} selected />
+                                ) : null}
+                                {colorVariants.map((variant) => (
+                                    <ColorSwatch
+                                        key={variant.sku.id}
+                                        color={variant.sku.color!}
+                                        onPress={() =>
+                                            handleVariantPress(variant)
+                                        }
+                                    />
+                                ))}
+                            </View>
                         </View>
+                    ) : null}
 
-                        {/* Description accordion */}
-                        <AccordionRow
-                            label="Description"
-                            open={descriptionOpen}
-                            onToggle={() =>
-                                setDescriptionOpen(!descriptionOpen)
-                            }
-                        >
-                            {description ? (
-                                <Text size="sm" className="text-gray-600 mt-3">
-                                    {description}
+                    {/* Try in your room + Wishlist */}
+                    <View className="flex-row gap-3 mt-6">
+                        <PrimaryButton onPress={() => {}} className="flex-1">
+                            Try in your room
+                        </PrimaryButton>
+                        <IconButton
+                            name={isInWishList ? "cart" : "cart-outline"}
+                            onPress={handleWishListPress}
+                            size={24}
+                            className="bg-gray-100 rounded-xl items-center justify-center aspect-square"
+                        />
+                    </View>
+
+                    {/* Description accordion */}
+                    <AccordionRow
+                        label="Description"
+                        open={descriptionOpen}
+                        onToggle={() => setDescriptionOpen(!descriptionOpen)}
+                    >
+                        {description ? (
+                            <Text size="sm" className="text-gray-600 mt-3">
+                                {description}
+                            </Text>
+                        ) : null}
+                    </AccordionRow>
+
+                    {/* Measurements accordion */}
+                    <AccordionRow
+                        label="Measurements"
+                        open={measurementsOpen}
+                        onToggle={() => setMeasurementsOpen(!measurementsOpen)}
+                        isLast
+                    >
+                        <View className="mt-3 gap-1">
+                            {item.sku.width ? (
+                                <Text size="sm" className="text-gray-600">
+                                    Width: {item.sku.width}
                                 </Text>
                             ) : null}
-                        </AccordionRow>
-
-                        {/* Measurements accordion */}
-                        <AccordionRow
-                            label="Measurements"
-                            open={measurementsOpen}
-                            onToggle={() =>
-                                setMeasurementsOpen(!measurementsOpen)
-                            }
-                            isLast
-                        >
-                            <View className="mt-3 gap-1">
-                                {item.sku.width ? (
-                                    <Text size="sm" className="text-gray-600">
-                                        Width: {item.sku.width}
-                                    </Text>
-                                ) : null}
-                                {item.sku.height ? (
-                                    <Text size="sm" className="text-gray-600">
-                                        Height: {item.sku.height}
-                                    </Text>
-                                ) : null}
-                                {item.sku.depth ? (
-                                    <Text size="sm" className="text-gray-600">
-                                        Depth: {item.sku.depth}
-                                    </Text>
-                                ) : null}
-                            </View>
-                        </AccordionRow>
-                    </View>
-                </ScrollView>
-            </SafeAreaView>
+                            {item.sku.height ? (
+                                <Text size="sm" className="text-gray-600">
+                                    Height: {item.sku.height}
+                                </Text>
+                            ) : null}
+                            {item.sku.depth ? (
+                                <Text size="sm" className="text-gray-600">
+                                    Depth: {item.sku.depth}
+                                </Text>
+                            ) : null}
+                        </View>
+                    </AccordionRow>
+                </View>
+            </ScrollView>
         </View>
     );
 }
