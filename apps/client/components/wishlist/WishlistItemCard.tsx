@@ -6,6 +6,7 @@ import { Text } from "@/components/ui/text";
 
 export type WishlistItem = {
     id: string;
+    skuId: string | null;
     status: string | null;
     quantity: number | null;
     furnitureName: string | null;

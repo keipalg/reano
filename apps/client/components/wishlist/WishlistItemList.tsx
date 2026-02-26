@@ -1,4 +1,5 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
+import { useRouter } from "expo-router";
 import { useRef } from "react";
 import { FlatList, StyleSheet, Text, View } from "react-native";
 import ReanimatedSwipeable, {
@@ -44,6 +45,7 @@ function SwipeableWishlistCard({
     rightActionIcon,
     rightActionLabel,
 }: SwipeableCardProps) {
+    const router = useRouter();
     const swipeableRef = useRef<SwipeableMethods>(null);
 
     return (
@@ -100,7 +102,11 @@ function SwipeableWishlistCard({
         >
             <WishlistItemCard
                 item={item}
-                onPress={() => console.log("TODO: open item detail", item.id)}
+                onPress={
+                    item.skuId
+                        ? () => router.push(`/wishlist/${item.skuId}`)
+                        : undefined
+                }
                 onIncrement={onIncrement ?? (() => {})}
                 onDecrement={onDecrement ?? (() => {})}
                 showStepper={showStepper}
