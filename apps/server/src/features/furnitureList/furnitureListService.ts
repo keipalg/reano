@@ -1,4 +1,4 @@
-import { type NeonDbTx, type SQL, skuTable, furnitureTable, furnitureCategoryTable, brandTable, retailerTable, furnitureImageTable, object3DTable, eq, and, gte, lte, asc } from "@reano/db";
+import { type NeonDbTx, type SQL, skuTable, furnitureTable, furnitureCategoryTable, brandTable, retailerTable, furnitureImageTable, object3DTable, roomFurnitureTable, eq, and, gte, lte, asc } from "@reano/db";
 import { inArray } from "drizzle-orm";
 import { createStorage, type IStorageProvider } from "@reano/storage";
 import { FurnitureListError } from "./furnitureListError.js";
@@ -68,8 +68,22 @@ export class FurnitureListService {
      * @param maxPrice - Maximum absolute price (inclusive)
      * @param color - Exact hex color string to filter by (e.g. "#FF0000")
      */
-    async getFurnitureList(categoryIds?: string[], brandIds?: string[], minPrice?: number, maxPrice?: number, colors?: string[]) {
+    async getFurnitureList(categoryIds?: string[], brandIds?: string[], minPrice?: number, maxPrice?: number, colors?: string[], roomTypeId?: string) {
         const conditions: SQL[] = [];
+
+        if (roomTypeId) {
+            const roomCategoryRows = await this.db
+                .select({ categoryId: roomFurnitureTable.furnitureId })
+                .from(roomFurnitureTable)
+                .where(eq(roomFurnitureTable.roomId, roomTypeId));
+            const roomCategoryIds = roomCategoryRows
+                .map((r) => r.categoryId)
+                .filter((id): id is string => id !== null);
+            if (roomCategoryIds.length > 0) {
+                conditions.push(inArray(furnitureTable.furnitureCtegoryId, roomCategoryIds));
+            }
+        }
+
         if (categoryIds && categoryIds.length > 0) {
             conditions.push(inArray(furnitureTable.furnitureCtegoryId, categoryIds));
         }

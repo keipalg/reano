@@ -19,7 +19,7 @@ export const fetchFilterOptions = async (
 
 export const fetchFurnitureList = async (
     token: string,
-    filters?: Partial<FilterParams>,
+    filters?: Partial<FilterParams> & { roomTypeId?: string },
 ) => {
     const client = createClient(token);
     const query: Record<string, string> = {};
@@ -37,6 +37,9 @@ export const fetchFurnitureList = async (
     }
     if (filters?.maxPrice !== null && filters?.maxPrice !== undefined) {
         query.maxPrice = String(filters.maxPrice);
+    }
+    if (filters?.roomTypeId) {
+        query.roomTypeId = filters.roomTypeId;
     }
     const res = await client.api.furniture.$get({ query });
     if (!res.ok) throw new Error("Failed to fetch furniture list");
