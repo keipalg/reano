@@ -1,10 +1,13 @@
 import { View, Text, ScrollView, TouchableOpacity } from "react-native";
+import { useRouter } from "expo-router";
+
 import { Card } from "@/components/ui/card";
 import { Image } from "@/components/ui/image";
 import { Spinner } from "@/components/ui/spinner";
 import Entypo from '@expo/vector-icons/Entypo';
 import AntDesign from "@expo/vector-icons/AntDesign";
 import { useStyleBoardStore } from "@/store/styleBoardStore";
+import { useRoomTypeStore } from "@/store/roomTypeStore";
 
 type StyleBoard = {
     id: string;

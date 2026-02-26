@@ -7,6 +7,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { Text } from "@/components/ui/text";
 import SearchBar from "@/components/common/search/SearchBar";
 import { useFilterStore } from "@/store/filterStore";
+import { useRoomTypeStore } from "@/store/roomTypeStore";
 import { useFurnitureList } from "@/hooks/furniture/useFurnitureList";
 import FurnitureCard from "./furnitureCard";
 
@@ -23,10 +24,13 @@ export default function FurnitureListBottomSheet() {
     const bottomSheetRef = useRef<GorhomBottomSheet>(null);
     const router = useRouter();
     const filters = useFilterStore();
+    const selectedRoomType = useRoomTypeStore(
+        (state) => state.selectedRoomType,
+    );
     const [isSearchOpen, setIsSearchOpen] = useState(false);
     const [searchQuery, setSearchQuery] = useState("");
 
-    const { items: sortedItems, isLoading } = useFurnitureList();
+    const { items: allItems, isLoading } = useFurnitureList();
 
     const handleOpen = () => {
         bottomSheetRef.current?.snapToIndex(0);
@@ -38,10 +42,14 @@ export default function FurnitureListBottomSheet() {
     };
 
     const items = searchQuery
-        ? sortedItems.filter((item) =>
+        ? allItems.filter((item) =>
               item.sku.name.toLowerCase().includes(searchQuery.toLowerCase()),
           )
-        : sortedItems;
+        : allItems;
+
+    const headingText = selectedRoomType
+        ? `Furniture for your ${selectedRoomType.name}`
+        : "Furniture For You";
 
     return (
         <>
@@ -52,7 +60,7 @@ export default function FurnitureListBottomSheet() {
             >
                 <View className="w-10 h-1 bg-gray-300 rounded self-center mb-3" />
                 <Text bold size="lg">
-                    Furniture For You
+                    {headingText}
                 </Text>
                 <Text size="sm">Swipe up to add furniture to your space.</Text>
             </Pressable>
@@ -94,7 +102,7 @@ export default function FurnitureListBottomSheet() {
                         ) : (
                             <View className="flex-row items-center justify-between">
                                 <Text bold size="xl">
-                                    Furniture For You
+                                    {headingText}
                                 </Text>
                                 <View className="flex-row gap-4">
                                     <Pressable

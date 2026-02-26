@@ -43,8 +43,9 @@ const furnitureListRoutes = new Hono()
         const minPrice = minPriceRaw !== undefined ? Number(minPriceRaw) : undefined;
         const maxPrice = maxPriceRaw !== undefined ? Number(maxPriceRaw) : undefined;
         const colors = c.req.query("colors")?.split(",").filter(Boolean);
+        const roomTypeId = c.req.query("roomTypeId") || undefined;
         try {
-            const result = await furnitureListService.getFurnitureList(categoryIds, brandIds, minPrice, maxPrice, colors);
+            const result = await furnitureListService.getFurnitureList(categoryIds, brandIds, minPrice, maxPrice, colors, roomTypeId);
             return c.json(result);
         } catch (e: any) {
             if (e instanceof FurnitureListError) {
