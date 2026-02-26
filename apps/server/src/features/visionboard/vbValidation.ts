@@ -22,45 +22,30 @@ export const vbValidator = (schema: any) => {
 // =========================================
 // Validation Schemas
 // =========================================
-
 /* New VisionBoard */
-export const ValidationNewVb = v.object({
-    title: v.string(),
-    description: v.string(),
-    font: v.string(),
-    screenshotPath: v.string(),
-    colors: v.array(
-        v.object({
-            dominant: v.boolean(),
-            hexCode: v.string(),
-        }),
-    ),
-    images: v.array(
-        v.object({
-            imagePath: v.string(),
-            x: v.number(),
-            y: v.number(),
-            width: v.number(),
-            height: v.number(),
-            rotation: v.number(),
-            zIndex: v.number(),
-        }),
-    ),
-    keywords: v.array(
-        v.object({
-            keyword: v.string(),
-            x: v.number(),
-            y: v.number(),
-            fontSize: v.number(),
-            rotation: v.number(),
-            zIndex: v.number(),
-        }),
-    ),
-    selectedRoomTypeIds: v.optional(v.array(v.string())),
-    newRoomTypeNames: v.optional(v.array(v.string())),
+export const ValidationVbImageMeta = v.object({
+    id: v.string(),
+    name: v.string(),
+    type: v.string(),
+    uri: v.string(),
+    x: v.number(),
+    y: v.number(),
+    width: v.number(),
+    height: v.number(),
+    rotation: v.number(),
+    zIndex: v.number(),
 });
-
-export type NewVbInput = v.InferOutput<typeof ValidationNewVb>;
+export const ValidationNewVbSchemaRoomTypeIds = v.array(v.string());
+export const ValidationNewVbSchemaScreenshot = v.object({
+    uri: v.string(),
+    name: v.string(),
+    type: v.string(),
+});
+export type NewVbInput = {
+    images: v.InferOutput<typeof ValidationVbImageMeta>[];
+    roomTypeIds: v.InferOutput<typeof ValidationNewVbSchemaRoomTypeIds>;
+    screenshot: v.InferOutput<typeof ValidationNewVbSchemaScreenshot>;
+};
 
 /* Updated VisionBoard */
 export const ValidationUpdatedVb = v.object({
@@ -158,7 +143,9 @@ export const ValidationUpdatedVb = v.object({
 
 export type UpdatedVbInput = v.InferOutput<typeof ValidationUpdatedVb>;
 
-/* VB analysis type */
+// --------------------------
+// Analysis Result
+// --------------------------
 export const VBAnalysisTypeList = [
     "colors",
     "keywords",
@@ -166,3 +153,43 @@ export const VBAnalysisTypeList = [
     "all",
 ] as const;
 export type AnalysisType = "colors" | "keywords" | "title" | "all";
+export type ColorsResult = {
+    colors: { dominant: boolean; hexCode: string }[];
+};
+
+export type KeywordsResult = {
+    keywords: string[];
+    font: string;
+};
+
+export type TitleResult = {
+    title: string;
+};
+
+export type AllResult = ColorsResult & KeywordsResult & TitleResult;
+
+export const ColorSchema = v.object({
+    dominant: v.boolean(),
+    hexCode: v.string(),
+});
+export type Color = v.InferOutput<typeof ColorSchema>;
+
+export const ColorsResultSchema = v.object({
+    colors: v.array(ColorSchema),
+});
+
+export const KeywordsResultSchema = v.object({
+    keywords: v.array(v.string()),
+    font: v.string(),
+});
+
+export const TitleResultSchema = v.object({
+    title: v.string(),
+});
+
+export const AllResultSchema = v.object({
+    colors: v.array(ColorSchema),
+    keywords: v.array(v.string()),
+    title: v.string(),
+    font: v.string(),
+});

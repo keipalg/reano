@@ -10,14 +10,21 @@ import {
 } from "@reano/db";
 import { VisionBoardError } from "./vbError.js";
 import { and, eq, inArray } from "drizzle-orm";
-import type {
-    AnalysisType,
-    NewVbInput,
-    UpdatedVbInput,
+import {
+    AllResultSchema,
+    ColorsResultSchema,
+    KeywordsResultSchema,
+    TitleResultSchema,
+    type AnalysisType,
+    type Color,
+    type NewVbInput,
+    type UpdatedVbInput,
 } from "./vbValidation.js";
 import { openai } from "../../util/openai.js";
 import { createStorage, type IStorageProvider } from "@reano/storage";
 import { SCREENSHOT_DIR } from "../../constants/fileConstants.js";
+import * as v from "valibot";
+import sharp from "sharp";
 
 export class VbService {
     private storage: IStorageProvider;
@@ -40,7 +47,7 @@ export class VbService {
         await Promise.all(
             vbList.map(async (vb) => {
                 vb.screenshotPath = vb.screenshotPath
-                    ? ((await this.getSignedScreenshotUrl(vb.id)) ?? null)
+                    ? ((await this.getSignedUrl(vb.screenshotPath)) ?? null)
                     : null;
             }),
         );
@@ -75,43 +82,89 @@ export class VbService {
             where: inArray(roomTypeTable.id, vbRoomTypeIds),
         });
 
+        if (!vb) {
+            throw new VisionBoardError("Vision board not found");
+        }
+
+        const signedScreenshotUrl = vb.screenshotPath
+            ? await this.getSignedUrl(vb.screenshotPath)
+            : null;
+        const signedImages = await Promise.all(
+            vbImages.map(async (img) => {
+                return {
+                    ...img,
+                    url: await this.getSignedUrl(img.imgPath),
+                };
+            }),
+        );
         const vbDetail = {
-            ...vb,
+            id: vb.id,
+            userId: vb.userId,
+            title: vb.title,
+            description: vb.description,
+            url: signedScreenshotUrl,
             keywords: vbKeywords,
             colors: vbColors,
-            images: vbImages,
+            images: signedImages,
             roomTypes: roomType,
         };
 
         return vbDetail;
     }
 
-    async createVisionBoard(userId: string, newVbData: NewVbInput) {
-        return await this.db.transaction(async (tx) => {
+    async createVisionBoard(
+        userId: string,
+        screenshotPath: string,
+        imagePaths: string[],
+        roomTypeIds: NewVbInput["roomTypeIds"],
+        metaList: NewVbInput["images"],
+    ) {
+        const newVbid = await this.db.transaction(async (tx) => {
+            const signedScreenshotUrl = await this.getSignedUrl(screenshotPath);
+            console.log(
+                "[VbService] Signed URL for screenshot:",
+                signedScreenshotUrl,
+            );
+            if (!signedScreenshotUrl) {
+                throw new Error("Failed to get signed URL for screenshot");
+            }
+            const signedImageUrls = await Promise.all(
+                imagePaths.map((path) => this.getSignedUrl(path)),
+            );
+            if (signedImageUrls.includes(undefined)) {
+                throw new Error(
+                    "Failed to get signed URL for one or more images",
+                );
+            }
+            const analysis = await this.analyzeVb(signedScreenshotUrl, "all");
+            console.log("VB Analysis Result:", analysis);
+
             /* insert vision_board */
             const [vb] = await tx
                 .insert(vision_board)
                 .values({
                     userId,
-                    title: newVbData.title,
-                    description: newVbData.description,
-                    font: newVbData.font,
-                    screenshotPath: newVbData.screenshotPath,
+                    title: analysis.title,
+                    description: "",
+                    font: "",
+                    screenshotPath: screenshotPath,
                 })
                 .returning({ id: vision_board.id });
+            console.log("[VbService] Inserted vision_board with ID:", vb.id);
 
-            /* insert vb_color */
-            const vbColorInserts = newVbData.colors.map((color) => ({
+            // insert vb_color
+            const vbColorInserts = analysis.colors.map((color: Color) => ({
                 vbId: vb.id,
                 dominant: color.dominant,
                 hexCode: color.hexCode,
             }));
             await tx.insert(vb_color).values(vbColorInserts);
+            console.log("[VbService] Inserted vb_colors");
 
             /* insert vb_image */
-            const vbImageInserts = newVbData.images.map((image) => ({
+            const vbImageInserts = metaList.map((image, index) => ({
                 vbId: vb.id,
-                imgPath: image.imagePath,
+                imgPath: imagePaths[index],
                 x: image.x,
                 y: image.y,
                 width: image.width,
@@ -120,51 +173,38 @@ export class VbService {
                 zIndex: image.zIndex,
             }));
             await tx.insert(vb_image).values(vbImageInserts);
+            console.log("[VbService] Inserted vb_images");
 
             /* insert vb_keyword */
-            const vbKeywordInserts = newVbData.keywords.map((keyword) => ({
-                vbId: vb.id,
-                keyword: keyword.keyword,
-                x: keyword.x,
-                y: keyword.y,
-                fontSize: keyword.fontSize,
-                rotation: keyword.rotation,
-                zIndex: keyword.zIndex,
-            }));
+            const vbKeywordInserts = analysis.keywords.map(
+                (keyword: string, index: number) => ({
+                    vbId: vb.id,
+                    keyword: keyword,
+                    x: 0,
+                    y: 0,
+                    fontSize: 16,
+                    rotation: 0,
+                    zIndex: index,
+                }),
+            );
             await tx.insert(vb_keyword).values(vbKeywordInserts);
+            console.log("[VbService] Inserted vb_keywords");
 
             /* insert vb_room_type */
-            if (newVbData.selectedRoomTypeIds) {
-                const vbRoomTypeInserts = newVbData.selectedRoomTypeIds.map(
-                    (roomTypeId) => ({
-                        vbId: vb.id,
-                        roomTypeId,
-                    }),
-                );
-                await tx.insert(vb_room_type).values(vbRoomTypeInserts);
-            }
-
-            /* insert new room types */
-            if (newVbData.newRoomTypeNames) {
-                const newRoomTypes = await Promise.all(
-                    newVbData.newRoomTypeNames.map(async (name) => {
-                        const [roomType] = await tx
-                            .insert(roomTypeTable)
-                            .values({ name })
-                            .returning({ id: roomTypeTable.id });
-                        return roomType;
-                    }),
-                );
-
-                const newVbRoomTypeInserts = newRoomTypes.map((roomType) => ({
+            if (roomTypeIds && roomTypeIds.length > 0) {
+                const vbRoomTypeInserts = roomTypeIds.map((roomTypeId) => ({
                     vbId: vb.id,
-                    roomTypeId: roomType.id,
+                    roomTypeId,
                 }));
-                await tx.insert(vb_room_type).values(newVbRoomTypeInserts);
+                await tx.insert(vb_room_type).values(vbRoomTypeInserts);
+                console.log("[VbService] Inserted vb_room_types");
             }
 
             return vb.id;
         });
+
+        const vbDetail = await this.getVisionBoard(userId, newVbid);
+        return vbDetail;
     }
 
     async updateVisionBoard(
@@ -411,40 +451,44 @@ export class VbService {
         });
     }
 
-    async uploadVbScreenshot(
+    async uploadImages(
         userId: string,
-        vbId: string,
-        screenshotFile: File,
+        files: File[],
         fileExtension: string,
+        storeDir: string,
     ) {
-        const path = `${SCREENSHOT_DIR}/${userId}/${Date.now()}.${fileExtension}`;
-        const buffer = await screenshotFile.arrayBuffer();
-        console.log("Uploading screenshot to storage with path:", path);
-        await this.storage.upload(path, Buffer.from(buffer), {
-            contentType: screenshotFile.type,
-        });
-        console.log(
-            "Screenshot uploaded successfully, now updating VB record with path:",
-            path,
-        );
-        await this.db
-            .update(vision_board)
-            .set({ screenshotPath: path })
-            .where(
-                and(eq(vision_board.id, vbId), eq(vision_board.userId, userId)),
-            )
-            .returning();
-        const signedUrl = await this.storage.getSignedUrl?.(path);
+        console.log("[VbService] Buffering images:", storeDir);
+        const imageBuffers = await Promise.all(
+            files.map(async (file) => {
+                const buffer = Buffer.from(await file.arrayBuffer());
 
-        return { signedUrl };
+                return {
+                    buffer,
+                    name: file.name.replace(/\.[^/.]+$/, ".png"),
+                    type: "image/png",
+                };
+            }),
+        );
+        console.log("[VbService] Uploading images");
+        const uploadedPaths = await Promise.all(
+            imageBuffers.map(async (img, i) => {
+                try {
+                    const imgPath = `${storeDir}/${userId}/${Date.now()}-${i}.${fileExtension}`;
+                    await this.storage.upload(imgPath, img.buffer, {
+                        contentType: img.type,
+                    });
+                    return imgPath;
+                } catch (error) {
+                    console.error("Error uploading image:", error);
+                    throw new Error("Failed to upload image");
+                }
+            }),
+        );
+        console.log("[VbService] Uploaded images", uploadedPaths);
+        return uploadedPaths;
     }
 
-    async analyzeVb(vbId: string, type: AnalysisType) {
-        const signedUrl = await this.getSignedScreenshotUrl(vbId);
-        if (!signedUrl) {
-            throw new Error("Failed to generate signed URL");
-        }
-
+    async analyzeVb(signedUrl: string, type: AnalysisType) {
         /* ---------------------- */
         // Analysis with OpenAI
         /* ---------------------- */
@@ -607,6 +651,22 @@ export class VbService {
         /* ---------------------- */
         const parsed = JSON.parse(text);
 
+        /*       let validated: any;
+
+        switch (type) {
+            case "colors":
+                validated = v.parse(parsed, ColorsResultSchema);
+                break;
+            case "keywords":
+                validated = v.parse(parsed, KeywordsResultSchema);
+                break;
+            case "title":
+                validated = v.parse(parsed, TitleResultSchema);
+                break;
+            case "all":
+                validated = v.parse(parsed, AllResultSchema);
+                break;
+        }
         await this.db.transaction(async (tx) => {
             if (type === "colors" || type === "all") {
                 // First, delete existing colors for this VB
@@ -633,6 +693,7 @@ export class VbService {
                         y: 0,
                         width: 100,
                         height: 50,
+                        fontSize: 16,
                         rotation: 0,
                         zIndex: index,
                     }),
@@ -649,9 +710,9 @@ export class VbService {
                     .set({ title: parsed.title })
                     .where(eq(vision_board.id, vbId));
             }
-        });
+        }); */
 
-        return { parsed };
+        return parsed;
     }
 
     /**
@@ -705,14 +766,9 @@ export class VbService {
         }
     }
 
-    async getSignedScreenshotUrl(vbId: string) {
-        const ss = await this.db.query.vision_board.findFirst({
-            where: (table, { eq }) => eq(table.id, vbId),
-        });
-        if (ss?.screenshotPath) {
-            const signedUrl = await this.storage.getSignedUrl?.(
-                ss.screenshotPath,
-            );
+    async getSignedUrl(path: string) {
+        if (path) {
+            const signedUrl = await this.storage.getSignedUrl?.(path);
             return signedUrl;
         } else {
             throw new Error("screenshot not found");

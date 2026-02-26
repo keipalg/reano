@@ -4,7 +4,6 @@ import { VbService } from "./vbService.js";
 import { VisionBoardError } from "./vbError.js";
 import { RecommendationService } from "../furnitureList/recommendationService.js";
 import {
-    ValidationNewVb,
     ValidationUpdatedVb,
     VBAnalysisTypeList,
     vbValidator,
@@ -12,6 +11,10 @@ import {
     type NewVbInput,
     type UpdatedVbInput,
 } from "./vbValidation.js";
+import {
+    STYLE_BOARD_IMAGES_DIR,
+    STYLE_BOARD_SCREENSHOTS_DIR,
+} from "../../constants/fileConstants.js";
 
 const vbRoutes = new Hono()
     /**
@@ -124,7 +127,7 @@ const vbRoutes = new Hono()
      * Body:
      * Response: Newly created VisionBoard with details
      */
-    .post("/", vbValidator(ValidationNewVb), async (c) => {
+    .post("/", async (c) => {
         const payload = c.get("jwtPayload");
         if (!payload || !payload.sub) {
             return c.json(
@@ -133,25 +136,61 @@ const vbRoutes = new Hono()
             );
         }
 
-        const newVbData: NewVbInput = c.req.valid("json");
-
+        // Extract form data
+        const formData = await c.req.formData();
+        const imageFiles = formData.getAll("imageFiles") as File[];
+        const metaList = JSON.parse(formData.get("meta") as string);
+        const roomTypeIds = JSON.parse(formData.get("roomTypeIds") as string);
+        const screenshotFile = formData.get("screenshotFile") as File;
+        if (!screenshotFile || !(screenshotFile instanceof File)) {
+            return c.json({ error: "Screenshot file is required" }, 400);
+        }
+        if (
+            !imageFiles ||
+            imageFiles.length === 0 ||
+            !(imageFiles[0] instanceof File)
+        ) {
+            return c.json(
+                { error: "At least one image file is required" },
+                400,
+            );
+        }
         const vbService = new VbService(db);
         try {
-            const newVbId = await vbService.createVisionBoard(
+            // Upload Images
+            const imagePaths = await vbService.uploadImages(
                 payload.id,
-                newVbData,
+                imageFiles,
+                "png",
+                STYLE_BOARD_IMAGES_DIR,
+            );
+            // Upload Screenshot
+            const screenshotPath = await vbService.uploadImages(
+                payload.id,
+                [screenshotFile],
+                "png",
+                STYLE_BOARD_SCREENSHOTS_DIR,
+            );
+
+            // Create VisionBoard record in DB
+            const newVbDetail = await vbService.createVisionBoard(
+                payload.id,
+                screenshotPath[0],
+                imagePaths,
+                roomTypeIds,
+                metaList,
             );
 
             // Trigger recommendation generation in the background
             const recService = new RecommendationService(db);
-            recService.getRecommendations(newVbId).catch((err) => {
+            recService.getRecommendations(newVbDetail.id).catch((err) => {
                 console.error(
                     "Failed to generate recommendations for new VB:",
                     err,
                 );
             });
 
-            return c.json({ vbId: newVbId });
+            return c.json(newVbDetail);
         } catch (error) {
             console.error("Error creating VisionBoard:", error);
             return c.json(
@@ -206,56 +245,6 @@ const vbRoutes = new Hono()
                 {
                     error: "Failed to update VisionBoard",
                     details: error instanceof Error ? error.message : error,
-                },
-                500,
-            );
-        }
-    })
-    /**
-     * Overview:
-     * Post /api/visionboard/:id/screenshot
-     * :id - VisionBoard ID to upload screenshot for
-     * Body: FormData with "screenshot" field containing the image file
-     * Response: { signedUrl } for uploading the screenshot to S3
-     */
-    .post("/:id/screenshot", async (c) => {
-        const payload = c.get("jwtPayload");
-        if (!payload || !payload.sub) {
-            return c.json(
-                { error: "Unauthorized: Missing or invalid token" },
-                401,
-            );
-        }
-        const vbId = c.req.param("id");
-        if (!vbId) {
-            return c.json({ error: "VisionBoard ID is required" }, 400);
-        }
-        const formData = await c.req.formData();
-        const screenshotFile = formData.get("screenshot") as File;
-        if (!screenshotFile) {
-            return c.json({ error: "Screenshot file is required" }, 400);
-        }
-
-        const vbService = new VbService(db);
-        try {
-            const { signedUrl } = await vbService.uploadVbScreenshot(
-                payload.id,
-                vbId,
-                screenshotFile,
-                screenshotFile.name.split(".").pop()!,
-            );
-            return c.json({ signedUrl });
-        } catch (error) {
-            if (error instanceof VisionBoardError) {
-                console.error(
-                    "Error uploading VisionBoard screenshot:",
-                    error.message,
-                );
-            }
-            return c.json(
-                {
-                    error: "Failed to upload VisionBoard screenshot",
-                    details: error,
                 },
                 500,
             );
