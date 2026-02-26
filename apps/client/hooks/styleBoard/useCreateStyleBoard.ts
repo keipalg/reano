@@ -1,7 +1,7 @@
 import { useAuthStore } from "@/store/authStore";
 import { localImage } from "@/store/styleBoardStore";
 import createClient from "@/utils/honoClient";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 type CreateStyleBoardInput = {
     images: localImage[];
@@ -10,6 +10,7 @@ type CreateStyleBoardInput = {
 };
 const useCreateStyleBoard = () => {
     const token = useAuthStore((state) => state.token);
+    const queryClient = useQueryClient();
 
     const {
         mutateAsync: createStyleBoard,
@@ -47,6 +48,9 @@ const useCreateStyleBoard = () => {
             }
             console.log("StyleBoard created successfully:");
             return res.json();
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["visionboard"] });
         },
     });
 

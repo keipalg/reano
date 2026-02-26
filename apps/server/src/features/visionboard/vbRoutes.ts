@@ -291,5 +291,38 @@ const vbRoutes = new Hono()
                 500,
             );
         }
+    })
+    /**
+     * Overview: Delete a VisionBoard
+     * Delete /api/visionboard/:id
+     * :id - VisionBoard ID to analyze
+     * Body: None
+     * Response:
+     */
+    .delete("/:id", async (c) => {
+        const payload = c.get("jwtPayload");
+        if (!payload || !payload.sub) {
+            return c.json(
+                { error: "Unauthorized: Missing or invalid token" },
+                401,
+            );
+        }
+
+        const vbId = c.req.param("id");
+        if (!vbId) {
+            return c.json({ error: "VisionBoard ID is required" }, 400);
+        }
+        const vbService = new VbService(db);
+        try {
+            await vbService.deleteVisionBoard(payload.id, vbId);
+            console.log("VisionBoard deleted successfully");
+            return c.json({ message: "VisionBoard deleted successfully" });
+        } catch (error) {
+            console.error("Error deleting VisionBoard:", error);
+            return c.json(
+                { error: "Failed to delete VisionBoard", details: error },
+                500,
+            );
+        }
     });
 export default vbRoutes;

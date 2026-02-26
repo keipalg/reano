@@ -8,27 +8,19 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import StyleBoardNewBottomSheet from '@/components/styleBoard/StyleBoardNewBottomSheet';
 import StyleBoardCardList from '@/components/styleBoard/StyleBoardCardList';
 import StyleBoardTopTab from '@/components/styleBoard/StyleBoardTopTab';
-
-
-
-type StyleBoard = {
-    id: string;
-    userId: string;
-    title: string;
-    description: string;
-    font: string;
-    screenshotPath: string | null;
-    createdAt: string;
-    updatedAt: string;
-};
+import { useStyleBoardStore } from '@/store/styleBoardStore';
+import useFetchStyleBoard from '@/hooks/styleBoard/useFetchStyleBoard';
 
 const Tab = createMaterialTopTabNavigator();
 
 export default function Style() {
-    const token = useAuthStore((state) => state.token);
-    const [styleBoards, setStyleBoards] = useState<StyleBoard[]>([]);
-
-    const fetchStyles = async () => {
+    const { styleBoards, setStyleBoards } = useStyleBoardStore();
+    const {
+        visionBoards: fetchedStyleBoards,
+        isLoading,
+        error,
+    } = useFetchStyleBoard();
+    /* const fetchStyles = async () => {
         if (!token) {
             throw new Error("No auth token found");
         }
@@ -55,7 +47,13 @@ export default function Style() {
 
     useEffect(() => {
         handleFetchStyles();
-    }, []);
+    }, []); */
+
+    /* useEffect(() => {
+        if (fetchedStyleBoards) {
+            setStyleBoards(fetchedStyleBoards);
+        }
+    }, [fetchedStyleBoards]); */
 
     return (
         <>
@@ -68,7 +66,7 @@ export default function Style() {
                                 <StyleBoardCardList
                                     {...props}
                                     styleBoards={styleBoards} // TEMP: Show user's style boards in Explore tab for now
-                                    isPending={isPending}
+                                    isPending={isLoading}
                                     error={error}
                                 />
                         }
@@ -79,7 +77,7 @@ export default function Style() {
                                 <StyleBoardCardList
                                     {...props}
                                     styleBoards={styleBoards}
-                                    isPending={isPending}
+                                    isPending={isLoading}
                                     error={error}
                                     showAddNewButton={true}
                                 />

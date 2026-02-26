@@ -44,14 +44,33 @@ export class VbService {
             .from(vision_board)
             .where(eq(vision_board.userId, userId));
 
-        await Promise.all(
+        const queriedVbList = await Promise.all(
             vbList.map(async (vb) => {
-                vb.screenshotPath = vb.screenshotPath
+                const vbRoomTypeIds = await this.db.query.vb_room_type.findMany(
+                    {
+                        where: eq(vb_room_type.vbId, vb.id),
+                    },
+                );
+
+                const vbRoomTypes = await this.db.query.roomTypeTable.findMany({
+                    where: inArray(
+                        roomTypeTable.id,
+                        vbRoomTypeIds.map((rt) => rt.roomTypeId),
+                    ),
+                });
+
+                const signedPath = vb.screenshotPath
                     ? ((await this.getSignedUrl(vb.screenshotPath)) ?? null)
                     : null;
+
+                return {
+                    ...vb,
+                    roomTypes: vbRoomTypes,
+                    screenshotPath: signedPath,
+                };
             }),
         );
-        return vbList;
+        return queriedVbList;
     }
 
     async getVisionBoard(userId: string, vbId: string) {
@@ -423,6 +442,12 @@ export class VbService {
             // Update selected room types
             /* ---------------------- */
             if (updateData.selectedRoomTypeIds !== undefined) {
+                console.log(
+                    "Updating room types for VB:",
+                    vbId,
+                    "New Room Type IDs:",
+                    updateData.selectedRoomTypeIds,
+                );
                 // First, delete all existing associations for this VB
                 await tx
                     .delete(vb_room_type)
@@ -772,6 +797,60 @@ export class VbService {
             return signedUrl;
         } else {
             throw new Error("screenshot not found");
+        }
+    }
+
+    /**
+     * Delete a vision board and all its associated data (colors, keywords, images, room types).
+     * @param userId - the ID of the user who owns the vision board
+     * @param vbId - the ID of the vision board to delete
+     * @returns void
+     */
+    async deleteVisionBoard(userId: string, vbId: string) {
+        try {
+            const images = await this.db
+                .select()
+                .from(vb_image)
+                .where(eq(vb_image.vbId, vbId));
+            const vb = await this.db
+                .select()
+                .from(vision_board)
+                .where(eq(vision_board.id, vbId))
+                .limit(1);
+
+            await this.db.transaction(async (tx) => {
+                await tx.delete(vb_color).where(eq(vb_color.vbId, vbId));
+                await tx.delete(vb_keyword).where(eq(vb_keyword.vbId, vbId));
+                await tx.delete(vb_image).where(eq(vb_image.vbId, vbId));
+                await tx
+                    .delete(vb_room_type)
+                    .where(eq(vb_room_type.vbId, vbId));
+                await tx
+                    .delete(vision_board)
+                    .where(
+                        and(
+                            eq(vision_board.id, vbId),
+                            eq(vision_board.userId, userId),
+                        ),
+                    );
+            });
+
+            await Promise.all(
+                images.map((img) =>
+                    img.imgPath ? this.storage.delete(img.imgPath) : null,
+                ),
+            );
+
+            if (vb[0]?.screenshotPath) {
+                await this.storage.delete(vb[0].screenshotPath);
+            }
+
+            return {
+                success: true,
+                message: "VisionBoard deleted successfully",
+            };
+        } catch (error) {
+            throw new VisionBoardError("Failed to delete VisionBoard");
         }
     }
 }
