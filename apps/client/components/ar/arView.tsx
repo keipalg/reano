@@ -1,7 +1,7 @@
 import { useAuthStore } from "@/store/authStore";
 import createClient from "@/utils/honoClient";
 import { downloadAndCacheModel, getCachedModel } from "@/utils/modelCache";
-import { useEffect, useState } from "react";
+import { useEffect, useState, forwardRef } from "react";
 
 const DEFAULT_MODEL_ID = "981ecc98-d583-499c-97aa-c83a70375a8e";
 const DEFAULT_S3_PATH = "models/klippan-loveseat-gray.glb";
@@ -96,6 +96,7 @@ const ARArea = () => {
 
     const onPlaneSelected = (anchor: any) => {
         setFloorHeight(anchor.position[1]);
+        setObjectPos([anchor.position[0], anchor.position[1], anchor.position[2]]);
     };
 
     const onDrag = (newPostition: any) => {
@@ -162,11 +163,12 @@ const ARArea = () => {
     );
 };
 
-const ARView = () => {
+const ARView = forwardRef<any>((props, ref) => {
     const { ViroARSceneNavigator } = require("@reactvision/react-viro");
 
     return (
         <ViroARSceneNavigator
+            ref={ref}
             initialScene={{ scene: ARArea }}
             autofocus={true}
             videoQuality="high"
@@ -174,6 +176,6 @@ const ARView = () => {
             className="flex-1"
         />
     );
-};
+});
 
 export default ARView;

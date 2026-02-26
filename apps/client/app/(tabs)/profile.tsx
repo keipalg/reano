@@ -3,10 +3,29 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useAuthStore } from "../../store/authStore";
 import { Button, ButtonText } from "@/components/ui/button";
 import { Heading } from "@/components/ui/heading";
+import { clearAllCache as clearModelCache } from "@/utils/modelCache";
+import { clearAllCache as clearThumbnailCache } from "@/utils/thumbnailCache";
+import { Alert } from "react-native";
 
 export default function Profile() {
     const logout = useAuthStore((state) => state.logout);
     const name = useAuthStore((state) => state.user?.name);
+
+    const handleClearModelCache = async () => {
+        const result = await clearModelCache();
+        Alert.alert(
+            "Model Cache Cleared",
+            `Deleted: ${result.deleted}\nErrors: ${result.errors.length > 0 ? result.errors.join(", ") : "None"}`,
+        );
+    };
+
+    const handleClearThumbnailCache = async () => {
+        const result = await clearThumbnailCache();
+        Alert.alert(
+            "Thumbnail Cache Cleared",
+            `Deleted: ${result.deleted}\nErrors: ${result.errors.length > 0 ? result.errors.join(", ") : "None"}`,
+        );
+    };
 
     return (
         <SafeAreaView>
@@ -19,6 +38,24 @@ export default function Profile() {
                 onPress={() => logout()}
             >
                 <ButtonText>Logout</ButtonText>
+            </Button>
+            <Button
+                variant="outline"
+                size="md"
+                action="secondary"
+                onPress={handleClearModelCache}
+                className="mt-4"
+            >
+                <ButtonText>Clear Model Cache</ButtonText>
+            </Button>
+            <Button
+                variant="outline"
+                size="md"
+                action="secondary"
+                onPress={handleClearThumbnailCache}
+                className="mt-4"
+            >
+                <ButtonText>Clear Thumbnail Cache</ButtonText>
             </Button>
         </SafeAreaView>
     );

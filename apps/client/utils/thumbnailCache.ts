@@ -45,7 +45,10 @@ const getCacheMetadata = async (): Promise<CacheMetadata> => {
  */
 const saveCacheMetadata = async (metadata: CacheMetadata): Promise<void> => {
     try {
-        await AsyncStorage.setItem(CACHE_METADATA_KEY, JSON.stringify(metadata));
+        await AsyncStorage.setItem(
+            CACHE_METADATA_KEY,
+            JSON.stringify(metadata),
+        );
     } catch (error) {
         console.error("Failed to save cache metadata:", error);
     }
@@ -71,16 +74,28 @@ export const getCachedThumbnail = async (
 
         // Check if S3 path has changed (cache invalidation)
         if (cached.s3Path !== s3Path) {
-            console.log(`S3 path changed for scene ${sceneId}, invalidating cache`);
+            console.log(
+                `S3 path changed for scene ${sceneId}, invalidating cache`,
+            );
             await invalidateCache(sceneId);
             return null;
         }
 
-        // Verify the file still exists
-        const fileInfo = await FileSystem.getInfoAsync(cached.localUri);
-        if (!fileInfo.exists) {
-            console.log(`Cached file missing for scene ${sceneId}, invalidating cache`);
-            await invalidateCache(sceneId);
+        // Verify the file still exists and path is valid
+        try {
+            const fileInfo = await FileSystem.getInfoAsync(cached.localUri);
+            if (!fileInfo.exists) {
+                console.log(
+                    `Cached file missing for scene ${sceneId}, invalidating cache`,
+                );
+                await invalidateCache(sceneId);
+                return null;
+            }
+        } catch {
+            console.log(
+                `Cached file check failed for scene ${sceneId}, invalidating cache`,
+            );
+            await invalidateCache(sceneId, false);
             return null;
         }
 
@@ -142,20 +157,28 @@ export const downloadAndCacheThumbnail = async (
 /**
  * Invalidate the cache for a specific scene.
  * @param sceneId - The scene ID to invalidate.
+ * @param deleteFile - Whether to delete the cached file (default: true)
  */
-export const invalidateCache = async (sceneId: string): Promise<void> => {
+export const invalidateCache = async (
+    sceneId: string,
+    deleteFile = true,
+): Promise<void> => {
     try {
         const metadata = await getCacheMetadata();
         const cached = metadata[sceneId];
 
         if (cached) {
-            // Delete the file
-            try {
-                await FileSystem.deleteAsync(cached.localUri, {
-                    idempotent: true,
-                });
-            } catch (e) {
-                console.error(`Failed to delete cached file for scene ${sceneId}:`, e);
+            // Delete the file if requested and possible
+            if (deleteFile) {
+                try {
+                    await FileSystem.deleteAsync(cached.localUri, {
+                        idempotent: true,
+                    });
+                } catch {
+                    console.log(
+                        `Could not delete cached file for scene ${sceneId}, removing metadata anyway`,
+                    );
+                }
             }
 
             // Remove from metadata
@@ -227,7 +250,7 @@ export const getCacheStats = async (): Promise<{
                 if (fileInfo.exists && fileInfo.size) {
                     totalSize += fileInfo.size;
                 }
-            } catch (e) {
+            } catch {
                 // Ignore errors for individual files
             }
         }

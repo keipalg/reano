@@ -88,6 +88,98 @@ export class ArService {
     }
 
     /**
+     * Get all screenshots for a scene.
+     * @param sceneId - The ID of the scene.
+     * @returns Array of screenshot records with signed URLs.
+     */
+    async getScreenshotsBySceneId(sceneId: string) {
+        const screenshots = await db.query.screenshotTable.findMany({
+            where: (table, { eq }) => eq(table.sceneId, sceneId),
+            orderBy: (table, { desc }) => desc(table.createdAt),
+        });
+
+        const results = await Promise.all(
+            screenshots.map(async (ss) => {
+                const url = await this.storage.getSignedUrl?.(ss.path, {
+                    expiresIn: 60 * 60,
+                });
+                return {
+                    id: ss.id,
+                    type: ss.type,
+                    path: ss.path,
+                    url,
+                    createdAt: ss.createdAt,
+                };
+            }),
+        );
+
+        return results;
+    }
+
+    /**
+     * Get all videos for a scene.
+     * @param sceneId - The ID of the scene.
+     * @returns Array of video records with signed URLs.
+     */
+    async getVideosBySceneId(sceneId: string) {
+        const screenshots = await db.query.screenshotTable.findMany({
+            where: (table, { eq, like }) => 
+                eq(table.sceneId, sceneId) && like(table.type, "video/%"),
+            orderBy: (table, { desc }) => desc(table.createdAt),
+        });
+
+        const results = await Promise.all(
+            screenshots.map(async (ss) => {
+                const url = await this.storage.getSignedUrl?.(ss.path, {
+                    expiresIn: 60 * 60,
+                });
+                return {
+                    id: ss.id,
+                    type: ss.type,
+                    path: ss.path,
+                    url,
+                    createdAt: ss.createdAt,
+                };
+            }),
+        );
+
+        return results;
+    }
+
+    /**
+     * Delete a screenshot/video record.
+     * @param screenshotId - The ID of the screenshot to delete.
+     * @param userId - The ID of the user (for authorization).
+     */
+    async deleteScreenshot(screenshotId: string, userId: string) {
+        const ss = await db.query.screenshotTable.findFirst({
+            where: (table, { eq }) => eq(table.id, screenshotId),
+        });
+
+        if (!ss) {
+            throw new Error("Screenshot not found");
+        }
+
+        // Get the scene to verify ownership
+        if (ss.sceneId) {
+            const scene = await db.query.arSceneTable.findFirst({
+                where: (table, { eq }) => eq(table.id, ss.sceneId!),
+            });
+            if (scene && scene.userId !== userId) {
+                throw new Error("Not authorized to delete this screenshot");
+            }
+        }
+
+        // Delete from S3
+        await this.storage.delete?.(ss.path);
+
+        // Delete from database
+        await db.delete(screenshotTable).where(eq(screenshotTable.id, screenshotId));
+
+        return { success: true };
+    }
+
+    /**
      * Save a screenshot buffer to storage and record it in the database.
      * @param userId - The ID of the user uploading.
      * @param sceneId - Optional scene ID to associate the screenshot with.
@@ -102,8 +194,9 @@ export class ArService {
         buffer: Buffer,
         contentType: string,
         fileExtension: string,
+        customPath?: string,
     ) {
-        const path = `${SCREENSHOT_DIR}/${userId}/${Date.now()}.${fileExtension}`;
+        const path = customPath || `${SCREENSHOT_DIR}/${userId}/${Date.now()}.${fileExtension}`;
         await this.storage.upload(path, buffer, { contentType });
         const res = await db
             .insert(screenshotTable)
@@ -111,7 +204,7 @@ export class ArService {
             .returning();
         const ss = res[0];
         const url = await this.storage.getSignedUrl?.(path);
-        return { id: ss.id, url };
+        return { id: ss.id, url, path };
     }
 
     /**

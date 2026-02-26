@@ -74,16 +74,28 @@ export const getCachedModel = async (
 
         // Check if S3 path has changed (cache invalidation)
         if (cached.s3Path !== s3Path) {
-            console.log(`S3 path changed for model ${modelId}, invalidating cache`);
+            console.log(
+                `S3 path changed for model ${modelId}, invalidating cache`,
+            );
             await invalidateCache(modelId);
             return null;
         }
 
-        // Verify the file still exists
-        const fileInfo = await FileSystem.getInfoAsync(cached.localUri);
-        if (!fileInfo.exists) {
-            console.log(`Cached file missing for model ${modelId}, invalidating cache`);
-            await invalidateCache(modelId);
+        // Verify the file still exists and path is valid
+        try {
+            const fileInfo = await FileSystem.getInfoAsync(cached.localUri);
+            if (!fileInfo.exists) {
+                console.log(
+                    `Cached file missing for model ${modelId}, invalidating cache`,
+                );
+                await invalidateCache(modelId);
+                return null;
+            }
+        } catch {
+            console.log(
+                `Cached file check failed for model ${modelId}, invalidating cache`,
+            );
+            await invalidateCache(modelId, false);
             return null;
         }
 
@@ -145,20 +157,28 @@ export const downloadAndCacheModel = async (
 /**
  * Invalidate the cache for a specific model.
  * @param modelId - The model ID to invalidate.
+ * @param deleteFile - Whether to delete the cached file (default: true)
  */
-export const invalidateCache = async (modelId: string): Promise<void> => {
+export const invalidateCache = async (
+    modelId: string,
+    deleteFile = true,
+): Promise<void> => {
     try {
         const metadata = await getCacheMetadata();
         const cached = metadata[modelId];
 
         if (cached) {
-            // Delete the file
-            try {
-                await FileSystem.deleteAsync(cached.localUri, {
-                    idempotent: true,
-                });
-            } catch (e) {
-                console.error(`Failed to delete cached file for model ${modelId}:`, e);
+            // Delete the file if requested and possible
+            if (deleteFile) {
+                try {
+                    await FileSystem.deleteAsync(cached.localUri, {
+                        idempotent: true,
+                    });
+                } catch {
+                    console.log(
+                        `Could not delete cached file for model ${modelId}, removing metadata anyway`,
+                    );
+                }
             }
 
             // Remove from metadata
@@ -230,7 +250,7 @@ export const getCacheStats = async (): Promise<{
                 if (fileInfo.exists && fileInfo.size) {
                     totalSize += fileInfo.size;
                 }
-            } catch (e) {
+            } catch {
                 // Ignore errors for individual files
             }
         }

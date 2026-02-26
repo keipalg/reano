@@ -46,7 +46,7 @@ const arRoute = new Hono()
      */
     .post("/scene", sValidator("json", sceneSchema), async (c) => {
         const body = c.req.valid("json");
-        const userId = getUserInfo(c)!.sub;
+        const userId = getUserInfo(c)!.id;
 
         try {
             const scene = await arService.createScene(userId, body);
@@ -83,7 +83,7 @@ const arRoute = new Hono()
         "/screenshot",
         sValidator("form", postScreenshotSchema),
         async (c) => {
-            const { sceneId, file } = c.req.valid("form");
+            const { sceneId, thumbnailPath, file } = c.req.valid("form");
             const userId = getUserInfo(c)!.sub;
 
             try {
@@ -94,8 +94,79 @@ const arRoute = new Hono()
                     buffer,
                     file!.type,
                     file!.name.split(".").pop()!,
+                    thumbnailPath,
                 );
                 return c.json(res);
+            } catch (e: any) {
+                return c.json({ error: e.message }, 500);
+            }
+        },
+    )
+    /**
+     * Get all screenshots for a scene.
+     */
+    .get(
+        "/scene/:sceneId/screenshots",
+        validateParams(sceneParamsSchema),
+        async (c) => {
+            const { sceneId } = (c as any).get(
+                "validatedParams",
+            ) as v.InferOutput<typeof sceneParamsSchema>;
+            const userId = getUserInfo(c)!.id;
+
+            try {
+                const scene = await arService.getScene(sceneId, userId);
+                if (!scene) {
+                    return c.json({ error: "Scene not found" }, 404);
+                }
+
+                const screenshots = await arService.getScreenshotsBySceneId(sceneId);
+                return c.json({ screenshots });
+            } catch (e: any) {
+                return c.json({ error: e.message }, 500);
+            }
+        },
+    )
+    /**
+     * Get all videos for a scene.
+     */
+    .get(
+        "/scene/:sceneId/videos",
+        validateParams(sceneParamsSchema),
+        async (c) => {
+            const { sceneId } = (c as any).get(
+                "validatedParams",
+            ) as v.InferOutput<typeof sceneParamsSchema>;
+            const userId = getUserInfo(c)!.id;
+
+            try {
+                const scene = await arService.getScene(sceneId, userId);
+                if (!scene) {
+                    return c.json({ error: "Scene not found" }, 404);
+                }
+
+                const videos = await arService.getVideosBySceneId(sceneId);
+                return c.json({ videos });
+            } catch (e: any) {
+                return c.json({ error: e.message }, 500);
+            }
+        },
+    )
+    /**
+     * Delete a screenshot.
+     */
+    .delete(
+        "/screenshot/:screenshotId",
+        validateParams(screenshotParamsSchema),
+        async (c) => {
+            const { screenshotId } = (c as any).get(
+                "validatedParams",
+            ) as v.InferOutput<typeof screenshotParamsSchema>;
+            const userId = getUserInfo(c)!.sub;
+
+            try {
+                await arService.deleteScreenshot(screenshotId, userId);
+                return c.json({ success: true });
             } catch (e: any) {
                 return c.json({ error: e.message }, 500);
             }
@@ -156,7 +227,8 @@ const arRoute = new Hono()
                     return c.json({ error: "Scene not found" }, 404);
                 }
 
-                const result = await arService.getSceneThumbnailSignedUrl(sceneId);
+                const result =
+                    await arService.getSceneThumbnailSignedUrl(sceneId);
                 if (!result) {
                     return c.json({ error: "No thumbnail found" }, 404);
                 }

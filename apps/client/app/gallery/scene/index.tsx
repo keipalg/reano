@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { ActivityIndicator, RefreshControl, ScrollView } from "react-native";
+import { useRouter } from "expo-router";
 import ThumbnailGrid from "@/components/grid/ThumbnailGrid";
 import { Box } from "@/components/ui/box";
 import { Heading } from "@/components/ui/heading";
@@ -9,6 +10,7 @@ import { useScenes } from "@/hooks/useScenes";
 import { ThumbnailCardProps } from "@/components/common/cards/ThumbnailCard";
 
 const GalleryScene = () => {
+    const router = useRouter();
     const { scenes, isLoading, isSyncing, isOffline, error, refresh } =
         useScenes();
 
@@ -18,6 +20,11 @@ const GalleryScene = () => {
             imageUrl: scene.thumbnailUrl,
         }));
     }, [scenes]);
+
+    const handleScenePress = (index: number) => {
+        const scene = scenes[index];
+        router.push(`/gallery/scene/${scene.id}`);
+    };
 
     return (
         <ScrollView
@@ -62,7 +69,11 @@ const GalleryScene = () => {
                     </Box>
                 ) : (
                     <>
-                        <ThumbnailGrid items={gridItems} columns={2} />
+                        <ThumbnailGrid
+                            items={gridItems}
+                            columns={2}
+                            onItemPress={handleScenePress}
+                        />
                     </>
                 )}
             </Box>
