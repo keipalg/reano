@@ -42,8 +42,8 @@ export default function RecolouringScreen() {
 
     return (
         <View className="flex-1 bg-white">
-            <BackButton />
-            <SafeAreaView className="flex-1 px-4">
+            <BackButton onPress={() => router.navigate("/")} />
+            <SafeAreaView edges={["top", "left", "right"]} className="flex-1 px-4">
                 <VStack className="flex-1 pt-20 gap-4">
                     <Heading size="2xl">Image Recolouring</Heading>
                     <Text className="text-gray-500">
@@ -58,7 +58,7 @@ export default function RecolouringScreen() {
                     </Box>
 
                     {/* Action buttons */}
-                    <VStack space="md" className="pb-6">
+                    <VStack space="md" className="pb-4">
                         <PrimaryButton onPress={handlePickFromGallery}>
                             Take or Choose a Photo
                         </PrimaryButton>
