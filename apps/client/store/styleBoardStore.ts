@@ -39,6 +39,21 @@ export type remoteVb = {
     roomTypes: remoteRoomType[];
 };
 
+export type StyleBoard = {
+    id: string;
+    userId: string;
+    title: string;
+    description: string;
+    font: string;
+    screenshotPath: string | null;
+    createdAt: string;
+    updatedAt: string;
+    roomTypes: {
+        id: string;
+        name: string;
+    }[];
+};
+
 export type draftVb = {
     title: string;
     description: string;
@@ -90,6 +105,14 @@ interface StyleBoardState {
     /* -------------------------- */
     remoteVbDetail: remoteVb | null;
     setRemoteVbDetail: (vbDetail: remoteVb) => void;
+
+    /* -------------------------- */
+    // Downloaded Style Board List
+    /* -------------------------- */
+    styleBoards: StyleBoard[] | null;
+    setStyleBoards: (styleBoards: StyleBoard[]) => void;
+    getSyleBoardById: (id: string) => StyleBoard | null;
+
     /* -------------------------- */
     // Operation Snapshots (for Undo/Redo)
     /* -------------------------- */
@@ -124,6 +147,17 @@ export const useStyleBoardStore = create<StyleBoardState>((set) => ({
     remoteVbDetail: null,
     setRemoteVbDetail: (vbDetail: remoteVb) =>
         set({ remoteVbDetail: vbDetail }),
+
+    /* -------------------------- */
+    // Downloaded Style Board List
+    /* -------------------------- */
+    styleBoards: null,
+    setStyleBoards: (styleBoards: StyleBoard[]) => set({ styleBoards }),
+    getSyleBoardById: (id: string): StyleBoard | null => {
+        const styleBoards = useStyleBoardStore.getState().styleBoards;
+        if (!styleBoards) return null;
+        return styleBoards.find((sb) => sb.id === id) || null;
+    },
 
     /* -------------------------- */
     // Operation Snapshots (for Undo/Redo)

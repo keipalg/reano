@@ -6,21 +6,14 @@ import GorhomBottomSheet from "@gorhom/bottom-sheet";
 import { useStyleBoardStore } from '@/store/styleBoardStore';
 import Animated, { interpolate, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import PrimaryButton from '../common/button/PrimaryButton';
-import { useEffect, useRef, useState } from 'react';
-import { useAuthStore } from '@/store/authStore';
-import createClient from '@/utils/honoClient';
-import { useMutation } from '@tanstack/react-query';
+import { useRef, useState } from 'react';
 import LabeledCheckBox from '../common/input/LabeledCheckBox';
 import AntDesign from '@expo/vector-icons/AntDesign';
 import { Grid, GridItem } from '../ui/grid';
 import { Spinner } from '../ui/spinner';
 import { useRouter } from 'expo-router';
 import pickImageHandler from './pickImageHandler';
-
-type RoomType = {
-    id: string;
-    name: string;
-}
+import useRoomType from '@/hooks/styleBoard/useRoomType';
 
 const router = useRouter();
 
@@ -43,41 +36,7 @@ const StyleBoardNewBottomSheet = () => {
         setImages(newImages);
     };
 
-    /* ----------------- */
-    // Fetch Room Types 
-    /* ----------------- */
-    const [roomTypes, setRoomTypes] = useState<RoomType[]>([]);
-    const token = useAuthStore((state) => state.token);
-    const fetchRoomTypes = async () => {
-        if (!token) {
-            throw new Error("No auth token found");
-        }
-        const client = createClient(token);
-        const res = await client.api.roomType.$get();
-        if (!res.ok) {
-            throw new Error("Failed to fetch room types");
-        }
-        const body = await res.json();
-        return body;
-    };
-
-    const {
-        mutate: handleFetchStyles,
-        isPending,
-        error,
-    } = useMutation({
-        mutationKey: ["roomType"],
-        mutationFn: fetchRoomTypes,
-        onSuccess: async (data) => {
-            setRoomTypes(data.roomTypes);
-        },
-    });
-
-    useEffect(() => {
-        if (isNewStyleBoardBottomSheetOpen) {
-            handleFetchStyles();
-        }
-    }, [isNewStyleBoardBottomSheetOpen]);
+    const { roomTypes, isLoading, error } = useRoomType();
 
     return (
         <>
@@ -111,7 +70,7 @@ const StyleBoardNewBottomSheet = () => {
                 <View className="py-8">
                     <Text className='text-2xl font-bold mb-5 px-8'>Create New Style Board</Text>
                     {
-                        isPending ? (
+                        isLoading ? (
                             <View className="flex-1 justify-center items-center">
                                 <Text>Loading room types...</Text>
                             </View>
@@ -124,7 +83,7 @@ const StyleBoardNewBottomSheet = () => {
                                 <Spinner size="large" color="grey" />
                                 <Text className="text-center mt-2">Loading images...</Text>
                             </View>
-                        ) : (
+                        ) : roomTypes && (
                             <ScrollView className="h-full px-8">
                                 <View className='flex-row flex-wrap gap-3 mb-5'>
                                     <Text className="mb-2 w-full font-semibold">Select Room Types</Text>

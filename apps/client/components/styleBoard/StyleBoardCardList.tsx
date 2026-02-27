@@ -23,16 +23,16 @@ type StyleBoard = {
 type StyleBoardListProps = {
     route: any;
     navigation: any;
-    styleBoards: StyleBoard[];
+    styleBoards: StyleBoard[] | null;
     isPending?: boolean;
     error?: Error | null;
     showAddNewButton?: boolean;
 };
 
-const StyleBoardCardList = ({ styleBoards, isPending, error, showAddNewButton }: StyleBoardListProps) => {
+const StyleBoardCardList = ({ styleBoards, isPending, error, showAddNewButton, navigation }: StyleBoardListProps) => {
     const openBottomSheet = useStyleBoardStore((state) => state.openBottomSheet);
-
-    if (isPending) {
+    const router = useRouter();
+    if (isPending || !styleBoards) {
         return (
             <View className="flex-1 justify-center items-center">
                 <Spinner size="large" color="grey" />
@@ -70,6 +70,14 @@ const StyleBoardCardList = ({ styleBoards, isPending, error, showAddNewButton }:
                         <TouchableOpacity
                             key={item.id}
                             className="w-1/2"
+                            onPress={() => {
+                                router.push({
+                                    pathname: "/styleBoard/StyleBoardDetails",
+                                    params: {
+                                        id: item.id,
+                                    }
+                                });
+                            }}
                         >
                             <Card className="p-5 rounded-lg bg-transparent">
                                 {

@@ -1,0 +1,37 @@
+import { Ionicons } from "@expo/vector-icons";
+import type { ComponentProps } from "react";
+import { View } from "react-native";
+import { Pressable, Text } from "react-native";
+
+type IconButtonWithTextProps = {
+    text: string;
+    icon: React.ReactNode;
+    onPress?: () => void;
+    size?: number;
+    color?: string;
+    className?: string;
+    hitSlop?: number;
+    isArrow?: boolean;
+};
+
+export default function IconButtonWithText({
+    text,
+    icon,
+    onPress,
+    size = 24,
+    color = "#000",
+    className,
+    hitSlop = 8,
+    isArrow = true,
+}: IconButtonWithTextProps) {
+    return (
+        <Pressable
+            onPress={onPress}
+            hitSlop={hitSlop}
+            className={`flex-row justify-between gap-3 items-center border border-gray-300 rounded-xl bg-gray-100 py-3 px-5 ${className}`}>
+            <View className="w-10 flex justify-center items-center">{icon}</View>
+            <Text className="text-xl font-semibold mr-auto">{text}</Text>
+            {isArrow && <Ionicons name="chevron-forward" size={size} color={color} />}
+        </Pressable>
+    );
+}
