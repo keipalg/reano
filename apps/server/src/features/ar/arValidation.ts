@@ -38,6 +38,7 @@ export const sceneSchema = v.object({
 
 export const postScreenshotSchema = v.object({
     sceneId: v.pipe(v.string(), v.uuid()),
+    thumbnailPath: v.optional(v.pipe(v.string(), v.maxLength(1000))),
     file: v.pipe(
         v.custom<File>((file) => file instanceof File, "Data must be a file"),
         v.check(

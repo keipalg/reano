@@ -77,6 +77,7 @@ export type VisionBoardRoomType = {
 
 export type VisionBoardDetail = {
     id: string;
+    title: string;
     roomTypes: VisionBoardRoomType[];
 };
 

@@ -10,6 +10,7 @@ import vbRoutes from "./features/visionboard/vbRoutes.js";
 import recolouredImagesRoute from "./features/recolouring/recolouredImagesRoute.js";
 import wishListRoute from "./features/wishList/wishListRoute.js";
 import roomTypeRoute from "./features/roomType/roomTypeRoute.js";
+import galleryRoute from "./features/gallery/galleryRoutes.js";
 
 export const app = new Hono()
     .use(cors())
@@ -23,6 +24,7 @@ export const app = new Hono()
         }),
     )
     .route("/api/ar", arRoute)
+    .route("/api/gallery", galleryRoute)
     .route("/api/furniture", furnitureListRoutes)
     .route("/api/recoloured-images", recolouredImagesRoute)
     .route("/api/recolouring", recolouringRoute)
