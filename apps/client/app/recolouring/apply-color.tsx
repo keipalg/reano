@@ -1,11 +1,13 @@
 import BackButton from "@/components/common/button/BackButton";
 import ColorPickerModal from "@/components/common/colorpicker/ColorPickerModal";
+import PalettePickerSheet from "@/components/recolouring/PalettePickerSheet";
 import RecolouringCanvas from "@/components/recolouring/RecolouringCanvas";
 import RecolouringColorBar from "@/components/recolouring/RecolouringColorBar";
 import RecolouringToolbar from "@/components/recolouring/RecolouringToolbar";
 import { useEnhanceImage } from "@/hooks/recolouring/useEnhanceImage";
 import { useSaveRecolouredImage } from "@/hooks/recolouring/useSaveRecolouredImage";
 import { DEFAULT_COLOR, useRecolouringStore } from "@/store/recolouringStore";
+import GorhomBottomSheet from "@gorhom/bottom-sheet";
 import { useRef, useState } from "react";
 import { StyleSheet, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -42,6 +44,9 @@ export default function ApplyScreen() {
     const setRecentColors = useRecolouringStore(
         (state) => state.setRecentColors,
     );
+    const addManualColor = useRecolouringStore((state) => state.addManualColor);
+
+    const paletteSheetRef = useRef<GorhomBottomSheet>(null);
 
     // Saves the colour at the moment the picker opens to be able to restore it on cancel.
     // Falls back to DEFAULT_COLOR when no colour has been chosen yet.
@@ -138,6 +143,7 @@ export default function ApplyScreen() {
                 onConfirm={(hex) => {
                     const without = recentColors.filter((c) => c !== hex);
                     setRecentColors([hex, ...without].slice(0, 5));
+                    addManualColor(hex);
                     setPickerVisible(false);
                 }}
                 onDismiss={() => {
@@ -154,7 +160,10 @@ export default function ApplyScreen() {
                         selectedColor ?? DEFAULT_COLOR;
                     setPickerVisible(true);
                 }}
+                onOpenPalette={() => paletteSheetRef.current?.snapToIndex(0)}
             />
+
+            <PalettePickerSheet ref={paletteSheetRef} />
         </View>
     );
 }

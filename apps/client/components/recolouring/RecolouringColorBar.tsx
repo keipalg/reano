@@ -1,22 +1,19 @@
 import { useRecolouringStore } from "@/store/recolouringStore";
 import { Ionicons } from "@expo/vector-icons";
-import {
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
-} from "react-native";
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 type Props = {
     // Opens the color picker modal in the parent screen.
     onOpenPicker: () => void;
+    // Opens the palette picker sheet in the parent screen.
+    onOpenPalette: () => void;
     isPending: boolean;
 };
 
 export default function RecolouringColorBar({
     onOpenPicker,
+    onOpenPalette,
     isPending,
 }: Props) {
     const { bottom } = useSafeAreaInsets();
@@ -30,11 +27,7 @@ export default function RecolouringColorBar({
         <View style={[styles.wrapper, { paddingBottom: bottom }]}>
             {/* Visual container — owns the background, borderRadius, and margins */}
             <View style={styles.bar}>
-                <ScrollView
-                    horizontal
-                    showsHorizontalScrollIndicator={false}
-                    contentContainerStyle={styles.barContent}
-                >
+                <View style={styles.barContent}>
                     {/* + button opens color picker modal */}
                     <TouchableOpacity
                         style={[styles.swatch, styles.swatchAdd]}
@@ -43,9 +36,9 @@ export default function RecolouringColorBar({
                         <Ionicons name="add" size={22} color="#555" />
                     </TouchableOpacity>
 
-                    {/* Colour swatches — placeholder circles if suggest colors API is pending */}
+                    {/* Colour swatches — placeholder circles if no colors yet */}
                     {recentColors.length === 0 ? (
-                        <View style={styles.loadingContainer}>
+                        <View style={styles.placeholderRow}>
                             {Array.from({ length: 5 }).map((_, i) => (
                                 <View
                                     key={i}
@@ -71,16 +64,17 @@ export default function RecolouringColorBar({
                         ))
                     )}
 
-                    {/* TODO: onSelectPalette — opens a bottom sheet showing the user's existing
-                        style boards so they can pick a palette from one to populate the swatches. */}
-                    <TouchableOpacity style={[styles.swatch, styles.swatchAdd]}>
+                    <TouchableOpacity
+                        style={[styles.swatch, styles.swatchAdd]}
+                        onPress={onOpenPalette}
+                    >
                         <Ionicons
                             name="color-palette-outline"
                             size={22}
                             color="#555"
                         />
                     </TouchableOpacity>
-                </ScrollView>
+                </View>
 
                 {/* Loading overlay — covers the whole bar (border radius handled by overflow:hidden on bar) */}
                 {isPending && (
@@ -101,6 +95,7 @@ const styles = StyleSheet.create({
         bottom: 0,
         left: 0,
         right: 0,
+        alignItems: "center",
     },
     bar: {
         marginHorizontal: 8,
@@ -133,7 +128,7 @@ const styles = StyleSheet.create({
         borderWidth: 3,
         borderColor: "#000",
     },
-    loadingContainer: {
+    placeholderRow: {
         flexDirection: "row",
         gap: 12,
     },

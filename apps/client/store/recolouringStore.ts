@@ -19,6 +19,8 @@ type RecolouringState = {
     selectedSurface: Surface | null;
     selectedColor: string | null;
     recentColors: string[];
+    // Colors the user manually picked via the color picker (not from suggestions or boards).
+    manualColors: string[];
     // Keyed by `${colorHex}_${surface}` so polished results persist when the
     // user switches colors and comes back.
     enhancedImages: Record<string, { url: string; tempPath: string }>;
@@ -31,6 +33,7 @@ type RecolouringState = {
     setSelectedSurface: (surface: Surface) => void;
     setSelectedColor: (color: string | null) => void;
     setRecentColors: (colors: string[]) => void;
+    addManualColor: (hex: string) => void;
     setEnhancedImage: (
         colorHex: string,
         surface: Surface,
@@ -50,6 +53,7 @@ export const useRecolouringStore = create<RecolouringState>()((set) => ({
     selectedSurface: null,
     selectedColor: null,
     recentColors: [],
+    manualColors: [],
     enhancedImages: {},
     setIsMasksPending: (pending) => set({ isMaskPending: pending }),
     setImageUri: (uri) => set({ imageUri: uri }),
@@ -66,6 +70,11 @@ export const useRecolouringStore = create<RecolouringState>()((set) => ({
     setSelectedSurface: (surface) => set({ selectedSurface: surface }),
     setSelectedColor: (color) => set({ selectedColor: color }),
     setRecentColors: (colors) => set({ recentColors: colors }),
+    addManualColor: (hex) =>
+        set((state) => {
+            const without = state.manualColors.filter((c) => c !== hex);
+            return { manualColors: [hex, ...without].slice(0, 5) };
+        }),
     setEnhancedImage: (colorHex, surface, url, tempPath) =>
         set((state) => ({
             enhancedImages: {
@@ -84,6 +93,7 @@ export const useRecolouringStore = create<RecolouringState>()((set) => ({
             selectedSurface: null,
             selectedColor: DEFAULT_COLOR,
             recentColors: [],
+            manualColors: [],
             enhancedImages: {},
         }),
 }));
