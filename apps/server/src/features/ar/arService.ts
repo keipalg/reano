@@ -123,7 +123,7 @@ export class ArService {
      */
     async getVideosBySceneId(sceneId: string) {
         const screenshots = await db.query.screenshotTable.findMany({
-            where: (table, { eq, like }) => 
+            where: (table, { eq, like }) =>
                 eq(table.sceneId, sceneId) && like(table.type, "video/%"),
             orderBy: (table, { desc }) => desc(table.createdAt),
         });
@@ -174,9 +174,57 @@ export class ArService {
         await this.storage.delete?.(ss.path);
 
         // Delete from database
-        await db.delete(screenshotTable).where(eq(screenshotTable.id, screenshotId));
+        await db
+            .delete(screenshotTable)
+            .where(eq(screenshotTable.id, screenshotId));
 
         return { success: true };
+    }
+
+    /**
+     * Delete a scene and all its related screenshots/videos.
+     * @param sceneId - The ID of the scene to delete.
+     * @param userId - The ID of the user (for authorization).
+     */
+    async deleteScene(sceneId: string, userId: string) {
+        // Get the scene to verify ownership
+        return await db.transaction(async (tx) => {
+            const scene = await tx.query.arSceneTable.findFirst({
+                where: (table, { eq }) => eq(table.id, sceneId),
+            });
+
+            if (!scene) {
+                throw new Error("Scene not found");
+            }
+
+            if (scene.userId !== userId) {
+                throw new Error("Not authorized to delete this scene");
+            }
+
+            // Get all screenshots/videos for this scene
+            const screenshots = await tx.query.screenshotTable.findMany({
+                where: (table, { eq }) => eq(table.sceneId, sceneId),
+            });
+
+            // Delete each screenshot/video from S3
+            for (const ss of screenshots) {
+                try {
+                    await this.storage.delete?.(ss.path);
+                } catch (e) {
+                    console.error(`Failed to delete file ${ss.path}:`, e);
+                }
+            }
+
+            // Delete all screenshot records from database
+            await tx
+                .delete(screenshotTable)
+                .where(eq(screenshotTable.sceneId, sceneId));
+
+            // Delete the scene record
+            await tx.delete(arSceneTable).where(eq(arSceneTable.id, sceneId));
+
+            return { success: true, deletedCount: screenshots.length };
+        });
     }
 
     /**
@@ -196,7 +244,9 @@ export class ArService {
         fileExtension: string,
         customPath?: string,
     ) {
-        const path = customPath || `${SCREENSHOT_DIR}/${userId}/${Date.now()}.${fileExtension}`;
+        const path =
+            customPath ||
+            `${SCREENSHOT_DIR}/${userId}/${Date.now()}.${fileExtension}`;
         await this.storage.upload(path, buffer, { contentType });
         const res = await db
             .insert(screenshotTable)

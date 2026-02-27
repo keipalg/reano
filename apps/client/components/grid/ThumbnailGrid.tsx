@@ -8,9 +8,10 @@ type ThumbnailGridProps = {
     numItems?: number;
     items?: ThumbnailCardProps[];
     onItemPress?: (index: number) => void;
+    onItemLongPress?: (index: number) => void;
 };
 
-const ThumbnailGrid = ({ columns = 3, items, onItemPress }: ThumbnailGridProps) => {
+const ThumbnailGrid = ({ columns = 3, items, onItemPress, onItemLongPress }: ThumbnailGridProps) => {
     return (
         <Grid className="gap-4" _extra={{ className: `grid-cols-${columns}` }}>
             {items?.map((item, index) => (
@@ -19,6 +20,7 @@ const ThumbnailGrid = ({ columns = 3, items, onItemPress }: ThumbnailGridProps) 
                         title={item.title}
                         imageUrl={item.imageUrl}
                         onPress={onItemPress ? () => onItemPress(index) : undefined}
+                        onLongPress={onItemLongPress ? () => onItemLongPress(index) : undefined}
                     />
                 </GridItem>
             ))}

@@ -103,6 +103,17 @@ export default function FurnitureDetailScreen() {
         }
     }
 
+    function handleTryInRoom() {
+        if (!item?.object_3d) return;
+        router.push({
+            pathname: "/ar",
+            params: {
+                modelId: item.object_3d.id,
+                modelPath: item.object_3d.path,
+            },
+        });
+    }
+
     const name = item.sku.name;
     const category = item.furniture_category?.name ?? "";
     const price = item.sku.price
@@ -276,7 +287,10 @@ export default function FurnitureDetailScreen() {
 
                     {/* Try in your room + Wishlist */}
                     <View className="flex-row gap-3 mt-6">
-                        <PrimaryButton onPress={() => {}} className="flex-1">
+                        <PrimaryButton
+                            onPress={handleTryInRoom}
+                            className="flex-1"
+                        >
                             Try in your room
                         </PrimaryButton>
                         <IconButton

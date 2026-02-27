@@ -1,3 +1,4 @@
+import { Platform } from "react-native";
 import createClient from "./honoClient";
 
 export type ScreenshotItem = {
@@ -51,6 +52,30 @@ export const deleteScreenshot = async (
         param: { screenshotId },
     });
     if (!res.ok) throw new Error("Failed to delete screenshot");
+};
+
+const handlePlatformUri = (uri: string) => {
+    return Platform.OS === "android" ? "file://" + uri : uri;
+};
+
+export const uploadVideo = async (
+    token: string,
+    sceneId: string,
+    videoUri: string,
+): Promise<{ id: string; url: string }> => {
+    const client = createClient(token);
+    const res = await client.api.ar.video.$post({
+        form: {
+            sceneId,
+            file: {
+                uri: handlePlatformUri(videoUri),
+                type: "video/mp4",
+                name: `video_${Date.now()}.mp4`,
+            } as unknown as File,
+        },
+    });
+    if (!res.ok) throw new Error("Failed to upload video");
+    return res.json() as Promise<{ id: string; url: string }>;
 };
 
 export const deleteVideo = async (
@@ -110,4 +135,16 @@ export const fetchSceneThumbnailSignedUrl = async (
     if (!res.ok) return null;
     const data = (await res.json()) as { url: string };
     return data.url || null;
+};
+
+export const deleteScene = async (
+    token: string,
+    sceneId: string,
+): Promise<{ success: boolean; deletedCount: number }> => {
+    const client = createClient(token);
+    const res = await client.api.ar.scene[":sceneId"].$delete({
+        param: { sceneId },
+    });
+    if (!res.ok) throw new Error("Failed to delete scene");
+    return res.json() as Promise<{ success: boolean; deletedCount: number }>;
 };

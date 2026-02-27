@@ -1,5 +1,10 @@
 import { useMemo } from "react";
-import { ActivityIndicator, RefreshControl, ScrollView } from "react-native";
+import {
+    ActivityIndicator,
+    Alert,
+    RefreshControl,
+    ScrollView,
+} from "react-native";
 import { useRouter } from "expo-router";
 import ThumbnailGrid from "@/components/grid/ThumbnailGrid";
 import { Box } from "@/components/ui/box";
@@ -7,12 +12,17 @@ import { Heading } from "@/components/ui/heading";
 import { Text } from "@/components/ui/text";
 import { HStack } from "@/components/ui/hstack";
 import { useScenes } from "@/hooks/useScenes";
+import { useSceneStore } from "@/store/sceneStore";
+import { useAuthStore } from "@/store/authStore";
+import { deleteScene } from "@/utils/galleryApi";
 import { ThumbnailCardProps } from "@/components/common/cards/ThumbnailCard";
 
 const GalleryScene = () => {
     const router = useRouter();
     const { scenes, isLoading, isSyncing, isOffline, error, refresh } =
         useScenes();
+    const removeScene = useSceneStore((state) => state.removeScene);
+    const token = useAuthStore((state) => state.token);
 
     const gridItems: ThumbnailCardProps[] = useMemo(() => {
         return scenes.map((scene) => ({
@@ -24,6 +34,37 @@ const GalleryScene = () => {
     const handleScenePress = (index: number) => {
         const scene = scenes[index];
         router.push(`/gallery/scene/${scene.id}`);
+    };
+
+    const handleSceneLongPress = async (index: number) => {
+        const scene = scenes[index];
+
+        Alert.alert(
+            "Delete Scene",
+            `Are you sure you want to delete "${scene.title}"? This will also delete all screenshots and videos in this scene.`,
+            [
+                { text: "Cancel", style: "cancel" },
+                {
+                    text: "Delete",
+                    style: "destructive",
+                    onPress: async () => {
+                        if (!token) return;
+
+                        try {
+                            await deleteScene(token, scene.id);
+                            removeScene(scene.id);
+                            Alert.alert(
+                                "Success",
+                                "Scene deleted successfully",
+                            );
+                        } catch (e) {
+                            console.error("Failed to delete scene:", e);
+                            Alert.alert("Error", "Failed to delete scene");
+                        }
+                    },
+                },
+            ],
+        );
     };
 
     return (
@@ -73,6 +114,7 @@ const GalleryScene = () => {
                             items={gridItems}
                             columns={2}
                             onItemPress={handleScenePress}
+                            onItemLongPress={handleSceneLongPress}
                         />
                     </>
                 )}

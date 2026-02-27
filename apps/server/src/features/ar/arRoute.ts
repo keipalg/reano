@@ -55,6 +55,26 @@ const arRoute = new Hono()
             return c.json({ error: e.message }, 500);
         }
     })
+    /**
+     * Delete a scene and all its related screenshots/videos.
+     */
+    .delete(
+        "/scene/:sceneId",
+        validateParams(sceneParamsSchema),
+        async (c) => {
+            const { sceneId } = (c as any).get(
+                "validatedParams",
+            ) as v.InferOutput<typeof sceneParamsSchema>;
+            const userId = getUserInfo(c)!.id;
+
+            try {
+                const result = await arService.deleteScene(sceneId, userId);
+                return c.json(result);
+            } catch (e: any) {
+                return c.json({ error: e.message }, 500);
+            }
+        },
+    )
 
     /**
      * Get a signed URL for a screenshot by its ID.

@@ -8,11 +8,12 @@ export type ThumbnailCardProps = {
     link?: string;
     title: string;
     onPress?: () => void;
+    onLongPress?: () => void;
 };
 
-const ThumbnailCard = ({ imageUrl, title, onPress }: ThumbnailCardProps) => {
+const ThumbnailCard = ({ imageUrl, title, onPress, onLongPress }: ThumbnailCardProps) => {
     return (
-        <Pressable onPress={onPress} className="w-full">
+        <Pressable onPress={onPress} onLongPress={onLongPress} className="w-full">
             <Box className="w-full aspect-square bg-gray-200 rounded-md relative">
                 <Image
                     source={
