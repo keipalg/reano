@@ -89,6 +89,7 @@ const furnitureListRoutes = new Hono()
         }
 
         const visionBoardId = c.req.param("visionBoardId");
+        console.log("[recommendations] request received — visionBoardId:", visionBoardId, "userId (payload.id):", payload.id);
 
         // Verify the vision board belongs to the requesting user
         const vb = await db.query.vision_board.findFirst({
@@ -98,19 +99,24 @@ const furnitureListRoutes = new Hono()
             ),
         });
         if (!vb) {
+            console.log("[recommendations] vision board not found — visionBoardId:", visionBoardId, "userId:", payload.id);
             return c.json({ error: "Vision board not found" }, 404);
         }
 
         const recommendationService = new RecommendationService(db);
         try {
             const stored = await recommendationService.getStoredRecommendations(visionBoardId);
+            console.log("[recommendations] stored count:", stored.length);
             if (stored.length > 0) {
                 return c.json(stored);
             }
             // No stored recommendations yet — generate and store them now
+            console.log("[recommendations] no stored recommendations, generating...");
             const generated = await recommendationService.getRecommendations(visionBoardId);
+            console.log("[recommendations] generated count:", generated.length);
             return c.json(generated);
         } catch (e: any) {
+            console.error("[recommendations] error:", e.message);
             if (e instanceof RecommendationError) {
                 return c.json({ error: e.message }, 404);
             }
