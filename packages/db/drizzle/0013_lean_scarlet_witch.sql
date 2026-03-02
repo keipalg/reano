@@ -1,0 +1,1 @@
+ALTER TABLE "room_type" ADD COLUMN "image_path" text;

@@ -107,6 +107,7 @@ export type NewScreenshot = InferInsertModel<typeof screenshotTable>;
 export const roomTypeTable = pgTable("room_type", {
     id: uuid("id").primaryKey().defaultRandom(),
     name: text("name").notNull(),
+    imagePath: text("image_path"), 
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at")
         .defaultNow()
