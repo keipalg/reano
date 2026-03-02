@@ -69,6 +69,13 @@ export default function TabLayout() {
                     ),
                 }}
             />
+            <Tabs.Screen
+                name="recolouring"
+                options={{
+                    tabBarButton: () => null,
+                    tabBarItemStyle: { flex: 0, width: 0 },
+                }}
+            />
         </Tabs>
     );
 }

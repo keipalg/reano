@@ -51,7 +51,7 @@ export default function SelectSurfaceScreen() {
     return (
         <View className="flex-1 bg-white">
             <BackButton />
-            <SafeAreaView className="flex-1 px-4">
+            <SafeAreaView edges={["top", "left", "right"]} className="flex-1 px-4">
                 <VStack className="flex-1 gap-4 pt-20">
                     {/* Image with loading overlay */}
                     <Box
@@ -81,7 +81,7 @@ export default function SelectSurfaceScreen() {
                     </Box>
 
                     {/* Controls */}
-                    <VStack space="md" className="pb-6">
+                    <VStack space="md" className="pb-4">
                         {bothMasksNull ? (
                             <Text className="text-red-500 text-center text-sm">
                                 Unable to detect wall or floor. Please select

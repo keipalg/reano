@@ -1,7 +1,6 @@
 import { useRecolouringStore } from "@/store/recolouringStore";
 import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 type Props = {
     // Opens the color picker modal in the parent screen.
@@ -16,7 +15,6 @@ export default function RecolouringColorBar({
     onOpenPalette,
     isPending,
 }: Props) {
-    const { bottom } = useSafeAreaInsets();
     const selectedColor = useRecolouringStore((state) => state.selectedColor);
     const setSelectedColor = useRecolouringStore(
         (state) => state.setSelectedColor,
@@ -24,7 +22,7 @@ export default function RecolouringColorBar({
     const recentColors = useRecolouringStore((state) => state.recentColors);
 
     return (
-        <View style={[styles.wrapper, { paddingBottom: bottom }]}>
+        <View style={styles.wrapper}>
             {/* Visual container — owns the background, borderRadius, and margins */}
             <View style={styles.bar}>
                 <View style={styles.barContent}>

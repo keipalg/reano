@@ -10,11 +10,9 @@ import { DEFAULT_COLOR, useRecolouringStore } from "@/store/recolouringStore";
 import GorhomBottomSheet from "@gorhom/bottom-sheet";
 import { useRef, useState } from "react";
 import { StyleSheet, View, useWindowDimensions } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function ApplyScreen() {
     const { width, height } = useWindowDimensions();
-    const { bottom } = useSafeAreaInsets();
     // TODO: when isPreviewMode is true, hide BackButton, RecolouringColorBar,
     // and the wand buttons in RecolouringToolbar.
     const [isPreviewMode, setIsPreviewMode] = useState(false);
@@ -52,9 +50,9 @@ export default function ApplyScreen() {
     // Falls back to DEFAULT_COLOR when no colour has been chosen yet.
     const colorBeforePickerRef = useRef(selectedColor ?? DEFAULT_COLOR);
 
-    // Height of the ColorBar from the bottom of the screen:
-    // wrapper paddingBottom (bottom) + bar marginBottom (8) + bar height (64) + gap (16)
-    const colorBarHeight = bottom + 88;
+    // Height of the ColorBar from the bottom of the content area:
+    // bar marginBottom (8) + bar height (64) + gap (16)
+    const colorBarHeight = 88;
 
     const activeMask = selectedSurface
         ? (masks?.[selectedSurface] ?? null)
