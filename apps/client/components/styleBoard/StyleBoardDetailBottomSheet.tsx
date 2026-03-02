@@ -13,6 +13,7 @@ import LabeledCheckBox from '../common/input/LabeledCheckBox';
 import { useRouter } from 'expo-router';
 import ConfirmationModal from '../common/modal/ConfirmationModal';
 import useDeleteStyleBoard from '@/hooks/styleBoard/useDeleteStyleBoard';
+import { useVisionBoardStore } from '@/store/visionBoardStore';
 
 const StyleBoardDetailBottomSheet = ({ styleboard }: { styleboard: StyleBoard }) => {
     const router = useRouter();
@@ -32,6 +33,9 @@ const StyleBoardDetailBottomSheet = ({ styleboard }: { styleboard: StyleBoard })
     const { roomTypes, isLoading, error, updateRoomType } = useRoomType();
 
     const { deleteStyleBoard, isPending, isError } = useDeleteStyleBoard();
+    const setSelectedVisionBoardId = useVisionBoardStore(
+        (state) => state.setSelectedVisionBoardId,
+    );
 
     useEffect(() => {
         resetCreateVb();
@@ -124,7 +128,10 @@ const StyleBoardDetailBottomSheet = ({ styleboard }: { styleboard: StyleBoard })
                                     text="View in AR"
                                     size={32}
                                     icon={<MaterialCommunityIcons name="augmented-reality" size={24} color="black" />}
-                                    onPress={() => router.push("/ar")} />
+                                    onPress={() => {
+                                        setSelectedVisionBoardId(styleboard.id);
+                                        router.push("/ar");
+                                    }} />
                                 <IconButtonWithText
                                     text="Delete"
                                     icon={<FontAwesome name="trash-o" size={24} color="black" />}
