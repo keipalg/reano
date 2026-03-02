@@ -149,12 +149,14 @@ const StyleBoardDetailBottomSheet = ({ styleboard }: { styleboard: StyleBoard })
                                     text="Edit Board"
                                     icon={<FontAwesome name="pencil-square-o" size={24} color="black" />}
                                     size={32} onPress={() => console.log("Edit button pressed")} />
-                                <IconButtonWithText
-                                    text="Change Room Type"
-                                    icon={<FontAwesome name="pencil-square-o" size={24} color="black" />}
-                                    size={32} onPress={() => {
-                                        setIsChangeRoomType(true)
-                                    }} />
+                                {!currentSelectedRoomType && (
+                                    <IconButtonWithText
+                                        text="Change Room Type"
+                                        icon={<FontAwesome name="pencil-square-o" size={24} color="black" />}
+                                        size={32} onPress={() => {
+                                            setIsChangeRoomType(true)
+                                        }} />
+                                )}
                                 <IconButtonWithText
                                     text="View in AR"
                                     size={32}
@@ -225,6 +227,19 @@ const StyleBoardDetailBottomSheet = ({ styleboard }: { styleboard: StyleBoard })
                         if (isARConfirmOnly && currentSelectedRoomType) {
                             // categoryIds already available from the store
                             setFilters({ categoryIds: currentSelectedRoomType.categoryIds });
+                            // Auto-save the room type to the StyleBoard if not already associated
+                            const alreadyAssociated = styleboard.roomTypes.some(
+                                rt => rt.id === currentSelectedRoomType.id
+                            );
+                            if (!alreadyAssociated) {
+                                updateRoomType({
+                                    id: styleboard.id,
+                                    selectedRoomTypeIds: [
+                                        ...styleboard.roomTypes.map(rt => rt.id),
+                                        currentSelectedRoomType.id,
+                                    ],
+                                });
+                            }
                         } else {
                             const fullRoomType = fullRoomTypes.find(rt => rt.id === selectedARRoomTypeId);
                             if (fullRoomType) {
