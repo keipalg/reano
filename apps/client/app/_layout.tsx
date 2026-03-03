@@ -11,6 +11,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { GluestackUIProvider } from "@/components/ui/gluestack-ui-provider";
 import "@/global.css";
 import { useAuthStore } from "../store/authStore";
+import { useOnboardingStore } from "../store/onboardingStore";
 
 const queryClient = new QueryClient();
 
@@ -18,13 +19,15 @@ export default function RootLayout() {
     const isLoggedIn = useAuthStore((state) => state.isLoggedIn);
     const isLoading = useAuthStore((state) => state.isLoading);
     const loadAuth = useAuthStore((state) => state.loadAuth);
+    const hasSeenOnboarding = useOnboardingStore((s) => s.hasSeenOnboarding);
+    const onboardingHydrated = useOnboardingStore((s) => s._hydrated);
     const [fontsLoaded] = useFonts({ RethinkSans_600SemiBold });
 
     useEffect(() => {
         loadAuth();
     }, [loadAuth]);
 
-    if (isLoading || !fontsLoaded) {
+    if (isLoading || !fontsLoaded || !onboardingHydrated) {
         return (
             <GestureHandlerRootView style={{ flex: 1 }}>
                 <GluestackUIProvider mode="light">
@@ -47,13 +50,19 @@ export default function RootLayout() {
             <GluestackUIProvider mode="light">
                 <QueryClientProvider client={queryClient}>
                     <Stack>
-                        <Stack.Protected guard={!isLoggedIn}>
+                        <Stack.Protected guard={!hasSeenOnboarding}>
+                            <Stack.Screen
+                                name="onboarding/index"
+                                options={{ headerShown: false }}
+                            />
+                        </Stack.Protected>
+                        <Stack.Protected guard={hasSeenOnboarding && !isLoggedIn}>
                             <Stack.Screen
                                 name="auth/login"
                                 options={{ headerShown: false }}
                             />
                         </Stack.Protected>
-                        <Stack.Protected guard={isLoggedIn}>
+                        <Stack.Protected guard={hasSeenOnboarding && isLoggedIn}>
                             <Stack.Screen
                                 name="(tabs)"
                                 options={{ headerShown: false }}
