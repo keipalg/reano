@@ -25,7 +25,7 @@ interface SceneState {
     error: string | null;
 
     setScenes: (scenes: Scene[]) => void;
-    mergeScenes: (newScenes: Scene[]) => void;
+    syncWithServer: (serverScenes: Scene[]) => string[];
     addScene: (scene: Scene) => void;
     updateScene: (id: string, updates: Partial<Scene>) => void;
     removeScene: (id: string) => void;
@@ -51,22 +51,22 @@ export const useSceneStore = create<SceneState>()(
 
             setScenes: (scenes) => set({ scenes }),
 
-            mergeScenes: (newScenes) => {
+            syncWithServer: (serverScenes) => {
                 const currentScenes = get().scenes;
-                const sceneMap = new Map(currentScenes.map((s) => [s.id, s]));
+                const serverIds = new Set(serverScenes.map((s) => s.id));
 
-                newScenes.forEach((newScene) => {
-                    sceneMap.set(newScene.id, newScene);
-                });
+                const deletedSceneIds = currentScenes
+                    .filter((s) => !serverIds.has(s.id))
+                    .map((s) => s.id);
 
-                // Sort by updatedAt descending (most recent first)
-                const mergedScenes = Array.from(sceneMap.values()).sort(
+                const sortedScenes = [...serverScenes].sort(
                     (a, b) =>
                         new Date(b.updatedAt).getTime() -
                         new Date(a.updatedAt).getTime(),
                 );
 
-                set({ scenes: mergedScenes });
+                set({ scenes: sortedScenes });
+                return deletedSceneIds;
             },
 
             addScene: (scene) => {
@@ -81,7 +81,7 @@ export const useSceneStore = create<SceneState>()(
                 const currentScenes = get().scenes;
                 set({
                     scenes: currentScenes.map((scene) =>
-                        scene.id === id ? { ...scene, ...updates } : scene
+                        scene.id === id ? { ...scene, ...updates } : scene,
                     ),
                 });
             },
@@ -112,6 +112,6 @@ export const useSceneStore = create<SceneState>()(
                 scenes: state.scenes,
                 lastSyncedAt: state.lastSyncedAt,
             }),
-        }
-    )
+        },
+    ),
 );

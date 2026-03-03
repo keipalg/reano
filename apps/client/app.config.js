@@ -69,6 +69,13 @@ module.exports = ({ config }) => {
                 ],
                 "expo-secure-store",
                 "@reactvision/react-viro",
+                [
+                    "./plugins/withDepthModel",
+                    {
+                        "modelPath": "./assets/DepthPro.mlmodelc"
+                    }
+                ]
+
             ],
             experiments: {
                 typedRoutes: true,

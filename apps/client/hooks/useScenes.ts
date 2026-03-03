@@ -7,6 +7,7 @@ import { useAuthStore } from "../store/authStore";
 import {
     getCachedThumbnail,
     downloadAndCacheThumbnail,
+    invalidateCache,
 } from "../utils/thumbnailCache";
 
 interface ServerScene {
@@ -110,7 +111,7 @@ export const useScenes = () => {
         lastSyncedAt,
         isOffline,
         error,
-        mergeScenes,
+        syncWithServer,
         setLoading,
         setSyncing,
         setLastSyncedAt,
@@ -139,7 +140,12 @@ export const useScenes = () => {
 
         try {
             const serverScenes = await fetchScenesFromServer(token);
-            mergeScenes(serverScenes);
+            const deletedSceneIds = syncWithServer(serverScenes);
+
+            for (const sceneId of deletedSceneIds) {
+                await invalidateCache(sceneId);
+            }
+
             setLastSyncedAt(new Date().toISOString());
         } catch (err) {
             const errorMessage =
@@ -152,7 +158,7 @@ export const useScenes = () => {
     }, [
         token,
         isLoggedIn,
-        mergeScenes,
+        syncWithServer,
         setLastSyncedAt,
         setSyncing,
         setOffline,

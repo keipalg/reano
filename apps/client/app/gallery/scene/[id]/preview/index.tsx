@@ -9,6 +9,7 @@ import {
     fetchVideosBySceneId,
     fetchRecolouredImagesBySceneId,
     deleteScreenshot,
+    deleteVideo,
     deleteRecolouredImage,
     type ScreenshotItem,
     type VideoItem,
@@ -16,7 +17,6 @@ import {
     fetchSceneThumbnailSignedUrl,
 } from "@/utils/galleryApi";
 import { fetchVisionBoardDetail } from "@/utils/furnitureApi";
-import { useVisionBoardStore } from "@/store/visionBoardStore";
 import PreviewLayout from "@/components/preview/PreviewLayout";
 
 type ItemType =
@@ -39,9 +39,6 @@ const Preview = () => {
     const router = useRouter();
     const token = useAuthStore((state) => state.token);
     const scenes = useSceneStore((state) => state.scenes);
-    const setSelectedVisionBoardId = useVisionBoardStore(
-        (state) => state.setSelectedVisionBoardId,
-    );
 
     const [screenshots, setScreenshots] = useState<ScreenshotItem[]>([]);
     const [videos, setVideos] = useState<VideoItem[]>([]);
@@ -187,14 +184,13 @@ const Preview = () => {
                     style: "destructive",
                     onPress: async () => {
                         try {
-                            if (
-                                itemType === "screenshot" ||
-                                itemType === "video"
-                            ) {
+                            if (itemType === "screenshot") {
                                 await deleteScreenshot(token, itemId);
                                 setScreenshots((prev) =>
                                     prev.filter((s) => s.id !== itemId),
                                 );
+                            } else if (itemType === "video") {
+                                await deleteVideo(token, itemId);
                                 setVideos((prev) =>
                                     prev.filter((v) => v.id !== itemId),
                                 );
@@ -248,12 +244,11 @@ const Preview = () => {
                 }
                 break;
             case "ar-preview":
-                router.push("/ar");
+                router.push(`/ar?vbId=${scene?.vbId || ""}`);
                 break;
             case "visionboard":
                 if (vbId) {
-                    setSelectedVisionBoardId(vbId);
-                    router.push("/ar");
+                    router.push(`/ar?vbId=${vbId}`);
                 }
                 break;
         }

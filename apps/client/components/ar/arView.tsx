@@ -3,10 +3,15 @@ import createClient from "@/utils/honoClient";
 import { downloadAndCacheModel, getCachedModel } from "@/utils/modelCache";
 import { useEffect, useState, forwardRef } from "react";
 
-const DEFAULT_MODEL_ID = "981ecc98-d583-499c-97aa-c83a70375a8e";
-const DEFAULT_S3_PATH = "models/klippan-loveseat-gray.glb";
+const DEFAULT_MODEL_ID = "05ccb035-65b6-4eba-98ca-175e9f93c587";
+const DEFAULT_S3_PATH = "models/sven-sofa/charcoal-gray.glb";
 
-const ARArea = () => {
+interface ARViewProps {
+    modelId?: string;
+    modelPath?: string;
+}
+
+const ARArea = ({ modelId, modelPath }: ARViewProps) => {
     const {
         ViroARScene,
         ViroAmbientLight,
@@ -20,9 +25,13 @@ const ARArea = () => {
 
     const [floorHeight, setFloorHeight] = useState(null);
     const [objectPos, setObjectPos] = useState([0, 0, -1]);
+    const [objectRotation, setObjectRotation] = useState([0, 0, 0]);
     const [modelUri, setModelUri] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+
+    const effectiveModelId = modelId ?? DEFAULT_MODEL_ID;
+    const effectiveModelPath = modelPath ?? DEFAULT_S3_PATH;
 
     useEffect(() => {
         const loadModel = async () => {
@@ -39,8 +48,8 @@ const ARArea = () => {
             try {
                 // Check if we have a valid cached version
                 const cachedPath = await getCachedModel(
-                    DEFAULT_MODEL_ID,
-                    DEFAULT_S3_PATH,
+                    effectiveModelId,
+                    effectiveModelPath,
                 );
 
                 if (cachedPath) {
@@ -52,7 +61,7 @@ const ARArea = () => {
                 // Need to fetch signed URL and download
                 const client = createClient(token);
                 const response = await client.api.ar.model[":modelId"].$get({
-                    param: { modelId: DEFAULT_MODEL_ID },
+                    param: { modelId: effectiveModelId },
                 });
 
                 if (!response.ok) {
@@ -69,8 +78,8 @@ const ARArea = () => {
 
                 // Download and cache locally
                 const downloaded = await downloadAndCacheModel(
-                    DEFAULT_MODEL_ID,
-                    DEFAULT_S3_PATH,
+                    effectiveModelId,
+                    effectiveModelPath,
                     url,
                 );
 
@@ -92,15 +101,23 @@ const ARArea = () => {
         };
 
         loadModel();
-    }, [token]);
+    }, [token, effectiveModelId, effectiveModelPath]);
 
     const onPlaneSelected = (anchor: any) => {
         setFloorHeight(anchor.position[1]);
-        setObjectPos([anchor.position[0], anchor.position[1], anchor.position[2]]);
+        setObjectPos([
+            anchor.position[0],
+            anchor.position[1],
+            anchor.position[2],
+        ]);
     };
 
     const onDrag = (newPostition: any) => {
         setObjectPos([newPostition[0], floorHeight, newPostition[2]]);
+    };
+
+    const onRotate = (rotationFactor: any) => {
+        setObjectRotation((prev) => [prev[0], rotationFactor, prev[2]]);
     };
 
     const getModelSource = () => {
@@ -124,8 +141,20 @@ const ARArea = () => {
             ) : (
                 <ViroNode
                     position={[objectPos[0], floorHeight, objectPos[2]]}
+                    rotation={[
+                        objectRotation[0],
+                        objectRotation[1],
+                        objectRotation[2],
+                    ]}
                     dragType="FixedToWorld"
                     onDrag={onDrag}
+                    onRotate={(
+                        _rotateState: number,
+                        rotationFactor: number,
+                        _source: number,
+                    ) => {
+                        onRotate(rotationFactor);
+                    }}
                 >
                     {isLoading ? (
                         <ViroText
@@ -163,16 +192,17 @@ const ARArea = () => {
     );
 };
 
-const ARView = forwardRef<any>((props, ref) => {
+const ARView = forwardRef<any, ARViewProps>((props, ref) => {
     const { ViroARSceneNavigator } = require("@reactvision/react-viro");
 
     return (
         <ViroARSceneNavigator
             ref={ref}
-            initialScene={{ scene: ARArea }}
+            initialScene={{ scene: () => <ARArea {...props} /> }}
             autofocus={true}
             videoQuality="high"
             shadowsEnabled={true}
+            occlusionMode={"peopleOnly"}
             className="flex-1"
         />
     );
