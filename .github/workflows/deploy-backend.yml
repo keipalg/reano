@@ -13,19 +13,33 @@ jobs:
     steps:
       - name: 'Checkout'
         uses: actions/checkout@v6
+
       - name: 'Install pnpm'
         uses: pnpm/action-setup@v4
+
       - name: 'Setup Node.js'
         uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: 'pnpm'
+
       - name: 'Install Dependencies'
         run: pnpm install --frozen-lockfile
+
       - name: 'Build'
         run: pnpm build
+
       - name: 'Isolate Server for Deployment'
         run: pnpm -F server --prod deploy isolated-server --legacy
+
+      - name: 'Clean Directory'
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ vars.EC2_HOST }}
+          username: ${{ vars.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: rm -rf /var/www/hono-app/*
+ 
       - name: 'Deploy to EC2'
         uses: appleboy/scp-action@v1
         with:
@@ -35,4 +49,3 @@ jobs:
           source: "isolated-server/*"
           target: "/var/www/hono-app"
           strip_components: 1
-          rm: true
