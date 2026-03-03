@@ -4,7 +4,8 @@
         "module": "nodenext",
         "composite": true,
         "declaration": true,
-        "emitDeclarationOnly": true,
+        "emitDeclarationOnly": false,
+        "declarationMap": true,
         "skipLibCheck": true,
         "outDir": "dist"
     },
