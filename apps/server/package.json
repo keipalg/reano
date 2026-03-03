@@ -33,5 +33,9 @@
     },
     "exports": {
         "./routes": "./src/routes.ts"
-    }
+    },
+    "main": "./src/index.ts",
+    "files": [
+        "dist"
+    ]
 }
