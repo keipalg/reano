@@ -1,6 +1,7 @@
 import { Text } from "@/components/ui/text";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useAuthStore } from "../../store/authStore";
+import { useOnboardingStore } from "../../store/onboardingStore";
 import { Button, ButtonText } from "@/components/ui/button";
 import { Heading } from "@/components/ui/heading";
 import { clearAllCache as clearModelCache } from "@/utils/modelCache";
@@ -10,6 +11,7 @@ import { Alert } from "react-native";
 export default function Profile() {
     const logout = useAuthStore((state) => state.logout);
     const name = useAuthStore((state) => state.user?.name);
+    const resetOnboarding = useOnboardingStore((s) => s.resetOnboarding);
 
     const handleClearModelCache = async () => {
         const result = await clearModelCache();
@@ -57,6 +59,17 @@ export default function Profile() {
             >
                 <ButtonText>Clear Thumbnail Cache</ButtonText>
             </Button>
+            {__DEV__ && (
+                <Button
+                    variant="outline"
+                    size="md"
+                    action="secondary"
+                    onPress={resetOnboarding}
+                    className="mt-4"
+                >
+                    <ButtonText>Reset Onboarding</ButtonText>
+                </Button>
+            )}
         </SafeAreaView>
     );
 }
