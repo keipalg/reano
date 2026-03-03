@@ -29,6 +29,11 @@ jobs:
       - name: 'Build'
         run: pnpm build
 
+      - name: 'Check build output'
+        run: |
+          echo "=== Checking packages/db/dist ==="
+          ls -R packages/db/dist
+
       - name: 'Isolate Server for Deployment'
         run: pnpm -F server --prod deploy isolated-server --legacy
 
