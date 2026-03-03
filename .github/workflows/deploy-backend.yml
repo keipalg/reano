@@ -29,9 +29,9 @@ jobs:
       - name: 'Deploy to EC2'
         uses: appleboy/scp-action@v1
         with:
-          host: ${{ secrets.EC2_HOST }}
+          host: ${{ vars.EC2_HOST }}
           username: ${{ vars.EC2_USER }}
-          key: ${{ vars.EC2_SSH_KEY }}
+          key: ${{ secrets.EC2_SSH_KEY }}
           source: "isolated-server/*"
           target: "/var/www/hono-app"
           strip_components: 1
