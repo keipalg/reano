@@ -4,12 +4,14 @@ import createClient from "@/utils/honoClient";
 import { useMutation } from "@tanstack/react-query";
 import { useAuthStore } from "@/store/authStore";
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useNavigation } from 'expo-router';
 
 import StyleBoardNewBottomSheet from '@/components/styleBoard/StyleBoardNewBottomSheet';
 import StyleBoardCardList from '@/components/styleBoard/StyleBoardCardList';
 import StyleBoardTopTab from '@/components/styleBoard/StyleBoardTopTab';
 import { useStyleBoardStore } from '@/store/styleBoardStore';
 import useFetchStyleBoard from '@/hooks/styleBoard/useFetchStyleBoard';
+import { useRoomTypeStore } from '@/store/roomTypeStore';
 
 const Tab = createMaterialTopTabNavigator();
 
@@ -20,6 +22,19 @@ export default function Style() {
         isLoading,
         error,
     } = useFetchStyleBoard();
+
+    const navigation = useNavigation();
+    const clearRoomType = useRoomTypeStore((state) => state.clearRoomType);
+
+    // Clear the home-screen room type context when the user taps the tab bar directly.
+    // tabPress only fires on direct tab navigation, not on router.push("/(tabs)/style"),
+    // so the room type set by RoomTypeGrid is preserved for that session.
+    useEffect(() => {
+        const unsubscribe = navigation.addListener('tabPress' as any, () => {
+            clearRoomType();
+        });
+        return unsubscribe;
+    }, [navigation, clearRoomType]);
     /* const fetchStyles = async () => {
         if (!token) {
             throw new Error("No auth token found");

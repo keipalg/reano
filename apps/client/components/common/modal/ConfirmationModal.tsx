@@ -23,6 +23,7 @@ type ConfirmationModalProps = {
     onConfirm: () => void;
     cancelLabel?: string;
     onCancel?: () => void;
+    children?: React.ReactNode;
 };
 
 const ConfirmationModal = ({
@@ -35,6 +36,7 @@ const ConfirmationModal = ({
     onConfirm,
     cancelLabel = "Cancel",
     onCancel,
+    children,
 }: ConfirmationModalProps) => {
     return (
         <Modal
@@ -54,6 +56,7 @@ const ConfirmationModal = ({
                 </ModalHeader>
                 <ModalBody>
                     <Text>{text}</Text>
+                    {children}
                 </ModalBody>
                 <ModalFooter className="flex-row gap-2">
                     <View className="flex-1">
