@@ -1,0 +1,39 @@
+name: Reano Backend Deployment (EC2)
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+jobs:
+  build-and-deploy:
+    environment: production
+    runs-on: ubuntu-22.04
+    concurrency:
+      group: 'deploy-backend-prod'
+      cancel-in-progress: true
+    steps:
+      - name: 'Checkout'
+        uses: actions/checkout@v6
+      - name: 'Install pnpm'
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - name: 'Setup Node.js'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: 'pnpm'
+      - name: 'Install Dependencies'
+        run: pnpm install --frozen-lockfile
+      - name: 'Build'
+        run: pnpm -F server build
+      - name: 'Isolate Server for Deployment'
+        run: pnpm -F server --prod deploy isolated-server --legacy
+      - name: 'Deploy to EC2'
+        uses: appleboy/scp-action@v1
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ vars.EC2_USER }}
+          key: ${{ vars.EC2_SSH_KEY }}
+          source: "isolated-server/*"
+          target: "/var/www/hono-app"
+          strip_components: 1
