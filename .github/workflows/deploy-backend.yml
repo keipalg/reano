@@ -23,7 +23,7 @@ jobs:
       - name: 'Install Dependencies'
         run: pnpm install --frozen-lockfile
       - name: 'Build'
-        run: pnpm -F server build
+        run: pnpm build
       - name: 'Isolate Server for Deployment'
         run: pnpm -F server --prod deploy isolated-server --legacy
       - name: 'Deploy to EC2'
@@ -35,3 +35,4 @@ jobs:
           source: "isolated-server/*"
           target: "/var/www/hono-app"
           strip_components: 1
+          rm: true
