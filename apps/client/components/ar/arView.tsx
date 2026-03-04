@@ -2,7 +2,7 @@ import { useARFurnitureStore } from "@/store/arStore";
 import { useAuthStore } from "@/store/authStore";
 import createClient from "@/utils/honoClient";
 import { downloadAndCacheModel, getCachedModel } from "@/utils/modelCache";
-import { useEffect, useState, forwardRef, useCallback } from "react";
+import { useEffect, useState, forwardRef, useCallback, useRef } from "react";
 
 interface LoadedModel {
     id: string;
@@ -38,6 +38,8 @@ const ARArea = () => {
     const [modelRotations, setModelRotations] = useState<
         Map<string, [number, number, number]>
     >(new Map());
+
+    const startRotations = useRef<Map<string, number>>(new Map());
 
     const loadModel = useCallback(
         async (item: { modelId: string; skuId: string; path: string }) => {
@@ -216,11 +218,18 @@ const ARArea = () => {
         });
     };
 
-    const onRotate = (itemId: string, rotationFactor: number) => {
+    const onRotate = (itemId: string, rotateState: number, rotationFactor: number) => {
         setModelRotations((prev) => {
             const next = new Map(prev);
             const current = next.get(itemId) || [0, 0, 0];
-            next.set(itemId, [current[0], rotationFactor, current[2]]);
+
+            if (rotateState === 1) {
+                startRotations.current.set(itemId, current[1]);
+            } else if (rotateState === 2) {
+                const startRotation = startRotations.current.get(itemId) ?? current[1];
+                next.set(itemId, [current[0], startRotation + rotationFactor, current[2]]);
+            }
+
             return next;
         });
     };
@@ -259,11 +268,11 @@ const ARArea = () => {
                             onDrag(item.modelId, newPos)
                         }
                         onRotate={(
-                            _rotateState: number,
+                            rotateState: number,
                             rotationFactor: number,
                             _source: number,
                         ) => {
-                            onRotate(item.modelId, rotationFactor);
+                            onRotate(item.modelId, rotateState, rotationFactor);
                         }}
                     >
                         {loaded?.isLoading ? (

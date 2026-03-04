@@ -4,6 +4,7 @@ import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
+    Alert,
     Linking,
     Pressable,
     ScrollView,
@@ -21,6 +22,8 @@ import type { FurnitureItem } from "@/components/furnitureList/types";
 import { Text } from "@/components/ui/text";
 import { useAuthStore } from "@/store/authStore";
 import { useFurnitureStore } from "@/store/furnitureStore";
+import { useARFurnitureStore } from "@/store/arStore";
+import { FurnitureModel } from "@/components/ar/atTypes";
 import { fetchFurnitureList } from "@/utils/furnitureApi";
 import {
     addToWishList,
@@ -34,10 +37,15 @@ export default function FurnitureDetailScreen() {
     const item = useFurnitureStore((state) => state.selectedItem);
     const setSelectedItem = useFurnitureStore((state) => state.setSelectedItem);
     const token = useAuthStore((state) => state.token);
+    const addFurniture = useARFurnitureStore((state) => state.addFurniture);
+    const removeFurniture = useARFurnitureStore((state) => state.removeFurniture);
+    const placedItems = useARFurnitureStore((state) => state.placedItems);
     const carouselRef = useRef<ScrollView>(null);
     const [activeImageIndex, setActiveImageIndex] = useState(0);
     const [descriptionOpen, setDescriptionOpen] = useState(false);
     const [measurementsOpen, setMeasurementsOpen] = useState(false);
+
+    const isInAR = placedItems.some((p) => p.skuId === item?.sku.id);
 
     // Same query key as furnitureListBottomSheet — returns from cache, no extra request.
     const { data: allItems } = useQuery({
@@ -104,14 +112,28 @@ export default function FurnitureDetailScreen() {
     }
 
     function handleTryInRoom() {
-        if (!item?.object_3d) return;
-        router.push({
-            pathname: "/ar",
-            params: {
-                modelId: item.object_3d.id,
-                modelPath: item.object_3d.path,
-            },
-        });
+        if (!item?.object_3d?.path) {
+            Alert.alert(
+                "3D Model Not Available",
+                "Sorry, this item cannot be viewed in AR.",
+            );
+            return;
+        }
+
+        if (isInAR) {
+            removeFurniture(item.sku.id);
+            return;
+        }
+
+        const modelInfo: FurnitureModel = {
+            modelId: item.object_3d.id,
+            skuId: item.sku.id,
+            path: item.object_3d.path,
+            position: [0, 0, 0],
+            rotation: [0, 0, 0],
+        };
+
+        addFurniture(modelInfo);
     }
 
     const name = item.sku.name;
@@ -291,7 +313,7 @@ export default function FurnitureDetailScreen() {
                             onPress={handleTryInRoom}
                             className="flex-1"
                         >
-                            Try in your room
+                            {isInAR ? "Remove from AR" : "Try in your room"}
                         </PrimaryButton>
                         <IconButton
                             name={isInWishList ? "cart" : "cart-outline"}
