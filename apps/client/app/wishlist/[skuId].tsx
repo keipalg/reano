@@ -130,7 +130,7 @@ export default function WishlistFurnitureDetailScreen() {
                 {/* Info block */}
                 <View className="px-4 mt-4">
                     {/* Category / Name / Price */}
-                    <Text size="xs" className="text-orange-500 uppercase">
+                    <Text className="text-reano-main-100 text-reano-helper uppercase">
                         {category}
                     </Text>
                     <View className="flex-row items-start justify-between mt-1">
