@@ -53,6 +53,13 @@ export const ValidationUpdatedVb = v.object({
     description: v.optional(v.string()),
     font: v.optional(v.string()),
     screenshotPath: v.optional(v.string()),
+    screenshotFile: v.optional(
+        v.object({
+            uri: v.string(),
+            name: v.string(),
+            type: v.string(),
+        }),
+    ),
     colors: v.optional(
         v.object({
             update: v.optional(
@@ -81,7 +88,6 @@ export const ValidationUpdatedVb = v.object({
                 v.array(
                     v.object({
                         id: v.string(),
-                        imagePath: v.string(),
                         x: v.number(),
                         y: v.number(),
                         width: v.number(),
@@ -94,7 +100,6 @@ export const ValidationUpdatedVb = v.object({
             insert: v.optional(
                 v.array(
                     v.object({
-                        imagePath: v.string(),
                         x: v.number(),
                         y: v.number(),
                         width: v.number(),
@@ -137,6 +142,7 @@ export const ValidationUpdatedVb = v.object({
             delete: v.optional(v.array(v.string())), // Array of keyword IDs to delete
         }),
     ),
+    imagePaths: v.optional(v.array(v.string())),
     selectedRoomTypeIds: v.optional(v.array(v.string())),
     newRoomTypeNames: v.optional(v.array(v.string())),
 });

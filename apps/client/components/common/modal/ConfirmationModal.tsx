@@ -13,7 +13,7 @@ import { Text } from '@/components/ui/text';
 import { Button, ButtonText } from '@/components/ui/button';
 import { View } from 'react-native';
 
-type ConfirmationModalProps = {
+export type ConfirmationModalProps = {
     showModal: boolean;
     setShowModal: (show: boolean) => void;
     title: string;

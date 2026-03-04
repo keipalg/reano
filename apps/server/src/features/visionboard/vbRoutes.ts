@@ -91,6 +91,10 @@ const vbRoutes = new Hono()
      * Response: { visionBoard: { id, title, font, createdAt, updatedAt, colors: VbColor[], images: VbImage[], keywords: VbKeyword[] } }
      */
     .get("/:id", async (c) => {
+        console.log(
+            "Received request for VisionBoard detail with ID:",
+            c.req.param("id"),
+        ); // Debug log
         const payload = c.get("jwtPayload");
         if (!payload || !payload.sub) {
             return c.json(
@@ -209,7 +213,7 @@ const vbRoutes = new Hono()
      * Body:
      * Response:
      */
-    .patch("/:id", vbValidator(ValidationUpdatedVb), async (c) => {
+    .patch("/:id", async (c) => {
         const payload = c.get("jwtPayload");
         if (!payload || !payload.sub) {
             return c.json(
@@ -217,12 +221,67 @@ const vbRoutes = new Hono()
                 401,
             );
         }
-
         const vbId = c.req.param("id");
-        const updateVbData: UpdatedVbInput = c.req.valid("json");
+        const updateVbData: any = {};
+
+        // Extract Form Data
+        const formData = await c.req.formData();
+        const title = formData.get("title") as string | undefined;
+        if (title !== null) {
+            updateVbData.title = title;
+        }
+
+        const screenshotFile = formData.get("screenshotFile") as File;
+        if (screenshotFile && screenshotFile instanceof File) {
+            updateVbData.screenshotFile = screenshotFile;
+        }
+
+        const colorsStr = formData.get("colors") as string | null;
+        const colors = colorsStr ? JSON.parse(colorsStr) : undefined;
+        if (colors) {
+            updateVbData.colors = colors;
+        }
+
+        const imagesStr = formData.get("images") as string | null;
+        const images = imagesStr ? JSON.parse(imagesStr) : undefined;
+        if (imagesStr) {
+            updateVbData.images = images;
+        }
+
+        const imageFiles = formData.getAll("imageFiles") as File[];
+        if (
+            imageFiles &&
+            imageFiles.length > 0 &&
+            imageFiles[0] instanceof File
+        ) {
+            updateVbData.imageFiles = imageFiles;
+        }
+
+        const keywordsStr = formData.get("keywords") as string | null;
+        const keywords = keywordsStr ? JSON.parse(keywordsStr) : undefined;
+        if (keywords) {
+            updateVbData.keywords = keywords;
+        }
 
         const vbService = new VbService(db);
         try {
+            const [screenshotPath] = await vbService.uploadImages(
+                payload.id,
+                screenshotFile ? [screenshotFile] : [],
+                "png",
+                STYLE_BOARD_SCREENSHOTS_DIR,
+            );
+            updateVbData.screenshotPath = screenshotPath;
+
+            const imagePaths = await vbService.uploadImages(
+                payload.id,
+                imageFiles,
+                "png",
+                STYLE_BOARD_IMAGES_DIR,
+            );
+
+            updateVbData.imagePaths = imagePaths;
+
             const updatedVbId = await vbService.updateVisionBoard(
                 payload.id,
                 vbId,
@@ -252,13 +311,13 @@ const vbRoutes = new Hono()
     })
     /**
      * Overview: Analyze the image to extract colors, keywords, title,font
-     * Get /api/visionboard/:id/analysis/:type
+     * Post /api/visionboard/:id/analysis/:type
      * :id - VisionBoard ID to analyze
      * :type - Type of analysis to perform ( "colors", "keywords", "title", "all")
      * Body: None
      * Response: Analysis result based on the type (e.g., list of colors, keywords, title, font)
      */
-    .get("/:id/analysis/:type", async (c) => {
+    .post("/:id/analysis/:type", async (c) => {
         const payload = c.get("jwtPayload");
         if (!payload || !payload.sub) {
             return c.json(
@@ -278,10 +337,29 @@ const vbRoutes = new Hono()
         }
         const type: AnalysisType = typeParam as AnalysisType;
 
+        const formData = await c.req.formData();
+        const screenshotFile = formData.get("screenshotFile") as File;
+        if (!screenshotFile || !(screenshotFile instanceof File)) {
+            return c.json({ error: "Screenshot file is required" }, 400);
+        }
+
         const vbService = new VbService(db);
         try {
-            const analysisResult = await vbService.analyzeVb(vbId, type);
-            return c.json({ analysis: analysisResult });
+            const screenshotPath = await vbService.uploadImages(
+                payload.id,
+                [screenshotFile],
+                "png",
+                STYLE_BOARD_SCREENSHOTS_DIR,
+            );
+            await vbService.updateVisionBoard(payload.id, vbId, {
+                screenshotPath: screenshotPath[0],
+            });
+            const signedUrl = await vbService.getSignedUrl(screenshotPath[0]);
+            if (!signedUrl) {
+                throw new Error("Failed to get signed URL for screenshot");
+            }
+            const analysisResult = await vbService.analyzeVb(signedUrl, type);
+            return c.json(analysisResult);
         } catch (error) {
             if (error instanceof VisionBoardError) {
                 console.error("Error analyzing VisionBoard:", error.message);
