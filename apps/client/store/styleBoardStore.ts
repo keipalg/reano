@@ -6,15 +6,13 @@ export type localImage = {
         name: string;
         type: string;
     };
-    meta: {
-        id: string;
-        x: number;
-        y: number;
-        width: number;
-        height: number;
-        rotation: number;
-        zIndex: number;
-    };
+    id: string;
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    rotation: number;
+    zIndex: number;
     isNew?: boolean;
 };
 
@@ -55,15 +53,16 @@ export type StyleBoard = {
 };
 
 export type draftVb = {
+    id: string;
     title: string;
     description: string;
     colors: Color[];
-    images: localImage[];
+    images: (localImage | remoteImage)[];
     keywords: Keyword[];
 };
 
 export type Color = {
-    id: string;
+    id: string | null;
     dominant: boolean;
     hexCode: string;
 };
@@ -71,6 +70,7 @@ export type Color = {
 export type Keyword = {
     id: string;
     vbId: string;
+    keyword: string;
     fontSize: number;
     rotation: number;
     x: number;
@@ -90,6 +90,9 @@ interface StyleBoardState {
     isNewStyleBoardBottomSheetOpen: boolean;
     openBottomSheet: () => void;
     closeBottomSheet: () => void;
+    isGenerateBottomSheetOpen: boolean;
+    openGenerateBottomSheet: () => void;
+    closeGenerateBottomSheet: () => void;
 
     /* -------------------------- */
     // Create Style Board State
@@ -105,6 +108,7 @@ interface StyleBoardState {
     /* -------------------------- */
     remoteVbDetail: remoteVb | null;
     setRemoteVbDetail: (vbDetail: remoteVb) => void;
+    resetRemoteVbDetail: () => void;
 
     /* -------------------------- */
     // Downloaded Style Board List
@@ -116,8 +120,19 @@ interface StyleBoardState {
     /* -------------------------- */
     // Operation Snapshots (for Undo/Redo)
     /* -------------------------- */
-    draftSnapshots: draftVb[] | undefined;
-    currentSnapshotIndex: number;
+    resetDraftStyleBoards: () => void;
+    addDraftStyleBoard: (vb: draftVb, merge?: boolean) => void;
+    updateDraftTitle: (title: string) => void;
+    draftStyleBoards: draftVb[] | null;
+    currentStyleBoardIndex: number;
+    undo: () => void;
+    redo: () => void;
+
+    /* -------------------------- */
+    // Regenerate Style Board State (for Analysis Results)
+    /* -------------------------- */
+    capturedScreenshot: string | null;
+    setCapturedScreenshot: (screenshot: string) => void;
 }
 
 export const useStyleBoardStore = create<StyleBoardState>((set) => ({
@@ -127,6 +142,9 @@ export const useStyleBoardStore = create<StyleBoardState>((set) => ({
     isNewStyleBoardBottomSheetOpen: false,
     openBottomSheet: () => set({ isNewStyleBoardBottomSheetOpen: true }),
     closeBottomSheet: () => set({ isNewStyleBoardBottomSheetOpen: false }),
+    isGenerateBottomSheetOpen: false,
+    openGenerateBottomSheet: () => set({ isGenerateBottomSheetOpen: true }),
+    closeGenerateBottomSheet: () => set({ isGenerateBottomSheetOpen: false }),
 
     /* -------------------------- */
     // Create Style Board State
@@ -146,7 +164,17 @@ export const useStyleBoardStore = create<StyleBoardState>((set) => ({
     /* -------------------------- */
     remoteVbDetail: null,
     setRemoteVbDetail: (vbDetail: remoteVb) =>
-        set({ remoteVbDetail: vbDetail }),
+        set({
+            remoteVbDetail: vbDetail,
+            draftStyleBoards: [vbDetail],
+            currentStyleBoardIndex: 0,
+        }),
+    resetRemoteVbDetail: () =>
+        set({
+            remoteVbDetail: null,
+            draftStyleBoards: null,
+            currentStyleBoardIndex: -1,
+        }),
 
     /* -------------------------- */
     // Downloaded Style Board List
@@ -162,6 +190,109 @@ export const useStyleBoardStore = create<StyleBoardState>((set) => ({
     /* -------------------------- */
     // Operation Snapshots (for Undo/Redo)
     /* -------------------------- */
-    draftSnapshots: undefined,
-    currentSnapshotIndex: -1,
+    resetDraftStyleBoards: () =>
+        set({
+            draftStyleBoards: null,
+            currentStyleBoardIndex: -1,
+        }),
+    addDraftStyleBoard: (vb: draftVb, merge = false) =>
+        set((state) => {
+            const currentIndex = state.currentStyleBoardIndex;
+
+            const trimmedSnapshots =
+                state.draftStyleBoards?.slice(0, currentIndex + 1) || [];
+
+            let updatedSnapshots;
+            if (merge && trimmedSnapshots.length > 0) {
+                updatedSnapshots = [
+                    ...trimmedSnapshots.slice(0, trimmedSnapshots.length - 1),
+                    vb,
+                ];
+                console.log(
+                    "Merging snapshot at index",
+                    currentIndex,
+                    "with new VB. Total snapshots:",
+                    updatedSnapshots.length + 1,
+                );
+            } else {
+                updatedSnapshots = [...trimmedSnapshots, vb];
+                console.log(
+                    "Adding new snapshot. Total snapshots:",
+                    updatedSnapshots.length + 1,
+                );
+            }
+            return {
+                draftStyleBoards: updatedSnapshots,
+                currentStyleBoardIndex: updatedSnapshots.length - 1,
+            };
+        }),
+    updateDraftTitle: (title: string) =>
+        set((state) => {
+            if (!state.draftStyleBoards) return state;
+
+            const currentIndex = state.currentStyleBoardIndex;
+            const currentDraft = state.draftStyleBoards[currentIndex];
+            if (!currentDraft) return state;
+
+            const updatedDraft: draftVb = {
+                ...currentDraft,
+                title,
+            };
+
+            const trimmed = state.draftStyleBoards.slice(0, currentIndex + 1);
+
+            const updatedSnapshots = [...trimmed, updatedDraft];
+
+            console.log(
+                "New snapshot created. Total:",
+                updatedSnapshots.length,
+            );
+
+            return {
+                draftStyleBoards: updatedSnapshots,
+                currentStyleBoardIndex: updatedSnapshots.length - 1,
+            };
+        }),
+    draftStyleBoards: null,
+    currentStyleBoardIndex: -1,
+    undo: () =>
+        set((state) => {
+            if (!state.draftStyleBoards) return state;
+            if (state.currentStyleBoardIndex <= 0) return state;
+            console.log(
+                "Undo: Moving from index",
+                state.currentStyleBoardIndex,
+                "to",
+                state.currentStyleBoardIndex - 1,
+            );
+            return {
+                currentStyleBoardIndex: state.currentStyleBoardIndex - 1,
+            };
+        }),
+    redo: () =>
+        set((state) => {
+            if (!state.draftStyleBoards) return state;
+            if (
+                state.currentStyleBoardIndex >=
+                state.draftStyleBoards.length - 1
+            )
+                return state;
+            console.log(
+                "Redo: Moving from index",
+                state.currentStyleBoardIndex,
+                "to",
+                state.currentStyleBoardIndex + 1,
+            );
+
+            return {
+                currentStyleBoardIndex: state.currentStyleBoardIndex + 1,
+            };
+        }),
+
+    /* -------------------------- */
+    // Regenerate Style Board State (for Analysis Results)
+    /* -------------------------- */
+    capturedScreenshot: null,
+    setCapturedScreenshot: (screenshot: string) =>
+        set({ capturedScreenshot: screenshot }),
 }));

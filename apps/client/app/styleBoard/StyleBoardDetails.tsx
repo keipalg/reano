@@ -13,6 +13,7 @@ export const options = {
 };
 
 const StyleBoardDetails = () => {
+    const { resetCreateVb } = useStyleBoardStore();
     const params = useSearchParams();
     const id = params.get("id");
     const styleBoard = useStyleBoardStore((state) => state.styleBoards)?.find(sb => sb.id === id);
@@ -34,7 +35,11 @@ const StyleBoardDetails = () => {
             />
             <SafeAreaView className="absolute z-50">
                 <Pressable
-                    onPress={() => router.back()}
+                    onPress={() => {
+                        resetCreateVb();
+                        router.back()
+                    }
+                    }
                     className="p-2 rounded-full bg-white m-4">
                     <Entypo name="chevron-left" size={24} color="black" />
                 </Pressable>

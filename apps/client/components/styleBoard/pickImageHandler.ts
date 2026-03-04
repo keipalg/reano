@@ -2,15 +2,13 @@ import { localImage } from "@/store/styleBoardStore";
 import { SaveFormat, ImageManipulator } from "expo-image-manipulator";
 import * as ImagePicker from "expo-image-picker";
 
-const pickImageHandler = async (
-    images: localImage[],
-    setImages: (newImages: localImage[]) => void,
-) => {
+const pickImageHandler = async (limit: number = 3) => {
     try {
         const result = await ImagePicker.launchImageLibraryAsync({
             mediaTypes: ["images"],
             allowsMultipleSelection: true,
             quality: 1,
+            selectionLimit: limit,
         });
 
         if (!result.canceled) {
@@ -31,20 +29,17 @@ const pickImageHandler = async (
                             name: `image-${new Date()}-${index}.png`,
                             type: "image/png",
                         },
-                        meta: {
-                            id: result.uri,
-                            x: Math.random() * 50,
-                            y: Math.random() * 50,
-                            width: initialWidth,
-                            height: initialWidth * ratio,
-                            rotation: 0,
-                            zIndex: index,
-                        },
+                        id: result.uri,
+                        x: Math.random() * 50,
+                        y: Math.random() * 50,
+                        width: initialWidth,
+                        height: initialWidth * ratio,
+                        rotation: 0,
+                        zIndex: index,
                     };
                 }),
             );
-            const newImages = [...images, ...imageItems];
-            setImages(newImages);
+            return imageItems;
         }
     } catch (error) {
         console.error("Image picker error:", error);

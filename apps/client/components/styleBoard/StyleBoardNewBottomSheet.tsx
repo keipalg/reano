@@ -15,24 +15,22 @@ import { useRouter } from 'expo-router';
 import pickImageHandler from './pickImageHandler';
 import useRoomType from '@/hooks/styleBoard/useRoomType';
 
-const router = useRouter();
 
 const StyleBoardNewBottomSheet = () => {
+    const router = useRouter();
     const sheetRef = useRef<GorhomBottomSheet>(null);
-    const { isNewStyleBoardBottomSheetOpen, closeBottomSheet } = useStyleBoardStore();
-    const animatedIndex = useSharedValue(-1);
+    const { isNewStyleBoardBottomSheetOpen, closeBottomSheet, addDraftStyleBoard, images, setImages, roomTypeIds, selectRoomTypes } = useStyleBoardStore();
+    const animatedIndex = useSharedValue(0);
     const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
     const overlayStyle = useAnimatedStyle(() => {
         const opacity = interpolate(animatedIndex.value, [-1, 0], [0, 0.5]);
         return { opacity };
     });
 
-    const { images, setImages, roomTypeIds, selectRoomTypes } = useStyleBoardStore();
-
     const [isPicking, setIsPicking] = useState(false);
 
     const removeImage = (id: string) => {
-        const newImages = images.filter((image) => image.meta.id !== id);
+        const newImages = images.filter((image) => image.id !== id);
         setImages(newImages);
     };
 
@@ -111,7 +109,12 @@ const StyleBoardNewBottomSheet = () => {
                                     <Grid className="gap-4" _extra={{ className: 'grid-cols-3' }}>
                                         <GridItem _extra={{ className: 'col-span-1' }}>
                                             <Pressable
-                                                onPress={() => pickImageHandler(images, setImages)}
+                                                onPress={async () => {
+                                                    const pickedImages = await pickImageHandler(3 - images.length);
+                                                    if (pickedImages) {
+                                                        setImages([...images, ...pickedImages]);
+                                                    }
+                                                }}
                                                 className="w-full aspect-square border-2 border-gray-300 border-dashed rounded-lg flex items-center justify-center"
                                             >
                                                 <AntDesign name="plus" size={24} color="#d1d5db" />
@@ -122,7 +125,7 @@ const StyleBoardNewBottomSheet = () => {
                                                 <View className="relative w-full aspect-square rounded-lg">
                                                     <Pressable
                                                         className='rounded-full bg-black absolute -top-3 -right-3 z-10'
-                                                        onPress={() => removeImage(imageItem.meta.id)} >
+                                                        onPress={() => removeImage(imageItem.id)} >
                                                         <Entypo name="cross" size={25} color="white" />
                                                     </Pressable>
                                                     <Image
@@ -138,7 +141,16 @@ const StyleBoardNewBottomSheet = () => {
                                     className="mt-5 mb-20"
                                     onPress={() => {
                                         sheetRef.current?.close();
-
+                                        addDraftStyleBoard(
+                                            {
+                                                id: `draft-${Date.now()}`,
+                                                title: "",
+                                                description: "",
+                                                colors: [],
+                                                images: images,
+                                                keywords: [],
+                                            }
+                                        );
                                         router.push({
                                             pathname: "/styleBoard",
                                             params: {

@@ -226,6 +226,13 @@ export class VbService {
         return vbDetail;
     }
 
+    /**
+     *
+     * @param userId
+     * @param vbId
+     * @param updateData
+     * @returns
+     */
     async updateVisionBoard(
         userId: string,
         vbId: string,
@@ -245,9 +252,6 @@ export class VbService {
             }
             if (updateData.font !== undefined) {
                 updateVBFields.font = updateData.font;
-            }
-            if (updateData.screenshotPath !== undefined) {
-                updateVBFields.screenshotPath = updateData.screenshotPath;
             }
 
             // Verify the vision board belongs to this user
@@ -333,13 +337,13 @@ export class VbService {
             // Update vb_image
             /* ---------------------- */
             if (updateData.images !== undefined) {
+                const imagePaths = updateData.imagePaths;
                 // Handle Updates to existing images
                 if (updateData.images.update !== undefined) {
                     for (const image of updateData.images.update) {
                         await tx
                             .update(vb_image)
                             .set({
-                                imgPath: image.imagePath,
                                 x: image.x,
                                 y: image.y,
                                 width: image.width,
@@ -356,21 +360,36 @@ export class VbService {
                     }
                 }
                 // Handle Insert new images
-                if (updateData.images.insert !== undefined) {
-                    const newImages = updateData.images.insert.map((image) => ({
-                        vbId,
-                        imgPath: image.imagePath,
-                        x: image.x,
-                        y: image.y,
-                        width: image.width,
-                        height: image.height,
-                        rotation: image.rotation,
-                        zIndex: image.zIndex,
-                    }));
+                if (
+                    updateData.images.insert !== undefined &&
+                    imagePaths !== undefined
+                ) {
+                    const newImages = updateData.images.insert.map(
+                        (image, index) => ({
+                            vbId,
+                            imgPath: imagePaths[index],
+                            x: image.x,
+                            y: image.y,
+                            width: image.width,
+                            height: image.height,
+                            rotation: image.rotation,
+                            zIndex: image.zIndex,
+                        }),
+                    );
                     await tx.insert(vb_image).values(newImages);
                 }
                 // Handle Delete images
                 if (updateData.images.delete !== undefined) {
+                    const imagesToDelete = await tx
+                        .select()
+                        .from(vb_image)
+                        .where(
+                            and(
+                                eq(vb_image.vbId, vbId),
+                                inArray(vb_image.id, updateData.images.delete),
+                            ),
+                        );
+
                     await tx
                         .delete(vb_image)
                         .where(
@@ -379,6 +398,14 @@ export class VbService {
                                 inArray(vb_image.id, updateData.images.delete),
                             ),
                         );
+
+                    await Promise.all(
+                        imagesToDelete.map((img) =>
+                            img.imgPath
+                                ? this.storage.delete(img.imgPath)
+                                : Promise.resolve(),
+                        ),
+                    );
                 }
             }
 
@@ -466,6 +493,30 @@ export class VbService {
             }
 
             /* ---------------------- */
+            // Update Screen Shot
+            /* ---------------------- */
+            if (updateData.screenshotPath !== undefined) {
+                const current = await tx
+                    .select()
+                    .from(vision_board)
+                    .where(eq(vision_board.id, vbId))
+                    .limit(1);
+
+                const oldScreenshotPath = current[0]?.screenshotPath ?? null;
+
+                if (updateData.screenshotPath !== undefined) {
+                    await tx
+                        .update(vision_board)
+                        .set({ screenshotPath: updateData.screenshotPath })
+                        .where(eq(vision_board.id, vbId));
+                }
+
+                if (oldScreenshotPath) {
+                    await this.storage.delete(oldScreenshotPath);
+                }
+            }
+
+            /* ---------------------- */
             // Insert New Room Types
             /* ---------------------- */
             if (updateData.newRoomTypeNames !== undefined) {
@@ -526,6 +577,12 @@ export class VbService {
 				The extracted keywords should be useful for furniture search.
 				Avoid overly abstract words.
 				Focus on style, material, and mood that can be used in product search.
+
+                IMPORTANT:
+                - Do NOT extract, or repeat any visible text from the image.
+                - Ignore any words, quotes, brand names, or typography that appear in the image.
+                - Do NOT perform OCR.
+                - Generate results only from visual style, color, material, and atmosphere.
 				`;
 
         switch (type) {
@@ -547,23 +604,34 @@ export class VbService {
 
             case "keywords":
                 jsonKeys = ["keywords", "font"];
-                prompt += `Extract exactly 3 keywords describing:
-					- furniture style
-					- material
-					- overall feeling
+                prompt += `
+                    Extract exactly 3 keywords in this strict order:
+                        1. One furniture style
+                        2. One material
+                        3. One overall mood
 
-					Also suggest one matching font from @expo-google-fonts.
+                    Rules:
+                        - Each keyword must be a single word.
+                        - Each must belong to a different category.
+                        - The three keywords must be semantically distinct.
+                        - Do NOT use synonyms or closely related words.
+                        - Do NOT use, copy, rephrase, or derive from any text visible in the image.
+                        - The output must NOT contain any words that appear in the image or close variations of them.
+                        - Ignore all typography in the image.
 
-					Return ONLY valid JSON in this format:
-					{
-						"keywords": ["keyword1", "keyword2", "keyword3"],
-						"font": "FontName"
-					}`;
+                    Also suggest one matching font from @expo-google-fonts.
+
+                    Return ONLY valid JSON in this format:
+                    {
+                        "keywords": ["style", "material", "mood"],
+                        "font": "FontName"
+                    }`;
                 break;
 
             case "title":
                 jsonKeys = ["title"];
-                prompt += `Suggest a short and creative title for a vision board based on the style and feeling of this image.
+                prompt += `
+                    Suggest a short and creative title for a vision board based on the style and feeling of this image.
 						Return ONLY valid JSON in this format:
 						{
 							"title": "Vision Board Title"
@@ -574,26 +642,51 @@ export class VbService {
             case "all":
                 jsonKeys = ["colors", "keywords", "title", "font"];
                 prompt += `
-					Extract exactly 4 colors from this image and provide their hex codes.
-					One must be dominant (dominant: true).
+					Extract the following from the image:
 
-					Extract exactly 3 keywords describing:
-					- furniture style
-					- material
-					- overall feeling
+                    1) Colors:
+                    - Extract exactly 4 colors.
+                    - Provide hex codes.
+                    - Exactly ONE must have "dominant": true.
+                    - The other three must have "dominant": false.
 
-					Suggest a short and creative title for the vision board.
-					Also suggest one matching font from @expo-google-fonts.
+                    2) Keywords:
+                    Extract exactly 3 keywords in this strict order:
+                    - One furniture style
+                    - One material
+                    - One overall mood
 
-					Return ONLY valid JSON in this format:
-					{
-					"colors": [
-						{ "dominant": boolean, "hexCode": string }
-					],
-					"keywords": ["keyword1", "keyword2", "keyword3"],
-					"title": "Vision Board Title",
-					"font": "FontName"
-					}
+                    Rules for keywords:
+                    - Each must be a single word.
+                    - Each must belong to a different category.
+                    - They must be semantically distinct.
+                    - Do NOT use synonyms or closely related words.
+
+                    3) Title:
+                    - Suggest a short and creative title (max 4 words).
+                    - The title must NOT contain any words visible in the image.
+                    - Do NOT reuse any of the 3 keywords in the title.
+
+                    4) Font:
+                    - Suggest one matching font from @expo-google-fonts.
+
+                    GLOBAL RULES:
+                    - Do NOT extract, copy, rephrase, or derive from any text visible in the image.
+                    - Ignore all typography, quotes, slogans, or brand names.
+                    - The output must NOT contain any words that appear in the image or close variations of them.
+                    - If any rule is violated, regenerate before returning.
+                    - Return ONLY valid JSON.
+                    - Do NOT include explanation.
+
+                    Return in this format:
+                    {
+                    "colors": [
+                        { "dominant": boolean, "hexCode": string }
+                    ],
+                    "keywords": ["style", "material", "mood"],
+                    "title": "Vision Board Title",
+                    "font": "FontName"
+                    }
 					`;
                 break;
         }
@@ -671,72 +764,9 @@ export class VbService {
             throw new Error("Unexpected OpenAI response format");
         }
 
-        /* ---------------------- */
-        // Store analysis result in DB
-        /* ---------------------- */
         const parsed = JSON.parse(text);
 
-        /*       let validated: any;
-
-        switch (type) {
-            case "colors":
-                validated = v.parse(parsed, ColorsResultSchema);
-                break;
-            case "keywords":
-                validated = v.parse(parsed, KeywordsResultSchema);
-                break;
-            case "title":
-                validated = v.parse(parsed, TitleResultSchema);
-                break;
-            case "all":
-                validated = v.parse(parsed, AllResultSchema);
-                break;
-        }
-        await this.db.transaction(async (tx) => {
-            if (type === "colors" || type === "all") {
-                // First, delete existing colors for this VB
-                await tx.delete(vb_color).where(eq(vb_color.vbId, vbId));
-
-                // Then, insert new colors from the analysis result
-                const newColors = parsed.colors.map((color: any) => ({
-                    vbId,
-                    dominant: color.dominant,
-                    hexCode: color.hexCode,
-                }));
-                await tx.insert(vb_color).values(newColors);
-            }
-            if (type === "keywords" || type === "all") {
-                // First, delete existing keywords for this VB
-                await tx.delete(vb_keyword).where(eq(vb_keyword.vbId, vbId));
-
-                // Then, insert new keywords from the analysis result
-                const newKeywords = parsed.keywords.map(
-                    (keyword: string, index: number) => ({
-                        vbId,
-                        keyword,
-                        x: 0,
-                        y: 0,
-                        width: 100,
-                        height: 50,
-                        fontSize: 16,
-                        rotation: 0,
-                        zIndex: index,
-                    }),
-                );
-                await tx.insert(vb_keyword).values(newKeywords);
-                await tx
-                    .update(vision_board)
-                    .set({ font: parsed.font })
-                    .where(eq(vision_board.id, vbId));
-            }
-            if (type === "title" || type === "all") {
-                await tx
-                    .update(vision_board)
-                    .set({ title: parsed.title })
-                    .where(eq(vision_board.id, vbId));
-            }
-        }); */
-
+        console.log("Parsed analysis result:", parsed);
         return parsed;
     }
 

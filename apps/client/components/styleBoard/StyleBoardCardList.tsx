@@ -30,7 +30,7 @@ type StyleBoardListProps = {
 };
 
 const StyleBoardCardList = ({ styleBoards, isPending, error, showAddNewButton, navigation }: StyleBoardListProps) => {
-    const openBottomSheet = useStyleBoardStore((state) => state.openBottomSheet);
+    const { openBottomSheet, resetCreateVb } = useStyleBoardStore();
     const router = useRouter();
     if (isPending || !styleBoards) {
         return (
@@ -54,7 +54,10 @@ const StyleBoardCardList = ({ styleBoards, isPending, error, showAddNewButton, n
                     showAddNewButton && (
                         <TouchableOpacity
                             className="w-1/2"
-                            onPress={() => openBottomSheet()}
+                            onPress={() => {
+                                resetCreateVb();
+                                openBottomSheet()
+                            }}
                         >
                             <Card className="p-5 rounded-lg bg-transparent">
                                 <View className="w-full h-48 flex items-center justify-center border-2 border-gray-500 border-dashed rounded-lg">

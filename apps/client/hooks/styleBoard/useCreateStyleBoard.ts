@@ -27,7 +27,17 @@ const useCreateStyleBoard = () => {
 
             const res = await client.api.visionboard.$post({
                 form: {
-                    meta: JSON.stringify(images.map((img) => img.meta)),
+                    meta: JSON.stringify(
+                        images.map((img) => ({
+                            id: img.id,
+                            x: img.x,
+                            y: img.y,
+                            width: img.width,
+                            height: img.height,
+                            rotation: img.rotation,
+                            zIndex: img.zIndex,
+                        })),
+                    ),
                     imageFiles: images.map((img) => ({
                         uri: img.file.uri,
                         name: img.file.name,
