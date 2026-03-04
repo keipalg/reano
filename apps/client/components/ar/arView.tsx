@@ -1,17 +1,18 @@
+import { useARFurnitureStore } from "@/store/arStore";
 import { useAuthStore } from "@/store/authStore";
 import createClient from "@/utils/honoClient";
 import { downloadAndCacheModel, getCachedModel } from "@/utils/modelCache";
-import { useEffect, useState, forwardRef } from "react";
+import { useEffect, useState, forwardRef, useCallback } from "react";
 
-const DEFAULT_MODEL_ID = "05ccb035-65b6-4eba-98ca-175e9f93c587";
-const DEFAULT_S3_PATH = "models/sven-sofa/charcoal-gray.glb";
-
-interface ARViewProps {
-    modelId?: string;
-    modelPath?: string;
+interface LoadedModel {
+    id: string;
+    skuId: string;
+    uri: string | null;
+    isLoading: boolean;
+    error: string | null;
 }
 
-const ARArea = ({ modelId, modelPath }: ARViewProps) => {
+const ARArea = () => {
     const {
         ViroARScene,
         ViroAmbientLight,
@@ -22,46 +23,72 @@ const ARArea = ({ modelId, modelPath }: ARViewProps) => {
     } = require("@reactvision/react-viro");
 
     const token = useAuthStore((state) => state.token);
+    const placedItems = useARFurnitureStore((state) => state.placedItems);
+    const selectedPlane = useARFurnitureStore((state) => state.selectedPlane);
+    const setSelectedPlane = useARFurnitureStore(
+        (state) => state.setSelectedPlane,
+    );
 
-    const [floorHeight, setFloorHeight] = useState(null);
-    const [objectPos, setObjectPos] = useState([0, 0, -1]);
-    const [objectRotation, setObjectRotation] = useState([0, 0, 0]);
-    const [modelUri, setModelUri] = useState<string | null>(null);
-    const [isLoading, setIsLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
+    const [loadedModels, setLoadedModels] = useState<Map<string, LoadedModel>>(
+        new Map(),
+    );
+    const [modelPositions, setModelPositions] = useState<
+        Map<string, [number, number, number]>
+    >(new Map());
+    const [modelRotations, setModelRotations] = useState<
+        Map<string, [number, number, number]>
+    >(new Map());
 
-    const effectiveModelId = modelId ?? DEFAULT_MODEL_ID;
-    const effectiveModelPath = modelPath ?? DEFAULT_S3_PATH;
-
-    useEffect(() => {
-        const loadModel = async () => {
+    const loadModel = useCallback(
+        async (item: { modelId: string; skuId: string; path: string }) => {
             if (!token) {
-                // Use default local model if not authenticated
-                setModelUri(null);
-                setIsLoading(false);
+                setLoadedModels((prev) => {
+                    const next = new Map(prev);
+                    next.set(item.modelId, {
+                        id: item.modelId,
+                        skuId: item.skuId,
+                        uri: null,
+                        isLoading: false,
+                        error: null,
+                    });
+                    return next;
+                });
                 return;
             }
 
-            setIsLoading(true);
-            setError(null);
+            setLoadedModels((prev) => {
+                const next = new Map(prev);
+                next.set(item.modelId, {
+                    id: item.modelId,
+                    skuId: item.skuId,
+                    uri: null,
+                    isLoading: true,
+                    error: null,
+                });
+                return next;
+            });
 
             try {
-                // Check if we have a valid cached version
-                const cachedPath = await getCachedModel(
-                    effectiveModelId,
-                    effectiveModelPath,
-                );
+                const cachedPath = await getCachedModel(item.skuId, item.path);
 
                 if (cachedPath) {
-                    setModelUri(cachedPath);
-                    setIsLoading(false);
+                    setLoadedModels((prev) => {
+                        const next = new Map(prev);
+                        next.set(item.modelId, {
+                            id: item.modelId,
+                            skuId: item.skuId,
+                            uri: cachedPath,
+                            isLoading: false,
+                            error: null,
+                        });
+                        return next;
+                    });
                     return;
                 }
 
-                // Need to fetch signed URL and download
                 const client = createClient(token);
                 const response = await client.api.ar.model[":modelId"].$get({
-                    param: { modelId: effectiveModelId },
+                    param: { modelId: item.modelId },
                 });
 
                 if (!response.ok) {
@@ -76,129 +103,212 @@ const ARArea = ({ modelId, modelPath }: ARViewProps) => {
                     throw new Error("No signed URL returned from server");
                 }
 
-                // Download and cache locally
                 const downloaded = await downloadAndCacheModel(
-                    effectiveModelId,
-                    effectiveModelPath,
+                    item.skuId,
+                    item.path,
                     url,
                 );
 
                 if (downloaded) {
-                    setModelUri(downloaded);
+                    setLoadedModels((prev) => {
+                        const next = new Map(prev);
+                        next.set(item.modelId, {
+                            id: item.modelId,
+                            skuId: item.skuId,
+                            uri: downloaded,
+                            isLoading: false,
+                            error: null,
+                        });
+                        return next;
+                    });
                 } else {
                     throw new Error("Failed to download model");
                 }
             } catch (err) {
                 console.error("Error loading model:", err);
-                setError(
-                    err instanceof Error ? err.message : "Failed to load model",
-                );
-                // Fall back to default local model
-                setModelUri(null);
-            } finally {
-                setIsLoading(false);
+                setLoadedModels((prev) => {
+                    const next = new Map(prev);
+                    next.set(item.modelId, {
+                        id: item.modelId,
+                        skuId: item.skuId,
+                        uri: null,
+                        isLoading: false,
+                        error:
+                            err instanceof Error
+                                ? err.message
+                                : "Failed to load model",
+                    });
+                    return next;
+                });
             }
-        };
+        },
+        [token],
+    );
 
-        loadModel();
-    }, [token, effectiveModelId, effectiveModelPath]);
+    useEffect(() => {
+        placedItems.forEach((item) => {
+            if (!loadedModels.has(item.modelId)) {
+                loadModel(item);
+            }
+        });
+
+        const currentIds = new Set(placedItems.map((item) => item.modelId));
+        loadedModels.forEach((_, id) => {
+            if (!currentIds.has(id)) {
+                setLoadedModels((prev) => {
+                    const next = new Map(prev);
+                    next.delete(id);
+                    return next;
+                });
+                setModelPositions((prev) => {
+                    const next = new Map(prev);
+                    next.delete(id);
+                    return next;
+                });
+                setModelRotations((prev) => {
+                    const next = new Map(prev);
+                    next.delete(id);
+                    return next;
+                });
+            }
+        });
+    }, [placedItems, loadModel]);
+
+    useEffect(() => {
+        if (selectedPlane) {
+            placedItems.forEach((item) => {
+                if (!modelPositions.has(item.modelId)) {
+                    const offset = placedItems.indexOf(item) * 0.3;
+                    setModelPositions((prev) => {
+                        const next = new Map(prev);
+                        next.set(item.modelId, [
+                            selectedPlane.position[0] + offset,
+                            selectedPlane.position[1],
+                            selectedPlane.position[2],
+                        ]);
+                        return next;
+                    });
+                    setModelRotations((prev) => {
+                        const next = new Map(prev);
+                        next.set(item.modelId, [0, 0, 0]);
+                        return next;
+                    });
+                }
+            });
+        }
+    }, [selectedPlane, placedItems]);
 
     const onPlaneSelected = (anchor: any) => {
-        setFloorHeight(anchor.position[1]);
-        setObjectPos([
+        const planePos: [number, number, number] = [
             anchor.position[0],
             anchor.position[1],
             anchor.position[2],
-        ]);
+        ];
+        setSelectedPlane({ position: planePos });
     };
 
-    const onDrag = (newPostition: any) => {
-        setObjectPos([newPostition[0], floorHeight, newPostition[2]]);
+    const onDrag = (itemId: string, newPosition: [number, number, number]) => {
+        const floorHeight = selectedPlane?.position[1] ?? 0;
+        setModelPositions((prev) => {
+            const next = new Map(prev);
+            next.set(itemId, [newPosition[0], floorHeight, newPosition[2]]);
+            return next;
+        });
     };
 
-    const onRotate = (rotationFactor: any) => {
-        setObjectRotation((prev) => [prev[0], rotationFactor, prev[2]]);
+    const onRotate = (itemId: string, rotationFactor: number) => {
+        setModelRotations((prev) => {
+            const next = new Map(prev);
+            const current = next.get(itemId) || [0, 0, 0];
+            next.set(itemId, [current[0], rotationFactor, current[2]]);
+            return next;
+        });
     };
 
-    const getModelSource = () => {
-        if (modelUri) {
-            // Use cached/downloaded model from filesystem
-            return { uri: modelUri };
+    const getModelSource = (uri: string | null) => {
+        if (uri) {
+            return { uri };
         }
-        // Use default bundled model
         return require("/assets/models/stool.glb");
     };
+
+    const showPlaneSelector = placedItems.length === 0;
 
     return (
         <ViroARScene>
             <ViroAmbientLight color="#FFFFFF" />
-            {floorHeight === null ? (
+            {showPlaneSelector ? (
                 <ViroARPlaneSelector
                     minHeight={0.1}
                     minWidth={0.1}
                     onPlaneSelected={onPlaneSelected}
                 />
-            ) : (
-                <ViroNode
-                    position={[objectPos[0], floorHeight, objectPos[2]]}
-                    rotation={[
-                        objectRotation[0],
-                        objectRotation[1],
-                        objectRotation[2],
-                    ]}
-                    dragType="FixedToWorld"
-                    onDrag={onDrag}
-                    onRotate={(
-                        _rotateState: number,
-                        rotationFactor: number,
-                        _source: number,
-                    ) => {
-                        onRotate(rotationFactor);
-                    }}
-                >
-                    {isLoading ? (
-                        <ViroText
-                            text="Loading model..."
-                            scale={[0.5, 0.5, 0.5]}
-                            position={[0, 0.5, 0]}
-                            style={{
-                                fontFamily: "Arial",
-                                fontSize: 30,
-                                color: "#FFFFFF",
-                            }}
-                        />
-                    ) : (
-                        <Viro3DObject
-                            source={getModelSource()}
-                            type="GLB"
-                            scale={[1, 1, 1]}
-                        />
-                    )}
-                </ViroNode>
-            )}
-            {error && (
-                <ViroText
-                    text={`Error: ${error}`}
-                    scale={[0.3, 0.3, 0.3]}
-                    position={[0, 1.5, -2]}
-                    style={{
-                        fontFamily: "Arial",
-                        fontSize: 20,
-                        color: "#FF0000",
-                    }}
-                />
-            )}
+            ) : null}
+            {placedItems.map((item) => {
+                const loaded = loadedModels.get(item.modelId);
+                const position = modelPositions.get(item.modelId) || [0, 0, 0];
+                const rotation = modelRotations.get(item.modelId) || [0, 0, 0];
+
+                return (
+                    <ViroNode
+                        key={item.modelId}
+                        position={position}
+                        rotation={rotation}
+                        dragType="FixedToWorld"
+                        onDrag={(newPos: [number, number, number]) =>
+                            onDrag(item.modelId, newPos)
+                        }
+                        onRotate={(
+                            _rotateState: number,
+                            rotationFactor: number,
+                            _source: number,
+                        ) => {
+                            onRotate(item.modelId, rotationFactor);
+                        }}
+                    >
+                        {loaded?.isLoading ? (
+                            <ViroText
+                                text="Loading..."
+                                scale={[0.3, 0.3, 0.3]}
+                                position={[0, 0.3, 0]}
+                                style={{
+                                    fontFamily: "Arial",
+                                    fontSize: 20,
+                                    color: "#FFFFFF",
+                                }}
+                            />
+                        ) : loaded?.error ? (
+                            <ViroText
+                                text={`Error: ${loaded.error}`}
+                                scale={[0.2, 0.2, 0.2]}
+                                position={[0, 0.3, 0]}
+                                style={{
+                                    fontFamily: "Arial",
+                                    fontSize: 15,
+                                    color: "#FF0000",
+                                }}
+                            />
+                        ) : (
+                            <Viro3DObject
+                                source={getModelSource(loaded?.uri ?? null)}
+                                type="GLB"
+                                scale={[1, 1, 1]}
+                            />
+                        )}
+                    </ViroNode>
+                );
+            })}
         </ViroARScene>
     );
 };
 
-const ARView = forwardRef<any, ARViewProps>((props, ref) => {
+const ARView = forwardRef((_props, ref) => {
     const { ViroARSceneNavigator } = require("@reactvision/react-viro");
 
     return (
         <ViroARSceneNavigator
             ref={ref}
-            initialScene={{ scene: () => <ARArea {...props} /> }}
+            initialScene={{ scene: () => <ARArea /> }}
             autofocus={true}
             videoQuality="high"
             shadowsEnabled={true}

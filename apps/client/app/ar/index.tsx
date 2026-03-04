@@ -2,11 +2,12 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useLocalSearchParams } from "expo-router";
 import { Platform, TouchableOpacity } from "react-native";
 import * as Device from "expo-device";
+import { useIsFocused } from "@react-navigation/native";
 
 import FurnitureListBottomSheet from "@/components/furnitureList/furnitureListBottomSheet";
 import { Text } from "@/components/ui/text";
 import { Box } from "@/components/ui/box";
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 import ARView from "@/components/ar/arView";
 import createClient from "@/utils/honoClient";
 import { useAuthStore } from "@/store/authStore";
@@ -14,18 +15,27 @@ import { fetchVisionBoardDetail } from "@/utils/furnitureApi";
 import { uploadVideo } from "@/utils/galleryApi";
 import * as Haptics from "expo-haptics";
 import BackButton from "@/components/common/button/BackButton";
+import { useARFurnitureStore } from "@/store/arStore";
 
 export default function ARScreen() {
-    const { vbId, modelId, modelPath } = useLocalSearchParams<{
+    const { vbId } = useLocalSearchParams<{
         vbId?: string;
-        modelId?: string;
-        modelPath?: string;
     }>();
     const navigatorRef = useRef<any>(null);
     const arEnabled = process.env.EXPO_PUBLIC_ENABLE_AR === "true";
     const token = useAuthStore((state) => state.token);
     const userId = useAuthStore((state) => state.user?.id);
     const [isRecording, setIsRecording] = useState(false);
+    const isFocused = useIsFocused();
+    const clearAll = useARFurnitureStore((state) => state.clearAll);
+    const hasInitialized = useRef(false);
+
+    useEffect(() => {
+        if (isFocused && !hasInitialized.current) {
+            hasInitialized.current = true;
+            clearAll();
+        }
+    }, [isFocused, clearAll]);
 
     const handleTakeScreenshot = async () => {
         if (!navigatorRef.current) return;
@@ -238,11 +248,7 @@ export default function ARScreen() {
         <Box className="flex-1 bg-gray-100">
             <Box className="flex-1 bg-black relative">
                 {arEnabled && Device.isDevice ? (
-                    <ARView
-                        ref={navigatorRef}
-                        modelId={modelId}
-                        modelPath={modelPath}
-                    />
+                    <ARView ref={navigatorRef} />
                 ) : (
                     <Box className="flex-1 justify-center items-center">
                         <Text className="text-white text-center mt-4">
