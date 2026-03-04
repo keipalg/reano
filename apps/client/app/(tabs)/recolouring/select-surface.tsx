@@ -68,6 +68,8 @@ export default function SelectSurfaceScreen() {
                                 color={null}
                                 width={canvasSize.width}
                                 height={canvasSize.height}
+                                initialFit="contain"
+                                enableGestures={false}
                             />
                         )}
                         {isMaskPending && (
