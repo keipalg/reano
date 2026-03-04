@@ -1,5 +1,8 @@
 import { useState } from "react";
+import { Pressable } from "react-native";
+import { useRouter } from "expo-router";
 import { useAuthStore } from "../../store/authStore";
+import { useOnboardingStore } from "../../store/onboardingStore";
 import { useMutation } from "@tanstack/react-query";
 import { SafeAreaView } from "react-native-safe-area-context";
 import createClient from "@/utils/honoClient";
@@ -8,11 +11,14 @@ import { Input, InputField, InputIcon, InputSlot } from "@/components/ui/input";
 import { Text } from "@/components/ui/text";
 import { FormControl } from "@/components/ui/form-control";
 import { VStack } from "@/components/ui/vstack";
+import { HStack } from "@/components/ui/hstack";
 import { Heading } from "@/components/ui/heading";
 import { MailIcon, UnlockIcon } from "@/components/ui/icon";
 
 export default function Login() {
     const setAuth = useAuthStore((state) => state.setAuth);
+    const router = useRouter();
+    const resetOnboarding = useOnboardingStore((s) => s.resetOnboarding);
 
     const [userId, setUserId] = useState("");
     const [password, setPassword] = useState("");
@@ -105,6 +111,25 @@ export default function Login() {
                     {error && (
                         <Text style={{ color: "red" }}>{error.message}</Text>
                     )}
+                    <HStack className="justify-center gap-1">
+                        <Text className="text-typography-500 text-sm">
+                            Don't have an account?
+                        </Text>
+                        <Pressable onPress={() => router.push("/auth/signup")}>
+                            <Text className="text-tertiary-600 text-sm">
+                                Sign Up
+                            </Text>
+                        </Pressable>
+                    </HStack>
+                    {/* DEV ONLY: reset onboarding to test first-user flow */}
+                    <Pressable
+                        onPress={resetOnboarding}
+                        className="items-center mt-4"
+                    >
+                        <Text className="text-typography-400 text-xs">
+                            [Dev] Reset onboarding
+                        </Text>
+                    </Pressable>
                 </VStack>
             </FormControl>
         </SafeAreaView>
