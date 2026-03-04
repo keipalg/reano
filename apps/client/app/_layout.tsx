@@ -61,6 +61,10 @@ export default function RootLayout() {
                                 name="auth/login"
                                 options={{ headerShown: false }}
                             />
+                            <Stack.Screen
+                                name="auth/signup"
+                                options={{ headerShown: false }}
+                            />
                         </Stack.Protected>
                         <Stack.Protected guard={hasSeenOnboarding && isLoggedIn}>
                             <Stack.Screen
