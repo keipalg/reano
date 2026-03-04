@@ -1,0 +1,1 @@
+ALTER TABLE "object_3d" ADD COLUMN "scale" real DEFAULT 1 NOT NULL;

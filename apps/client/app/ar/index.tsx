@@ -11,21 +11,24 @@ import { useRef, useState, useEffect } from "react";
 import ARView from "@/components/ar/arView";
 import createClient from "@/utils/honoClient";
 import { useAuthStore } from "@/store/authStore";
+import { useVisionBoardStore } from "@/store/visionBoardStore";
 import { fetchVisionBoardDetail } from "@/utils/furnitureApi";
-import { uploadVideo } from "@/utils/galleryApi";
+import { fetchSceneById, uploadVideo, type SceneItem } from "@/utils/galleryApi";
 import * as Haptics from "expo-haptics";
 import BackButton from "@/components/common/button/BackButton";
 import { useARFurnitureStore } from "@/store/arStore";
 
 export default function ARScreen() {
-    const { vbId } = useLocalSearchParams<{
+    const { vbId, sceneId } = useLocalSearchParams<{
         vbId?: string;
+        sceneId?: string;
     }>();
     const navigatorRef = useRef<any>(null);
     const arEnabled = process.env.EXPO_PUBLIC_ENABLE_AR === "true";
     const token = useAuthStore((state) => state.token);
     const userId = useAuthStore((state) => state.user?.id);
     const [isRecording, setIsRecording] = useState(false);
+    const [scene, setScene] = useState<SceneItem | null>(null);
     const isFocused = useIsFocused();
     const clearAll = useARFurnitureStore((state) => state.clearAll);
     const hasInitialized = useRef(false);
@@ -36,6 +39,24 @@ export default function ARScreen() {
             clearAll();
         }
     }, [isFocused, clearAll]);
+
+    useEffect(() => {
+        const loadScene = async () => {
+            if (!sceneId || !token) return;
+            try {
+                const sceneData = await fetchSceneById(token, sceneId);
+                if (sceneData) {
+                    setScene(sceneData);
+                    if (sceneData.vbId) {
+                        useVisionBoardStore.getState().setSelectedVisionBoardId(sceneData.vbId);
+                    }
+                }
+            } catch (e) {
+                console.error("Failed to load scene:", e);
+            }
+        };
+        loadScene();
+    }, [sceneId, token]);
 
     const handleTakeScreenshot = async () => {
         if (!navigatorRef.current) return;
@@ -55,45 +76,51 @@ export default function ARScreen() {
             const sourceUri = result.url;
             const client = createClient(token ?? "");
 
-            let sceneTitle = "Untitled Scene";
-            let roomTypeId: string | undefined;
-            if (vbId && token) {
-                try {
-                    const vbDetail = await fetchVisionBoardDetail(token, vbId);
-                    const roomTypeName = vbDetail.roomTypes[0]?.name;
-                    sceneTitle = roomTypeName
-                        ? `${vbDetail.title} - ${roomTypeName}`
-                        : vbDetail.title;
-                    roomTypeId = vbDetail.roomTypes[0]?.id;
-                } catch (e) {
-                    console.error("Failed to fetch VB details:", e);
-                }
-            }
-
             const thumbnailPath = `screenshots/${userId}/${timestamp}.png`;
 
-            const sceneRes = await client.api.ar.scene.$post({
-                json: {
-                    title: sceneTitle,
-                    roomType: roomTypeId,
-                    thumbnailPath,
-                },
-            });
+            let currentSceneId = scene?.id;
 
-            if (!sceneRes.ok) {
-                console.error("Failed to create scene");
-                console.error(await sceneRes.text());
-                return;
+            if (!currentSceneId) {
+                let sceneTitle = "Untitled Scene";
+                let roomTypeId: string | undefined;
+                const selectedVbId = vbId || scene?.vbId;
+                if (selectedVbId && token) {
+                    try {
+                        const vbDetail = await fetchVisionBoardDetail(token, selectedVbId);
+                        const roomTypeName = vbDetail.roomTypes[0]?.name;
+                        sceneTitle = roomTypeName
+                            ? `${vbDetail.title} - ${roomTypeName}`
+                            : vbDetail.title;
+                        roomTypeId = vbDetail.roomTypes[0]?.id;
+                    } catch (e) {
+                        console.error("Failed to fetch VB details:", e);
+                    }
+                }
+
+                const sceneRes = await client.api.ar.scene.$post({
+                    json: {
+                        title: sceneTitle,
+                        roomType: roomTypeId,
+                        thumbnailPath,
+                    },
+                });
+
+                if (!sceneRes.ok) {
+                    console.error("Failed to create scene");
+                    console.error(await sceneRes.text());
+                    return;
+                }
+
+                const { id } = await sceneRes.json();
+                currentSceneId = id;
             }
-
-            const { id: sceneId } = await sceneRes.json();
 
             const uploadUri =
                 Platform.OS === "android" ? "file://" + sourceUri : sourceUri;
 
             const uploadRes = await client.api.ar.screenshot.$post({
                 form: {
-                    sceneId,
+                    sceneId: currentSceneId,
                     thumbnailPath,
                     file: {
                         uri: uploadUri,
@@ -197,42 +224,48 @@ export default function ARScreen() {
             const timestamp = new Date().getTime();
             const client = createClient(token ?? "");
 
-            let sceneTitle = "Untitled Scene";
-            let roomTypeId: string | undefined;
-            if (vbId && token) {
-                try {
-                    const vbDetail = await fetchVisionBoardDetail(token, vbId);
-                    const roomTypeName = vbDetail.roomTypes[0]?.name;
-                    sceneTitle = roomTypeName
-                        ? `${vbDetail.title} - ${roomTypeName}`
-                        : vbDetail.title;
-                    roomTypeId = vbDetail.roomTypes[0]?.id;
-                } catch (e) {
-                    console.error("Failed to fetch VB details:", e);
-                }
-            }
-
             const thumbnailPath = `videos/${userId}/${timestamp}.mp4`;
 
-            const sceneRes = await client.api.ar.scene.$post({
-                json: {
-                    title: sceneTitle,
-                    roomType: roomTypeId,
-                    thumbnailPath,
-                },
-            });
+            let currentSceneId = scene?.id;
 
-            if (!sceneRes.ok) {
-                console.error("Failed to create scene for video");
-                console.error(await sceneRes.text());
-                setIsRecording(false);
-                return;
+            if (!currentSceneId) {
+                let sceneTitle = "Untitled Scene";
+                let roomTypeId: string | undefined;
+                const selectedVbId = vbId || scene?.vbId;
+                if (selectedVbId && token) {
+                    try {
+                        const vbDetail = await fetchVisionBoardDetail(token, selectedVbId);
+                        const roomTypeName = vbDetail.roomTypes[0]?.name;
+                        sceneTitle = roomTypeName
+                            ? `${vbDetail.title} - ${roomTypeName}`
+                            : vbDetail.title;
+                        roomTypeId = vbDetail.roomTypes[0]?.id;
+                    } catch (e) {
+                        console.error("Failed to fetch VB details:", e);
+                    }
+                }
+
+                const sceneRes = await client.api.ar.scene.$post({
+                    json: {
+                        title: sceneTitle,
+                        roomType: roomTypeId,
+                        thumbnailPath,
+                    },
+                });
+
+                if (!sceneRes.ok) {
+                    console.error("Failed to create scene for video");
+                    console.error(await sceneRes.text());
+                    setIsRecording(false);
+                    return;
+                }
+
+                const { id } = await sceneRes.json();
+                currentSceneId = id;
             }
 
-            const { id: sceneId } = await sceneRes.json();
-
             try {
-                await uploadVideo(token!, sceneId, videoUri);
+                await uploadVideo(token!, currentSceneId, videoUri);
                 console.log("Video uploaded successfully");
             } catch (uploadError) {
                 console.error("Failed to upload video:", uploadError);

@@ -41,6 +41,22 @@ const arRoute = new Hono()
             return c.json({ error: e.message }, 500);
         }
     })
+    .get("/scene/:sceneId", validateParams(sceneParamsSchema), async (c) => {
+        const { sceneId } = (c as any).get("validatedParams") as v.InferOutput<
+            typeof sceneParamsSchema
+        >;
+        const userId = getUserInfo(c)!.id;
+
+        try {
+            const scene = await arService.getScene(sceneId, userId);
+            if (!scene) {
+                return c.json({ error: "Scene not found" }, 404);
+            }
+            return c.json(scene);
+        } catch (e: any) {
+            return c.json({ error: e.message }, 500);
+        }
+    })
     /**
      * Create a new AR scene.
      */
@@ -58,23 +74,19 @@ const arRoute = new Hono()
     /**
      * Delete a scene and all its related screenshots/videos.
      */
-    .delete(
-        "/scene/:sceneId",
-        validateParams(sceneParamsSchema),
-        async (c) => {
-            const { sceneId } = (c as any).get(
-                "validatedParams",
-            ) as v.InferOutput<typeof sceneParamsSchema>;
-            const userId = getUserInfo(c)!.id;
+    .delete("/scene/:sceneId", validateParams(sceneParamsSchema), async (c) => {
+        const { sceneId } = (c as any).get("validatedParams") as v.InferOutput<
+            typeof sceneParamsSchema
+        >;
+        const userId = getUserInfo(c)!.id;
 
-            try {
-                const result = await arService.deleteScene(sceneId, userId);
-                return c.json(result);
-            } catch (e: any) {
-                return c.json({ error: e.message }, 500);
-            }
-        },
-    )
+        try {
+            const result = await arService.deleteScene(sceneId, userId);
+            return c.json(result);
+        } catch (e: any) {
+            return c.json({ error: e.message }, 500);
+        }
+    })
 
     /**
      * GET /api/ar/screenshot
@@ -154,7 +166,8 @@ const arRoute = new Hono()
                     return c.json({ error: "Scene not found" }, 404);
                 }
 
-                const screenshots = await arService.getScreenshotsBySceneId(sceneId);
+                const screenshots =
+                    await arService.getScreenshotsBySceneId(sceneId);
                 return c.json({ screenshots });
             } catch (e: any) {
                 return c.json({ error: e.message }, 500);

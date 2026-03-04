@@ -137,6 +137,28 @@ export const fetchSceneThumbnailSignedUrl = async (
     return data.url || null;
 };
 
+export type SceneItem = {
+    id: string;
+    title: string;
+    vbId: string | null;
+    roomType: string | null;
+    thumbnailPath: string | null;
+    createdAt: string;
+    updatedAt: string;
+};
+
+export const fetchSceneById = async (
+    token: string,
+    sceneId: string,
+): Promise<SceneItem | null> => {
+    const client = createClient(token);
+    const res = await client.api.ar.scene[":sceneId"].$get({
+        param: { sceneId },
+    });
+    if (!res.ok) return null;
+    return (await res.json()) as SceneItem;
+};
+
 export const deleteScene = async (
     token: string,
     sceneId: string,

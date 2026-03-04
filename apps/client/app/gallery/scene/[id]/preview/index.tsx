@@ -244,7 +244,7 @@ const Preview = () => {
                 }
                 break;
             case "ar-preview":
-                router.push(`/ar?vbId=${scene?.vbId || ""}`);
+                router.push(`/ar?sceneId=${id}`);
                 break;
             case "visionboard":
                 if (vbId) {
