@@ -7,7 +7,7 @@ import {
     VIDEO_DIR,
     SCENE_THUMBNAILS_DIR,
 } from "../../constants/fileConstants.js";
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 
 /**
  * Service for AR-related operations.
@@ -85,6 +85,48 @@ export class ArService {
             expiresIn: 60 * 60,
         });
         return url;
+    }
+
+    /**
+     * Get all screenshots across all scenes belonging to a user.
+     * @param userId - The ID of the user.
+     * @returns Array of screenshot records with signed URLs and sceneId.
+     */
+    async getAllScreenshotsForUser(userId: string) {
+        const scenes = await db.query.arSceneTable.findMany({
+            where: (table, { eq }) => eq(table.userId, userId),
+            columns: { id: true, title: true },
+        });
+
+        if (scenes.length === 0) return [];
+
+        const sceneIds = scenes.map((s) => s.id);
+        const sceneTitleById = Object.fromEntries(scenes.map((s) => [s.id, s.title]));
+        const screenshots = await db.query.screenshotTable.findMany({
+            where: (table, { and, eq }) =>
+                and(
+                    inArray(table.sceneId, sceneIds),
+                    eq(table.type, "screenshot"),
+                ),
+            orderBy: (table, { desc }) => desc(table.createdAt),
+        });
+
+        return Promise.all(
+            screenshots.map(async (ss) => {
+                const url = await this.storage.getSignedUrl?.(ss.path, {
+                    expiresIn: 60 * 60,
+                });
+                return {
+                    id: ss.id,
+                    sceneId: ss.sceneId,
+                    sceneTitle: ss.sceneId ? (sceneTitleById[ss.sceneId] ?? null) : null,
+                    type: ss.type,
+                    path: ss.path,
+                    url,
+                    createdAt: ss.createdAt,
+                };
+            }),
+        );
     }
 
     /**

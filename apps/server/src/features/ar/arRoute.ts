@@ -77,6 +77,20 @@ const arRoute = new Hono()
     )
 
     /**
+     * GET /api/ar/screenshot
+     * List all screenshots (image type only) across all scenes for the authenticated user.
+     * Response: { screenshots: { id, sceneId, type, path, url, createdAt }[] }
+     */
+    .get("/screenshot", async (c) => {
+        const userId = getUserInfo(c)!.id;
+        try {
+            const screenshots = await arService.getAllScreenshotsForUser(userId);
+            return c.json({ screenshots });
+        } catch (e: any) {
+            return c.json({ error: e.message }, 500);
+        }
+    })
+    /**
      * Get a signed URL for a screenshot by its ID.
      */
     .get(
