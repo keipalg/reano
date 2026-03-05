@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useAuthStore } from "../../store/authStore";
+import { useOnboardingStore } from "../../store/onboardingStore";
 import { useMutation } from "@tanstack/react-query";
 import { SafeAreaView } from "react-native-safe-area-context";
 import createClient from "@/utils/honoClient";
@@ -24,6 +25,7 @@ import {
 
 export default function SignUp() {
     const setAuth = useAuthStore((state) => state.setAuth);
+    const resetHomeTip = useOnboardingStore((s) => s.resetHomeTip);
     const router = useRouter();
 
     const [name, setName] = useState("");
@@ -80,6 +82,7 @@ export default function SignUp() {
         mutationKey: ["auth", "signup"],
         mutationFn: signUp,
         onSuccess: async (data) => {
+            resetHomeTip();
             await setAuth(data.token, data.refreshToken, data.user);
         },
     });
