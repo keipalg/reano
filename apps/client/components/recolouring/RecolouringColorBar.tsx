@@ -1,6 +1,7 @@
 import { useRecolouringStore } from "@/store/recolouringStore";
 import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ReanoIcon } from "@/components/common/icons/ReanoIcon";
 
 type Props = {
     // Opens the color picker modal in the parent screen.
@@ -65,14 +66,10 @@ export default function RecolouringColorBar({
                     )}
 
                     <TouchableOpacity
-                        style={[styles.swatch, styles.swatchAdd]}
+                        style={[styles.swatch, styles.swatchPalette]}
                         onPress={onOpenPalette}
                     >
-                        <Ionicons
-                            name="color-palette-outline"
-                            size={22}
-                            color="#555"
-                        />
+                        <ReanoIcon name="ir-palette" size={30} />
                     </TouchableOpacity>
                 </View>
 
@@ -118,6 +115,13 @@ const styles = StyleSheet.create({
     },
     swatchAdd: {
         backgroundColor: "#e5e7eb",
+        alignItems: "center",
+        justifyContent: "center",
+    },
+    swatchPalette: {
+        backgroundColor: "transparent",
+        borderWidth: 1.5,
+        borderColor: "#000",
         alignItems: "center",
         justifyContent: "center",
     },

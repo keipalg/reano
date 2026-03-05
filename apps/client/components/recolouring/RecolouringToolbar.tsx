@@ -1,16 +1,15 @@
-import { Ionicons } from "@expo/vector-icons";
 import {
     ActivityIndicator,
+    Pressable,
     StyleSheet,
     TouchableOpacity,
     View,
 } from "react-native";
+import { ReanoIcon } from "@/components/common/icons/ReanoIcon";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 type Props = {
     isPreviewMode: boolean;
-    // TODO: onTogglePreview — hides BackButton, ColorBar, and the bookmark/wand buttons;
-    // switches icon to eye-off-outline; tapping again restores all elements.
     onTogglePreview: () => void;
     onSave?: () => void;
     isSavePending?: boolean;
@@ -31,38 +30,42 @@ export default function RecolouringToolbar({
     return (
         <View style={[styles.container, { top: top + 16 }]}>
             <TouchableOpacity style={styles.button} onPress={onTogglePreview}>
-                <Ionicons
-                    name={isPreviewMode ? "eye-off-outline" : "eye-outline"}
+                <ReanoIcon
+                    name={isPreviewMode ? "eye-close" : "eye-open"}
                     size={22}
-                    color="#fff"
                 />
             </TouchableOpacity>
-            <TouchableOpacity
-                style={[styles.button, !onSave && styles.inactive]}
-                onPress={onSave}
-                disabled={isSavePending || !onSave}
-            >
-                {isSavePending ? (
-                    <ActivityIndicator size="small" color="#fff" />
-                ) : (
-                    <Ionicons name="bookmark-outline" size={22} color="#fff" />
-                )}
-            </TouchableOpacity>
-            <TouchableOpacity
-                style={[styles.button, !onPolish && styles.inactive]}
-                onPress={onPolish}
-                disabled={isEnhancePending || !onPolish}
-            >
-                {isEnhancePending ? (
-                    <ActivityIndicator size="small" color="#fff" />
-                ) : (
-                    <Ionicons
-                        name="color-wand-outline"
-                        size={22}
-                        color="#fff"
-                    />
-                )}
-            </TouchableOpacity>
+            {!isPreviewMode && (
+                <>
+                    <Pressable
+                        style={[styles.button, !onSave && styles.inactive]}
+                        onPress={onSave}
+                        disabled={isSavePending || !onSave}
+                    >
+                        {({ pressed }) =>
+                            isSavePending ? (
+                                <ActivityIndicator size="small" color="#fff" />
+                            ) : (
+                                <ReanoIcon
+                                    name={pressed ? "save-active" : "save"}
+                                    size={22}
+                                />
+                            )
+                        }
+                    </Pressable>
+                    <TouchableOpacity
+                        style={[styles.button, !onPolish && styles.inactive]}
+                        onPress={onPolish}
+                        disabled={isEnhancePending || !onPolish}
+                    >
+                        {isEnhancePending ? (
+                            <ActivityIndicator size="small" color="#fff" />
+                        ) : (
+                            <ReanoIcon name="polish" size={22} />
+                        )}
+                    </TouchableOpacity>
+                </>
+            )}
         </View>
     );
 }
