@@ -5,7 +5,7 @@ import { FlatList, StyleSheet, Text, View } from "react-native";
 import ReanimatedSwipeable, {
     type SwipeableMethods,
 } from "react-native-gesture-handler/ReanimatedSwipeable";
-import WishlistEmptyState from "./WishlistEmptyState";
+import EmptyState from "@/components/common/EmptyState";
 import WishlistItemCard, { type WishlistItem } from "./WishlistItemCard";
 
 type Props = {
@@ -146,7 +146,9 @@ export default function WishlistItemList({
 }: Props) {
     if (items.length === 0) {
         return (
-            <WishlistEmptyState title={emptyTitle} description={emptyDescription} />
+            <View className="px-5 pt-4">
+                <EmptyState title={emptyTitle} description={emptyDescription} />
+            </View>
         );
     }
 

@@ -8,12 +8,14 @@ type Props = {
     // Opens the palette picker sheet in the parent screen.
     onOpenPalette: () => void;
     isPending: boolean;
+    bottomInset?: number;
 };
 
 export default function RecolouringColorBar({
     onOpenPicker,
     onOpenPalette,
     isPending,
+    bottomInset = 0,
 }: Props) {
     const selectedColor = useRecolouringStore((state) => state.selectedColor);
     const setSelectedColor = useRecolouringStore(
@@ -22,7 +24,7 @@ export default function RecolouringColorBar({
     const recentColors = useRecolouringStore((state) => state.recentColors);
 
     return (
-        <View style={styles.wrapper}>
+        <View style={[styles.wrapper, { bottom: bottomInset }]}>
             {/* Visual container — owns the background, borderRadius, and margins */}
             <View style={styles.bar}>
                 <View style={styles.barContent}>

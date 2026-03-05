@@ -1,0 +1,115 @@
+import EmptyState from "@/components/common/EmptyState";
+import PrimaryButton from "@/components/common/button/PrimaryButton";
+import ThumbnailGrid from "@/components/grid/ThumbnailGrid";
+import { ThumbnailCardProps } from "@/components/common/cards/ThumbnailCard";
+import { Box } from "@/components/ui/box";
+import { HStack } from "@/components/ui/hstack";
+import { Heading } from "@/components/ui/heading";
+import { Text } from "@/components/ui/text";
+import { useRecolouredImages } from "@/hooks/recolouring/useRecolouredImages";
+import { useRecolouringStore } from "@/store/recolouringStore";
+import * as ImagePicker from "expo-image-picker";
+import { useRouter } from "expo-router";
+import { useMemo } from "react";
+import { ActivityIndicator, ScrollView, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+
+export default function RecolouringScreen() {
+    const router = useRouter();
+    const setImageUri = useRecolouringStore((state) => state.setImageUri);
+    const setImageMimeType = useRecolouringStore(
+        (state) => state.setImageMimeType,
+    );
+    const { recolouredImages, isLoading, error } = useRecolouredImages();
+
+    // TODO: incorporate AR scene images (separate story)
+    const gridItems: ThumbnailCardProps[] = useMemo(
+        () =>
+            recolouredImages.map(({ record, url }) => ({
+                imageUrl: url,
+                title:
+                    [
+                        record.area
+                            ? record.area.charAt(0).toUpperCase() +
+                              record.area.slice(1)
+                            : "",
+                        record.hexCode,
+                    ]
+                        .filter(Boolean)
+                        .join(" ") || "Recoloured",
+            })),
+        [recolouredImages],
+    );
+
+    function handleGalleryImagePress(index: number) {
+        const img = recolouredImages[index];
+        if (!img.url) return;
+        setImageUri(img.url);
+        setImageMimeType("image/jpeg");
+        router.push("/recolouring/preview");
+    }
+
+    async function handlePickFromDevice() {
+        const result = await ImagePicker.launchImageLibraryAsync({
+            mediaTypes: ["images"],
+            quality: 0.8,
+            allowsEditing: false,
+        });
+
+        if (result.canceled) return;
+
+        const asset = result.assets[0];
+        setImageUri(asset.uri);
+        setImageMimeType(asset.mimeType ?? "image/jpeg");
+        router.push("/recolouring/preview");
+    }
+
+    return (
+        <View className="flex-1 bg-reano-neutral-0">
+            <SafeAreaView
+                edges={["top", "left", "right"]}
+                className="px-5 pt-6 pb-2"
+            >
+                <Heading className="font-body text-reano-h1">
+                    Image Recolouring
+                </Heading>
+                <Text className="font-body text-reano-h2 mt-4">
+                    Gallery Images
+                </Text>
+            </SafeAreaView>
+
+            <ScrollView className="flex-1 px-5 pt-2 pb-20">
+                {error && (
+                    <Box className="bg-red-100 p-3 rounded-md mb-4">
+                        <Text className="text-red-800 text-sm">{error}</Text>
+                    </Box>
+                )}
+                {isLoading ? (
+                    <HStack className="justify-center py-12">
+                        <ActivityIndicator size="large" />
+                    </HStack>
+                ) : recolouredImages.length === 0 ? (
+                    <EmptyState
+                        title="Your Gallery Is Empty"
+                        description="Get started by choosing your own photos or taking screenshots from the AR scene."
+                    />
+                ) : (
+                    <ThumbnailGrid
+                        items={gridItems}
+                        columns={3}
+                        onItemPress={handleGalleryImagePress}
+                    />
+                )}
+            </ScrollView>
+
+            <View
+                className="absolute bottom-0 left-0 right-0 px-4 pb-3 pt-3"
+                style={{ backgroundColor: "transparent" }}
+            >
+                <PrimaryButton onPress={handlePickFromDevice} className="h-14">
+                    Take or Choose a Photo
+                </PrimaryButton>
+            </View>
+        </View>
+    );
+}
