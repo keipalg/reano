@@ -1,22 +1,33 @@
+import {
+    ReanoIcon,
+    type ReanoIconName,
+} from "@/components/common/icons/ReanoIcon";
 import { Box } from "@/components/ui/box";
 import { HStack } from "@/components/ui/hstack";
-import { Pressable } from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { Image } from "@/components/ui/image";
+import { Text } from "@/components/ui/text";
+import { VStack } from "@/components/ui/vstack";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { useRef } from "react";
-import { PanResponder, Animated } from "react-native";
+import { Animated, PanResponder, Pressable } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export type PreviewAction = {
-    icon: keyof typeof Ionicons.glyphMap;
+    icon?: keyof typeof Ionicons.glyphMap;
+    reanoIcon?: ReanoIconName;
     onPress: () => void;
     disabled?: boolean;
+    circled?: boolean;
+    label?: string;
 };
 
 export type PreviewLayoutProps = {
     title: string;
+    subtitle?: string;
     imageUrl?: string;
     leftAction?: PreviewAction;
     centerActions?: [PreviewAction, PreviewAction];
+    centerActionsEnclosed?: boolean;
     rightAction?: PreviewAction;
     onSwipeLeft?: () => void;
     onSwipeRight?: () => void;
@@ -24,15 +35,49 @@ export type PreviewLayoutProps = {
 
 const SWIPE_THRESHOLD = 50;
 
+const ActionButton = ({ action }: { action: PreviewAction }) => {
+    const icon = action.reanoIcon ? (
+        <ReanoIcon name={action.reanoIcon} />
+    ) : action.icon ? (
+        <Ionicons
+            name={action.icon}
+            size={24}
+            color={action.disabled ? "#d1d5db" : "#000"}
+        />
+    ) : null;
+
+    return (
+        <Pressable
+            onPress={action.onPress}
+            disabled={action.disabled}
+            style={{ opacity: action.disabled ? 0.3 : 1 }}
+        >
+            {action.circled ? (
+                <Box
+                    className="w-14 h-14 rounded-full items-center justify-center"
+                    style={{ borderWidth: 1, borderColor: "#000" }}
+                >
+                    {icon}
+                </Box>
+            ) : (
+                icon
+            )}
+        </Pressable>
+    );
+};
+
 const PreviewLayout = ({
     title,
+    subtitle,
     imageUrl,
     leftAction,
     centerActions,
+    centerActionsEnclosed,
     rightAction,
     onSwipeLeft,
     onSwipeRight,
 }: PreviewLayoutProps) => {
+    const { top, bottom } = useSafeAreaInsets();
     const pan = useRef(new Animated.Value(0)).current;
 
     const panResponder = useRef(
@@ -68,11 +113,24 @@ const PreviewLayout = ({
 
     return (
         <Box className="flex-1 bg-white">
+            {/* Top header */}
+            <VStack
+                className="items-center px-4 border-b border-gray-100"
+                style={{ paddingTop: top + 12, paddingBottom: 12 }}
+            >
+                <Text className="font-semibold text-base leading-tight">
+                    {title}
+                </Text>
+                {subtitle ? (
+                    <Text className="text-xs text-gray-400 mt-0.5">
+                        {subtitle}
+                    </Text>
+                ) : null}
+            </VStack>
+
+            {/* Image area */}
             <Animated.View
-                style={{
-                    flex: 1,
-                    transform: [{ translateX: pan }],
-                }}
+                style={{ flex: 1, transform: [{ translateX: pan }] }}
                 {...panResponder.panHandlers}
             >
                 <Box className="flex-1 justify-center items-center bg-black">
@@ -84,81 +142,58 @@ const PreviewLayout = ({
                         />
                     ) : (
                         <Box className="items-center">
-                            <Ionicons name="image-outline" size={64} color="#6b7280" />
+                            <Ionicons
+                                name="image-outline"
+                                size={64}
+                                color="#6b7280"
+                            />
                             <Box className="mt-2">
-                                <Ionicons name="film-outline" size={32} color="#6b7280" />
+                                <Ionicons
+                                    name="film-outline"
+                                    size={32}
+                                    color="#6b7280"
+                                />
                             </Box>
                         </Box>
                     )}
                 </Box>
             </Animated.View>
 
-            <Box className="p-4 border-t border-gray-200">
+            {/* Bottom controls */}
+            <Box
+                className="px-4 pt-4 border-t border-gray-200"
+                style={{ paddingBottom: bottom + 16 }}
+            >
                 <HStack className="items-center justify-between">
-                    <HStack className="w-12 justify-start">
-                        {leftAction && (
-                            <Pressable
-                                onPress={leftAction.onPress}
-                                disabled={leftAction.disabled}
-                            >
-                                <Ionicons
-                                    name={leftAction.icon}
-                                    size={28}
-                                    color={leftAction.disabled ? "#d1d5db" : "#ef4444"}
-                                />
-                            </Pressable>
-                        )}
-                    </HStack>
+                    {/* Left slot */}
+                    <Box className="w-[60px] items-start">
+                        {leftAction && <ActionButton action={leftAction} />}
+                    </Box>
 
-                    <HStack className="gap-8">
-                        {centerActions?.[0] && (
-                            <Pressable
-                                onPress={centerActions[0].onPress}
-                                disabled={centerActions[0].disabled}
+                    {/* Center actions */}
+                    {centerActions &&
+                        (centerActionsEnclosed ? (
+                            <HStack
+                                className="items-center justify-center h-14 px-6 rounded-xl gap-5"
+                                style={{
+                                    borderWidth: 1,
+                                    borderColor: "#000",
+                                }}
                             >
-                                <Ionicons
-                                    name={centerActions[0].icon}
-                                    size={28}
-                                    color={
-                                        centerActions[0].disabled
-                                            ? "#d1d5db"
-                                            : "#000"
-                                    }
-                                />
-                            </Pressable>
-                        )}
-                        {centerActions?.[1] && (
-                            <Pressable
-                                onPress={centerActions[1].onPress}
-                                disabled={centerActions[1].disabled}
-                            >
-                                <Ionicons
-                                    name={centerActions[1].icon}
-                                    size={28}
-                                    color={
-                                        centerActions[1].disabled
-                                            ? "#d1d5db"
-                                            : "#000"
-                                    }
-                                />
-                            </Pressable>
-                        )}
-                    </HStack>
+                                <ActionButton action={centerActions[0]} />
+                                <ActionButton action={centerActions[1]} />
+                            </HStack>
+                        ) : (
+                            <HStack className="items-center gap-8">
+                                <ActionButton action={centerActions[0]} />
+                                <ActionButton action={centerActions[1]} />
+                            </HStack>
+                        ))}
 
-                    <HStack className="w-12 justify-end">
-                        {rightAction && (
-                            <Pressable
-                                onPress={rightAction.onPress}
-                                disabled={rightAction.disabled}
-                            >
-                                <Ionicons
-                                    name={rightAction.icon}
-                                    size={28}
-                                    color={rightAction.disabled ? "#d1d5db" : "#000"}
-                                />
-                            </Pressable>
-                        )}
-                    </HStack>
+                    {/* Right slot */}
+                    <Box className="w-[60px] items-end">
+                        {rightAction && <ActionButton action={rightAction} />}
+                    </Box>
                 </HStack>
             </Box>
         </Box>

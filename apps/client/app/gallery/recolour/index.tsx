@@ -1,11 +1,13 @@
 import BackButton from "@/components/common/button/BackButton";
-import ThumbnailGrid from "@/components/grid/ThumbnailGrid";
 import { ThumbnailCardProps } from "@/components/common/cards/ThumbnailCard";
+import ThumbnailGrid from "@/components/grid/ThumbnailGrid";
 import { Box } from "@/components/ui/box";
+import { Heading } from "@/components/ui/heading";
 import { HStack } from "@/components/ui/hstack";
 import { Text } from "@/components/ui/text";
 import { useRecolouredImages } from "@/hooks/recolouring/useRecolouredImages";
-import { useMemo } from "react";
+import { useRouter } from "expo-router";
+import { useMemo, useState } from "react";
 import {
     ActivityIndicator,
     RefreshControl,
@@ -13,12 +15,19 @@ import {
     View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Heading } from "@/components/ui/heading";
 
 export default function GalleryRecolor() {
     const { top } = useSafeAreaInsets();
-    const { recolouredImages, isLoading, isRefetching, error, refetch } =
+    const router = useRouter();
+    const { recolouredImages, isLoading, error, refetch } =
         useRecolouredImages();
+    const [manualRefreshing, setManualRefreshing] = useState(false);
+
+    const handleRefresh = async () => {
+        setManualRefreshing(true);
+        await refetch();
+        setManualRefreshing(false);
+    };
 
     const gridItems: ThumbnailCardProps[] = useMemo(() => {
         return recolouredImages.map(({ record, url }) => ({
@@ -51,8 +60,8 @@ export default function GalleryRecolor() {
                 className="flex-1"
                 refreshControl={
                     <RefreshControl
-                        refreshing={isRefetching}
-                        onRefresh={refetch}
+                        refreshing={manualRefreshing}
+                        onRefresh={handleRefresh}
                         tintColor="#000"
                     />
                 }
@@ -81,7 +90,18 @@ export default function GalleryRecolor() {
                             </Text>
                         </Box>
                     ) : (
-                        <ThumbnailGrid items={gridItems} columns={3} />
+                        <ThumbnailGrid
+                            items={gridItems}
+                            columns={3}
+                            onItemPress={(index) => {
+                                const item = recolouredImages[index];
+                                if (item) {
+                                    router.push(
+                                        `/gallery/recolour/${item.record.id}`,
+                                    );
+                                }
+                            }}
+                        />
                     )}
                 </Box>
             </ScrollView>

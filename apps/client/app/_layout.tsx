@@ -93,6 +93,10 @@ export default function RootLayout() {
                                 options={{ headerShown: false }}
                             />
                             <Stack.Screen
+                                name="gallery/recolour/[id]"
+                                options={{ headerShown: false }}
+                            />
+                            <Stack.Screen
                                 name="furniture/filter"
                                 options={{ headerShown: false }}
                             />
