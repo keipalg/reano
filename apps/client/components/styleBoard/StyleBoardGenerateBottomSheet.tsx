@@ -1,13 +1,13 @@
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Modal, Pressable, Text, View } from 'react-native';
 import { BottomSheetDragIndicator } from '../ui/bottomsheet';
 import GorhomBottomSheet from "@gorhom/bottom-sheet";
 import Animated, { interpolate, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
-import { forwardRef, useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import IconButtonWithText from '../common/button/IconButtonWithText';
-import { FontAwesome, Ionicons, MaterialCommunityIcons, MaterialIcons } from '@expo/vector-icons';
-import { StyleBoard, useStyleBoardStore } from '@/store/styleBoardStore';
+import { AntDesign, Ionicons, MaterialIcons } from '@expo/vector-icons';
+import { useStyleBoardStore } from '@/store/styleBoardStore';
 import { AnalysisType } from '../../../server/src/features/visionboard/vbValidation';
-import useRegenerateStyleBoard, { RegenerateResult } from '@/hooks/styleBoard/useGenerateStyleBoard';
+import useRegenerateStyleBoard from '@/hooks/styleBoard/useGenerateStyleBoard';
 import useStyleBoardCapture from '@/hooks/styleBoard/useStyleBoardCapture';
 import { Spinner } from '../ui/spinner';
 
@@ -25,7 +25,8 @@ const StyleBoardGenerateBottomSheet = ({ editorRef }: StyleBoardGenerateBottomSh
             : null;
 
     const generateSheetRef = useRef<GorhomBottomSheet>(null);
-    const [showConfirmationModal, setShowConfirmationModal] = useState(false);
+    const [confirmAction, setConfirmAction] = useState(false);
+    const [generateType, setGenerateType] = useState<AnalysisType>("title");
     const { isGenerateBottomSheetOpen, closeGenerateBottomSheet } = useStyleBoardStore();
 
     const animatedIndex = useSharedValue(0);
@@ -36,13 +37,16 @@ const StyleBoardGenerateBottomSheet = ({ editorRef }: StyleBoardGenerateBottomSh
     });
 
     const {
-        mutateAsync: regenerateStyleBoard,
+        regenerateStyleBoard,
         isPending: regeneratePending,
         isError: regenerateError
     } = useRegenerateStyleBoard();
 
     const handleRegenerateStyleBoard = async (type: AnalysisType) => {
         try {
+            generateSheetRef.current?.close();
+            setGenerateType(type);
+
             const tmpUri = await captureStyleBoard(editorRef, false);
 
             if (!currentDraft) {
@@ -86,6 +90,7 @@ const StyleBoardGenerateBottomSheet = ({ editorRef }: StyleBoardGenerateBottomSh
                 colors: updatedColor || currentDraft.colors,
                 keywords: updatedKeywords || currentDraft.keywords,
             };
+            setConfirmAction(true);
             await addDraftStyleBoard(updatedDraft, false);
         } catch (error) {
             console.error("Error regenerating style board:", error);
@@ -94,6 +99,35 @@ const StyleBoardGenerateBottomSheet = ({ editorRef }: StyleBoardGenerateBottomSh
 
     return (
         <>
+            {/* Confirmation to regenerate */}
+            <Modal
+                transparent
+                animationType="fade"
+                visible={confirmAction}>
+                <View className="absolute right-0 left-0 bottom-8 flex justify-center items-center px-10">
+                    <View className='bg-white border rounded-lg shadow py-3 px-5 flex-col items-center gap-3'>
+                        <Text className='font-bold text-xl'>Regenerate Style Board?</Text>
+                        <View className='flex-row gap-10 justify-center'>
+                            <Pressable
+                                className='flex-col items-center gap-1'
+                                onPress={() => {
+                                    setConfirmAction(false);
+                                    handleRegenerateStyleBoard(generateType);
+                                }}>
+                                <MaterialIcons name="published-with-changes" size={24} color="black" />
+                                <Text>Retry</Text>
+                            </Pressable>
+                            <Pressable
+                                className='flex-col items-center gap-1'
+                                onPress={() => setConfirmAction(false)}>
+                                <AntDesign name="check" size={24} color="black" />
+                                <Text>Keep</Text>
+                            </Pressable>
+                        </View>
+                    </View>
+                </View>
+            </Modal>
+
             {
                 regeneratePending && (
                     <View className="absolute inset-0 z-50 flex-col items-center justify-center gap-4 bg-black/50">
@@ -138,68 +172,30 @@ const StyleBoardGenerateBottomSheet = ({ editorRef }: StyleBoardGenerateBottomSh
                         icon={<MaterialIcons name="title" size={24} color="black" />}
                         isArrow={false}
                         size={32}
-                        onPress={() => { handleRegenerateStyleBoard("title") }} />
+                        onPress={() => { handleRegenerateStyleBoard("title"); }} />
                     <IconButtonWithText
                         text="Extract Colors from Photos"
                         textSize='base'
                         icon={<Ionicons name="color-palette-outline" size={24} color="black" />}
                         isArrow={false}
                         size={32}
-                        onPress={() => { handleRegenerateStyleBoard("colors") }} />
+                        onPress={() => { handleRegenerateStyleBoard("colors"); }} />
                     <IconButtonWithText
                         text="Suggest Style Keywords"
                         textSize='base'
                         size={32}
                         icon={<Ionicons name="text" size={24} color="black" />}
                         isArrow={false}
-                        onPress={() => { handleRegenerateStyleBoard("keywords") }} />
+                        onPress={() => { handleRegenerateStyleBoard("keywords"); }} />
                     <IconButtonWithText
                         text="Generate All"
                         textSize='base'
                         icon={<MaterialIcons name="published-with-changes" size={24} color="black" />}
                         size={32}
                         isArrow={false}
-                        onPress={() => { handleRegenerateStyleBoard("all") }} />
+                        onPress={() => { handleRegenerateStyleBoard("all"); }} />
                 </View>
             </GorhomBottomSheet >
-
-            {/* <ConfirmationModal
-                showModal={showConfirmationModal}
-                setShowModal={setShowConfirmationModal}
-                title={
-                    confirmAction === "delete"
-                        ? `Delete ${styleboard.title}?`
-                        : "Save Room Type Changes"
-                }
-                text={
-                    confirmAction === "delete"
-                        ? "Your photos won't be deleted and will stay in your library."
-                        : "Are you sure you want to update the room types?"
-                }
-                confirmIcon={
-                    confirmAction === "delete"
-                        ? <FontAwesome name="trash-o" size={20} color="black" />
-                        : <FontAwesome name="check" size={20} color="black" />
-                }
-                confirmLabel={
-                    confirmAction === "delete" ? "Delete" : "Save"
-                }
-                onConfirm={() => {
-                    if (confirmAction === "delete") {
-                        deleteStyleBoard({ vbId: styleboard.id });
-                        router.back()
-                        console.log("Style board deleted");
-                    }
-
-                    if (confirmAction === "saveRoomType") {
-                        updateRoomType({
-                            id: styleboard.id,
-                            selectedRoomTypeIds: roomTypeIds,
-                        });
-                        setIsChangeRoomType(false);
-                    }
-                }}
-            /> */}
         </>
     );
 };

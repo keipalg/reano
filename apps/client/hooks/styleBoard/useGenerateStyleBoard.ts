@@ -22,7 +22,11 @@ const useRegenerateStyleBoard = () => {
     const token = useAuthStore((state) => state.token);
     const queryClient = useQueryClient();
 
-    return useMutation({
+    const {
+        mutateAsync: regenerateStyleBoard,
+        isPending,
+        isError,
+    } = useMutation({
         mutationFn: async ({
             id,
             type,
@@ -51,6 +55,12 @@ const useRegenerateStyleBoard = () => {
             return data;
         },
     });
+
+    return {
+        regenerateStyleBoard,
+        isPending,
+        isError,
+    };
 };
 
 export default useRegenerateStyleBoard;
