@@ -6,7 +6,7 @@ import { useGenerateMasks } from "@/hooks/recolouring/useGenerateMasks";
 import { useSuggestColors } from "@/hooks/recolouring/useSuggestColors";
 import { useRecolouringStore } from "@/store/recolouringStore";
 import { Image } from "expo-image";
-import * as FileSystem from "expo-file-system";
+import * as FileSystem from "expo-file-system/legacy";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { ActivityIndicator, View } from "react-native";

@@ -12,6 +12,7 @@ export type Surface = "wall" | "floor";
 type RecolouringState = {
     imageUri: string | null;
     imageMimeType: string | null;
+    sceneId: string | null;
     masks: Masks | null;
     isMaskPending: boolean;
     suggestedColors: string[] | null;
@@ -26,6 +27,7 @@ type RecolouringState = {
     enhancedImages: Record<string, { url: string; tempPath: string }>;
     setImageUri: (uri: string) => void;
     setImageMimeType: (mimeType: string) => void;
+    setSceneId: (sceneId: string | null) => void;
     setMasks: (masks: Masks) => void;
     setIsMasksPending: (pending: boolean) => void;
     setIsSuggestColorsPending: (pending: boolean) => void;
@@ -46,6 +48,7 @@ type RecolouringState = {
 export const useRecolouringStore = create<RecolouringState>()((set) => ({
     imageUri: null,
     imageMimeType: null,
+    sceneId: null,
     masks: null,
     isMaskPending: false,
     suggestedColors: null,
@@ -58,6 +61,7 @@ export const useRecolouringStore = create<RecolouringState>()((set) => ({
     setIsMasksPending: (pending) => set({ isMaskPending: pending }),
     setImageUri: (uri) => set({ imageUri: uri }),
     setImageMimeType: (mimeType) => set({ imageMimeType: mimeType }),
+    setSceneId: (sceneId) => set({ sceneId }),
     setMasks: (masks) => set({ masks }),
     setIsSuggestColorsPending: (pending) =>
         set({ isSuggestColorsPending: pending }),
@@ -86,6 +90,7 @@ export const useRecolouringStore = create<RecolouringState>()((set) => ({
         set({
             imageUri: null,
             imageMimeType: null,
+            sceneId: null,
             masks: null,
             isMaskPending: false,
             suggestedColors: null,
