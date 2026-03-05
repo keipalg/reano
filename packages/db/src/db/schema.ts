@@ -30,6 +30,7 @@ export const userTable = pgTable("user", {
     name: text("name").notNull(),
     email: text("email").notNull(),
     priceRangePreference: text("price_range_preference").notNull(),
+    image: text("image"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at")
         .defaultNow()
