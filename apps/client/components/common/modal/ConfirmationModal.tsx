@@ -3,22 +3,19 @@ import {
     ModalBackdrop,
     ModalContent,
     ModalHeader,
-    ModalCloseButton,
     ModalBody,
     ModalFooter,
-} from '@/components/ui/modal';
-import { Heading } from '@/components/ui/heading';
-import { Icon, CloseIcon } from '@/components/ui/icon';
-import { Text } from '@/components/ui/text';
-import { Button, ButtonText } from '@/components/ui/button';
-import { View } from 'react-native';
+} from "@/components/ui/modal";
+import PrimaryButton from "@/components/common/button/PrimaryButton";
+import SecondaryButton from "@/components/common/button/SecondaryButton";
+import { Heading } from "@/components/ui/heading";
+import { Text } from "@/components/ui/text";
 
 export type ConfirmationModalProps = {
     showModal: boolean;
     setShowModal: (show: boolean) => void;
     title: string;
-    text: string;
-    confirmIcon?: React.ReactNode;
+    text?: string;
     confirmLabel?: string;
     onConfirm: () => void;
     cancelLabel?: string;
@@ -31,7 +28,6 @@ const ConfirmationModal = ({
     setShowModal,
     title,
     text,
-    confirmIcon,
     confirmLabel = "Save",
     onConfirm,
     cancelLabel = "Cancel",
@@ -47,54 +43,43 @@ const ConfirmationModal = ({
             size="md"
         >
             <ModalBackdrop />
-            <ModalContent>
+            <ModalContent className="rounded-xl p-8">
                 <ModalHeader>
-                    <Heading size="lg">{title}</Heading>
-                    <ModalCloseButton>
-                        <Icon as={CloseIcon} />
-                    </ModalCloseButton>
+                    <Heading className="font-body text-reano-h2 text-center w-full">
+                        {title}
+                    </Heading>
                 </ModalHeader>
                 <ModalBody>
-                    <Text>{text}</Text>
+                    {text && (
+                        <Text className="font-body text-reano-body-secondary-regular text-center">
+                            {text}
+                        </Text>
+                    )}
                     {children}
                 </ModalBody>
                 <ModalFooter className="flex-row gap-2">
-                    <View className="flex-1">
-                        <Button
-                            variant="outline"
-                            action="secondary"
-                            className="w-full rounded-xl border-gray-400"
-                            onPress={() => {
-                                onCancel?.();
-                                setShowModal(false);
-                            }}
-                        >
-                            <ButtonText className="text-black text-center">
-                                {cancelLabel}
-                            </ButtonText>
-                        </Button>
-                    </View>
-
-                    <View className="flex-1">
-                        <Button
-                            className="w-full bg-gray-300 rounded-xl"
-                            onPress={() => {
-                                onConfirm();
-                                setShowModal(false);
-                            }}
-                        >
-                            <View className="flex-row items-center justify-center">
-                                {confirmIcon}
-                                <ButtonText className="text-black ml-2">
-                                    {confirmLabel}
-                                </ButtonText>
-                            </View>
-                        </Button>
-                    </View>
+                    <SecondaryButton
+                        className="flex-1 h-14"
+                        onPress={() => {
+                            onCancel?.();
+                            setShowModal(false);
+                        }}
+                    >
+                        {cancelLabel}
+                    </SecondaryButton>
+                    <PrimaryButton
+                        className="flex-1 h-14"
+                        onPress={() => {
+                            onConfirm();
+                            setShowModal(false);
+                        }}
+                    >
+                        {confirmLabel}
+                    </PrimaryButton>
                 </ModalFooter>
             </ModalContent>
         </Modal>
-    )
+    );
 };
 
 export default ConfirmationModal;

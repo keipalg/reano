@@ -11,10 +11,22 @@ export type ThumbnailCardProps = {
     onLongPress?: () => void;
 };
 
-const ThumbnailCard = ({ imageUrl, title, onPress, onLongPress }: ThumbnailCardProps) => {
+const ThumbnailCard = ({
+    imageUrl,
+    title,
+    onPress,
+    onLongPress,
+}: ThumbnailCardProps) => {
     return (
-        <Pressable onPress={onPress} onLongPress={onLongPress} className="w-full">
-            <Box className="w-full aspect-square bg-gray-200 rounded-md relative">
+        <Pressable
+            onPress={onPress}
+            onLongPress={onLongPress}
+            className="w-full"
+        >
+            <Box
+                className="w-full bg-gray-200 rounded-xl overflow-hidden relative"
+                style={{ aspectRatio: 98 / 111 }}
+            >
                 <Image
                     source={
                         imageUrl

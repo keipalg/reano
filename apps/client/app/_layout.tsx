@@ -77,6 +77,18 @@ export default function RootLayout() {
                                 options={{ headerShown: false }}
                             />
                             <Stack.Screen
+                                name="recolouring/preview"
+                                options={{ headerShown: false }}
+                            />
+                            <Stack.Screen
+                                name="recolouring/select-surface"
+                                options={{ headerShown: false }}
+                            />
+                            <Stack.Screen
+                                name="recolouring/apply-color"
+                                options={{ headerShown: false }}
+                            />
+                            <Stack.Screen
                                 name="gallery/recolour/index"
                                 options={{ headerShown: false }}
                             />

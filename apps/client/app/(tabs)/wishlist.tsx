@@ -9,7 +9,7 @@ import BackButton from "@/components/common/button/BackButton";
 import StyleBoardTopTab from "@/components/styleBoard/StyleBoardTopTab";
 import WishlistTotalBar from "@/components/wishlist/WishlistTotalBar";
 import { Spinner } from "@/components/ui/spinner";
-import WishlistEmptyState from "@/components/wishlist/WishlistEmptyState";
+import EmptyState from "@/components/common/EmptyState";
 import WishlistItemList from "@/components/wishlist/WishlistItemList";
 import { useWishlist } from "@/hooks/wishlist/useWishlist";
 
@@ -28,7 +28,10 @@ export default function WishList() {
     } = useWishlist();
 
     return (
-        <SafeAreaView className="flex-1" edges={["left", "right"]}>
+        <SafeAreaView
+            className="flex-1 bg-reano-neutral-0"
+            edges={["left", "right"]}
+        >
             <BackButton />
 
             <View style={{ paddingTop: top + 68 }} className="flex-1">
@@ -37,10 +40,12 @@ export default function WishList() {
                         <Spinner size="large" />
                     </View>
                 ) : isEmpty ? (
-                    <WishlistEmptyState
-                        title="Make a Wishlist"
-                        description="Items will appear here after you select furniture for purchase in the AR screen."
-                    />
+                    <View className="px-5 pt-4">
+                        <EmptyState
+                            title="Make a Wishlist"
+                            description="Items will appear here after you select furniture for purchase in the AR screen."
+                        />
+                    </View>
                 ) : (
                     <Tab.Navigator
                         tabBar={(props) => (
@@ -49,7 +54,10 @@ export default function WishList() {
                             </View>
                         )}
                         // Disabled because each card has its own swipe actions that conflict with the tab swipe gesture
-                        screenOptions={{ swipeEnabled: false }}
+                        screenOptions={{
+                            swipeEnabled: false,
+                            sceneStyle: { backgroundColor: "#ffffff" },
+                        }}
                     >
                         <Tab.Screen name="Wish List">
                             {() => (

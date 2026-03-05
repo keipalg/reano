@@ -1,5 +1,5 @@
-import BackButton from "@/components/common/button/BackButton";
 import ColorPickerModal from "@/components/common/colorpicker/ColorPickerModal";
+import ConfirmationModal from "@/components/common/modal/ConfirmationModal";
 import PalettePickerSheet from "@/components/recolouring/PalettePickerSheet";
 import RecolouringCanvas from "@/components/recolouring/RecolouringCanvas";
 import RecolouringColorBar from "@/components/recolouring/RecolouringColorBar";
@@ -7,16 +7,27 @@ import RecolouringToolbar from "@/components/recolouring/RecolouringToolbar";
 import { useEnhanceImage } from "@/hooks/recolouring/useEnhanceImage";
 import { useSaveRecolouredImage } from "@/hooks/recolouring/useSaveRecolouredImage";
 import { DEFAULT_COLOR, useRecolouringStore } from "@/store/recolouringStore";
+import { Ionicons } from "@expo/vector-icons";
 import GorhomBottomSheet from "@gorhom/bottom-sheet";
+import { useRouter } from "expo-router";
 import { useRef, useState } from "react";
-import { StyleSheet, View, useWindowDimensions } from "react-native";
+import {
+    StyleSheet,
+    TouchableOpacity,
+    View,
+    useWindowDimensions,
+} from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function ApplyScreen() {
+    const router = useRouter();
+    const { top, bottom } = useSafeAreaInsets();
     const { width, height } = useWindowDimensions();
     // TODO: when isPreviewMode is true, hide BackButton, RecolouringColorBar,
     // and the wand buttons in RecolouringToolbar.
     const [isPreviewMode, setIsPreviewMode] = useState(false);
     const [pickerVisible, setPickerVisible] = useState(false);
+    const [exitModalVisible, setExitModalVisible] = useState(false);
 
     // TODO: use isError to show an error state when polishing fails.
     const { enhanceImage, isPending: isEnhancePending } = useEnhanceImage();
@@ -51,8 +62,8 @@ export default function ApplyScreen() {
     const colorBeforePickerRef = useRef(selectedColor ?? DEFAULT_COLOR);
 
     // Height of the ColorBar from the bottom of the content area:
-    // bar marginBottom (8) + bar height (64) + gap (16)
-    const colorBarHeight = 88;
+    // bottomInset + bar marginBottom (8) + bar height (64) + gap (16)
+    const colorBarHeight = bottom + 88;
 
     const activeMask = selectedSurface
         ? (masks?.[selectedSurface] ?? null)
@@ -85,8 +96,21 @@ export default function ApplyScreen() {
                 />
             )}
 
-            {/* Back button — top left */}
-            <BackButton />
+            <TouchableOpacity
+                style={[styles.backButton, { top: top + 16 }]}
+                onPress={() => setExitModalVisible(true)}
+            >
+                <Ionicons name="chevron-back" size={24} color="#fff" />
+            </TouchableOpacity>
+
+            <ConfirmationModal
+                showModal={exitModalVisible}
+                setShowModal={setExitModalVisible}
+                title="Reselect your image?"
+                cancelLabel="Cancel"
+                confirmLabel="Confirm"
+                onConfirm={() => router.navigate("/recolouring")}
+            />
 
             {/* Icon buttons — top right */}
             <RecolouringToolbar
@@ -153,6 +177,7 @@ export default function ApplyScreen() {
             {/* Floating color bar — bottom, rendered last so it's always on top */}
             <RecolouringColorBar
                 isPending={isSuggestColorsPending}
+                bottomInset={bottom}
                 onOpenPicker={() => {
                     colorBeforePickerRef.current =
                         selectedColor ?? DEFAULT_COLOR;
@@ -171,5 +196,16 @@ const styles = StyleSheet.create({
         flex: 1,
         // Black background to prevent white flashes during image loading and mask processing.
         backgroundColor: "#000",
+    },
+    backButton: {
+        position: "absolute",
+        left: 16,
+        width: 40,
+        height: 40,
+        borderRadius: 20,
+        backgroundColor: "rgba(0,0,0,0.4)",
+        alignItems: "center",
+        justifyContent: "center",
+        zIndex: 10,
     },
 });
