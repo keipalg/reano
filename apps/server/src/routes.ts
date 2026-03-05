@@ -11,6 +11,7 @@ import recolouredImagesRoute from "./features/recolouring/recolouredImagesRoute.
 import wishListRoute from "./features/wishList/wishListRoute.js";
 import roomTypeRoute from "./features/roomType/roomTypeRoute.js";
 import galleryRoute from "./features/gallery/galleryRoutes.js";
+import userRoutes from "./features/auth/userRoutes.js";
 
 export const app = new Hono()
     .use(cors())
@@ -30,6 +31,7 @@ export const app = new Hono()
     .route("/api/recolouring", recolouringRoute)
     .route("/api/visionboard", vbRoutes)
     .route("/api/wishlist", wishListRoute)
-    .route("/api/roomType", roomTypeRoute);
+    .route("/api/roomType", roomTypeRoute)
+    .route("/api/user", userRoutes);
 
 export type AppType = typeof app;

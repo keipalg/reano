@@ -42,6 +42,10 @@ export default function SignUp() {
             setPasswordError("All fields are required");
             throw new Error("All fields are required");
         }
+        if (password.length < 8) {
+            setPasswordError("Password must be at least 8 characters");
+            throw new Error("Password must be at least 8 characters");
+        }
         if (password !== verifyPassword) {
             setPasswordError("Passwords do not match");
             throw new Error("Passwords do not match");

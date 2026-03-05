@@ -32,6 +32,7 @@ interface AuthState {
     setAuth: (token: string | null, refreshToken?: string | null, user?: UserInfo) => Promise<void>;
     loadAuth: () => Promise<void>;
     logout: () => Promise<void>;
+    updateUser: (fields: Partial<Pick<NonNullable<UserInfo>, "name" | "email">>) => Promise<void>;
 }
 
 const isTokenExpired = (token: string): boolean => {
@@ -66,7 +67,7 @@ const refreshAccessToken = async (refreshToken: string): Promise<{ token: string
     }
 };
 
-export const useAuthStore = create<AuthState>((set) => ({
+export const useAuthStore = create<AuthState>((set, get) => ({
     isLoggedIn: false,
     token: null,
     refreshToken: null,
@@ -144,5 +145,13 @@ export const useAuthStore = create<AuthState>((set) => ({
         await secureStoreClient.delete(AUTH_REFRESH_TOKEN_KEY);
         await secureStoreClient.delete(AUTH_USER_KEY);
         set({ token: null, refreshToken: null, user: null, isLoggedIn: false, isLoading: false });
+    },
+
+    updateUser: async (fields) => {
+        const user = get().user;
+        if (!user) return;
+        const updatedUser = { ...user, ...fields };
+        await secureStoreClient.save(AUTH_USER_KEY, JSON.stringify(updatedUser));
+        set({ user: updatedUser });
     },
 }));

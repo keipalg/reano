@@ -2,9 +2,12 @@ import type { SvgProps } from "react-native-svg";
 
 import BackSvg from "@/assets/icons/back.svg";
 import BackActiveSvg from "@/assets/icons/back-active.svg";
+import CheckSvg from "@/assets/icons/Check.svg";
+import EditSvg from "@/assets/icons/edit.svg";
 import EmailSvg from "@/assets/icons/email.svg";
 import EyeOpenSvg from "@/assets/icons/eye-open.svg";
 import EyeCloseSvg from "@/assets/icons/eye-close.svg";
+import LogoutSvg from "@/assets/icons/logout.svg";
 import UserSvg from "@/assets/icons/user.svg";
 import UnlockSvg from "@/assets/icons/unlock.svg";
 import RightSvg from "@/assets/icons/right.svg";
@@ -20,9 +23,12 @@ import RightSvg from "@/assets/icons/right.svg";
 const REANO_ICONS = {
     back: BackSvg,
     "back-active": BackActiveSvg,
+    check: CheckSvg,
+    edit: EditSvg,
     email: EmailSvg,
     "eye-open": EyeOpenSvg,
     "eye-close": EyeCloseSvg,
+    logout: LogoutSvg,
     user: UserSvg,
     unlock: UnlockSvg,
     right: RightSvg,
