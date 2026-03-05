@@ -23,8 +23,6 @@ export default function ApplyScreen() {
     const router = useRouter();
     const { top, bottom } = useSafeAreaInsets();
     const { width, height } = useWindowDimensions();
-    // TODO: when isPreviewMode is true, hide BackButton, RecolouringColorBar,
-    // and the wand buttons in RecolouringToolbar.
     const [isPreviewMode, setIsPreviewMode] = useState(false);
     const [pickerVisible, setPickerVisible] = useState(false);
     const [exitModalVisible, setExitModalVisible] = useState(false);
@@ -96,12 +94,14 @@ export default function ApplyScreen() {
                 />
             )}
 
-            <TouchableOpacity
-                style={[styles.backButton, { top: top + 16 }]}
-                onPress={() => setExitModalVisible(true)}
-            >
-                <Ionicons name="chevron-back" size={24} color="#fff" />
-            </TouchableOpacity>
+            {!isPreviewMode && (
+                <TouchableOpacity
+                    style={[styles.backButton, { top: top + 16 }]}
+                    onPress={() => setExitModalVisible(true)}
+                >
+                    <Ionicons name="chevron-back" size={24} color="#fff" />
+                </TouchableOpacity>
+            )}
 
             <ConfirmationModal
                 showModal={exitModalVisible}
@@ -115,7 +115,14 @@ export default function ApplyScreen() {
             {/* Icon buttons — top right */}
             <RecolouringToolbar
                 isPreviewMode={isPreviewMode}
-                onTogglePreview={() => setIsPreviewMode((prev) => !prev)}
+                onTogglePreview={() => {
+                    if (!isPreviewMode) {
+                        // Close any open overlays before entering preview.
+                        setPickerVisible(false);
+                        paletteSheetRef.current?.close();
+                    }
+                    setIsPreviewMode((prev) => !prev);
+                }}
                 isEnhancePending={isEnhancePending}
                 isSavePending={isSavePending}
                 onPolish={
@@ -153,40 +160,48 @@ export default function ApplyScreen() {
                 }
             />
 
-            {/*
-             * ColorPickerModal renders before ColorBar in JSX so that ColorBar
-             * (rendered after) appears on top of the picker's backdrop.
-             */}
-            <ColorPickerModal
-                visible={pickerVisible}
-                initialColor={colorBeforePickerRef.current}
-                sheetStyle={{ bottom: colorBarHeight }}
-                onColorChange={(hex) => setSelectedColor(hex)}
-                onConfirm={(hex) => {
-                    const without = recentColors.filter((c) => c !== hex);
-                    setRecentColors([hex, ...without].slice(0, 5));
-                    addManualColor(hex);
-                    setPickerVisible(false);
-                }}
-                onDismiss={() => {
-                    setSelectedColor(colorBeforePickerRef.current);
-                    setPickerVisible(false);
-                }}
-            />
+            {!isPreviewMode && (
+                <>
+                    {/*
+                     * ColorPickerModal renders before ColorBar in JSX so that ColorBar
+                     * (rendered after) appears on top of the picker's backdrop.
+                     */}
+                    <ColorPickerModal
+                        visible={pickerVisible}
+                        initialColor={colorBeforePickerRef.current}
+                        sheetStyle={{ bottom: colorBarHeight }}
+                        onColorChange={(hex) => setSelectedColor(hex)}
+                        onConfirm={(hex) => {
+                            const without = recentColors.filter(
+                                (c) => c !== hex,
+                            );
+                            setRecentColors([hex, ...without].slice(0, 5));
+                            addManualColor(hex);
+                            setPickerVisible(false);
+                        }}
+                        onDismiss={() => {
+                            setSelectedColor(colorBeforePickerRef.current);
+                            setPickerVisible(false);
+                        }}
+                    />
 
-            {/* Floating color bar — bottom, rendered last so it's always on top */}
-            <RecolouringColorBar
-                isPending={isSuggestColorsPending}
-                bottomInset={bottom}
-                onOpenPicker={() => {
-                    colorBeforePickerRef.current =
-                        selectedColor ?? DEFAULT_COLOR;
-                    setPickerVisible(true);
-                }}
-                onOpenPalette={() => paletteSheetRef.current?.snapToIndex(0)}
-            />
+                    {/* Floating color bar — bottom, rendered last so it's always on top */}
+                    <RecolouringColorBar
+                        isPending={isSuggestColorsPending}
+                        bottomInset={bottom}
+                        onOpenPicker={() => {
+                            colorBeforePickerRef.current =
+                                selectedColor ?? DEFAULT_COLOR;
+                            setPickerVisible(true);
+                        }}
+                        onOpenPalette={() =>
+                            paletteSheetRef.current?.snapToIndex(0)
+                        }
+                    />
 
-            <PalettePickerSheet ref={paletteSheetRef} />
+                    <PalettePickerSheet ref={paletteSheetRef} />
+                </>
+            )}
         </View>
     );
 }

@@ -8,6 +8,16 @@ import EyeCloseSvg from "@/assets/icons/eye-close.svg";
 import UserSvg from "@/assets/icons/user.svg";
 import UnlockSvg from "@/assets/icons/unlock.svg";
 import RightSvg from "@/assets/icons/right.svg";
+import SaveSvg from "@/assets/icons/save.svg";
+import SaveActiveSvg from "@/assets/icons/save-active.svg";
+import PolishSvg from "@/assets/icons/polish.svg";
+import IrPaletteSvg from "@/assets/icons/ir-pallete.svg";
+import InfoSvg from "@/assets/icons/info.svg";
+import CheckSvg from "@/assets/icons/Check.svg";
+import EditSvg from "@/assets/icons/edit.svg";
+import LogoutSvg from "@/assets/icons/logout.svg";
+import HeartSvg from "@/assets/icons/heart.svg";
+import HeartActiveSvg from "@/assets/icons/heart-active.svg";
 
 // ----- Registry -----------------------------------------------------------------
 // To add a new icon:
@@ -26,6 +36,16 @@ const REANO_ICONS = {
     user: UserSvg,
     unlock: UnlockSvg,
     right: RightSvg,
+    save: SaveSvg,
+    "save-active": SaveActiveSvg,
+    polish: PolishSvg,
+    "ir-palette": IrPaletteSvg,
+    info: InfoSvg,
+    check: CheckSvg,
+    edit: EditSvg,
+    logout: LogoutSvg,
+    heart: HeartSvg,
+    "heart-active": HeartActiveSvg,
 } as const;
 
 // ----- Types & Component ----------------------------------------------
