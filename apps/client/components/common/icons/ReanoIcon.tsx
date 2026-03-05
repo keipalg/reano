@@ -1,0 +1,56 @@
+import type { SvgProps } from "react-native-svg";
+
+import BackSvg from "@/assets/icons/back.svg";
+import BackActiveSvg from "@/assets/icons/back-active.svg";
+import EmailSvg from "@/assets/icons/email.svg";
+import EyeOpenSvg from "@/assets/icons/eye-open.svg";
+import EyeCloseSvg from "@/assets/icons/eye-close.svg";
+import UserSvg from "@/assets/icons/user.svg";
+import UnlockSvg from "@/assets/icons/unlock.svg";
+import RightSvg from "@/assets/icons/right.svg";
+
+// ----- Registry -----------------------------------------------------------------
+// To add a new icon:
+//   1. Export the SVG from Figma → save to apps/client/assets/icons/<name>.svg
+//      (use kebab-case, e.g. "arrow-left.svg")
+//   2. Import it:  import ArrowLeftSvg from "@/assets/icons/arrow-left.svg";
+//   3. Add an entry:  "arrow-left": ArrowLeftSvg,
+//   4. Use it:  <ReanoIcon name="arrow-left" size={24} />
+
+const REANO_ICONS = {
+    back: BackSvg,
+    "back-active": BackActiveSvg,
+    email: EmailSvg,
+    "eye-open": EyeOpenSvg,
+    "eye-close": EyeCloseSvg,
+    user: UserSvg,
+    unlock: UnlockSvg,
+    right: RightSvg,
+} as const;
+
+// ----- Types & Component ----------------------------------------------
+
+export type ReanoIconName = keyof typeof REANO_ICONS;
+
+interface ReanoIconProps extends SvgProps {
+    name: ReanoIconName;
+    // Shorthand for equal width & height. Overridden by explicit width/height props.
+    size?: number;
+}
+
+export function ReanoIcon({
+    name,
+    size = 24,
+    width,
+    height,
+    ...props
+}: ReanoIconProps) {
+    const IconComponent = REANO_ICONS[name];
+    return (
+        <IconComponent
+            width={width ?? size}
+            height={height ?? size}
+            {...props}
+        />
+    );
+}
