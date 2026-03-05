@@ -218,7 +218,11 @@ const ARArea = () => {
         });
     };
 
-    const onRotate = (itemId: string, rotateState: number, rotationFactor: number) => {
+    const onRotate = (
+        itemId: string,
+        rotateState: number,
+        rotationFactor: number,
+    ) => {
         setModelRotations((prev) => {
             const next = new Map(prev);
             const current = next.get(itemId) || [0, 0, 0];
@@ -226,8 +230,13 @@ const ARArea = () => {
             if (rotateState === 1) {
                 startRotations.current.set(itemId, current[1]);
             } else if (rotateState === 2) {
-                const startRotation = startRotations.current.get(itemId) ?? current[1];
-                next.set(itemId, [current[0], startRotation + rotationFactor, current[2]]);
+                const startRotation =
+                    startRotations.current.get(itemId) ?? current[1];
+                next.set(itemId, [
+                    current[0],
+                    startRotation + rotationFactor,
+                    current[2],
+                ]);
             }
 
             return next;
@@ -301,7 +310,7 @@ const ARArea = () => {
                             <Viro3DObject
                                 source={getModelSource(loaded?.uri ?? null)}
                                 type="GLB"
-                                scale={[1, 1, 1]}
+                                scale={[item.scale, item.scale, item.scale]}
                             />
                         )}
                     </ViroNode>

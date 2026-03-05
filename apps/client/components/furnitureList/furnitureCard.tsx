@@ -91,6 +91,7 @@ export default function FurnitureCard({ item }: { item: FurnitureItem }) {
             modelId: item.object_3d.id,
             skuId: item.sku.id,
             path: item.object_3d.path,
+            scale: item.object_3d.scale,
             position: [0, 0, 0],
             rotation: [0, 0, 0],
         };

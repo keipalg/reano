@@ -38,7 +38,9 @@ export default function FurnitureDetailScreen() {
     const setSelectedItem = useFurnitureStore((state) => state.setSelectedItem);
     const token = useAuthStore((state) => state.token);
     const addFurniture = useARFurnitureStore((state) => state.addFurniture);
-    const removeFurniture = useARFurnitureStore((state) => state.removeFurniture);
+    const removeFurniture = useARFurnitureStore(
+        (state) => state.removeFurniture,
+    );
     const placedItems = useARFurnitureStore((state) => state.placedItems);
     const carouselRef = useRef<ScrollView>(null);
     const [activeImageIndex, setActiveImageIndex] = useState(0);
@@ -128,6 +130,7 @@ export default function FurnitureDetailScreen() {
         const modelInfo: FurnitureModel = {
             modelId: item.object_3d.id,
             skuId: item.sku.id,
+            scale: item.object_3d.scale,
             path: item.object_3d.path,
             position: [0, 0, 0],
             rotation: [0, 0, 0],

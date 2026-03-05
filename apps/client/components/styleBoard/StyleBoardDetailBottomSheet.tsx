@@ -210,10 +210,9 @@ const StyleBoardDetailBottomSheet = ({
                                         params: {
                                             isNew: "false",
                                             id: styleboard.id,
-                                        }
+                                        },
                                     });
-                                }
-                                }
+                                }}
                             />
                             {!currentSelectedRoomType && (
                                 <IconButtonWithText
@@ -271,17 +270,17 @@ const StyleBoardDetailBottomSheet = ({
                     confirmAction === "delete"
                         ? `Delete ${styleboard.title}?`
                         : confirmAction === "viewInAR"
-                            ? "View in AR"
-                            : "Save Room Type Changes"
+                          ? "View in AR"
+                          : "Save Room Type Changes"
                 }
                 text={
                     confirmAction === "delete"
                         ? "Your photos won't be deleted and will stay in your library."
                         : confirmAction === "viewInAR"
-                            ? isARConfirmOnly
-                                ? `You're about to design your ${confirmOnlyRoomTypeName}.`
-                                : "Choose the room you'd like to design in AR."
-                            : "Are you sure you want to update the room types?"
+                          ? isARConfirmOnly
+                              ? `You're about to design your ${confirmOnlyRoomTypeName}.`
+                              : "Choose the room you'd like to design in AR."
+                          : "Are you sure you want to update the room types?"
                 }
                 confirmIcon={
                     confirmAction === "delete" ? (
@@ -300,8 +299,8 @@ const StyleBoardDetailBottomSheet = ({
                     confirmAction === "delete"
                         ? "Delete"
                         : confirmAction === "viewInAR"
-                            ? "Continue to AR"
-                            : "Save"
+                          ? "Continue to AR"
+                          : "Save"
                 }
                 onConfirm={() => {
                     if (confirmAction === "delete") {
@@ -356,7 +355,7 @@ const StyleBoardDetailBottomSheet = ({
                             }
                         }
                         setSelectedVisionBoardId(styleboard.id);
-                        router.push("/ar");
+                        router.push(`/ar?vbId=${styleboard.id}`);
                     }
                 }}
             >

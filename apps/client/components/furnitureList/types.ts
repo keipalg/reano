@@ -57,6 +57,7 @@ export type FurnitureItem = {
         id: string;
         skuId: string;
         path: string;
+        scale: number;
         createdAt: string;
         updatedAt: string;
     } | null;

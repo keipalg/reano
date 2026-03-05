@@ -284,6 +284,7 @@ export const object3DTable = pgTable("object_3d", {
         .notNull()
         .references(() => skuTable.id),
     path: text("path").notNull(),
+    scale: real("scale").notNull().default(1.0),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at")
         .defaultNow()
