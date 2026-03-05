@@ -16,6 +16,7 @@ import {
 import type { FurnitureItem } from "./types";
 import { useARFurnitureStore } from "@/store/arStore";
 import { FurnitureModel } from "../ar/atTypes";
+import { getArModelTypes } from "../ar/arModelTypes";
 
 export default function FurnitureCard({ item }: { item: FurnitureItem }) {
     const addFurniture = useARFurnitureStore((state) => state.addFurniture);
@@ -89,6 +90,7 @@ export default function FurnitureCard({ item }: { item: FurnitureItem }) {
 
         const modelInfo: FurnitureModel = {
             modelId: item.object_3d.id,
+            modelType: getArModelTypes(item.object_3d.path),
             skuId: item.sku.id,
             path: item.object_3d.path,
             scale: item.object_3d.scale,
