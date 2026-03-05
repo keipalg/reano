@@ -1,8 +1,20 @@
-const { getDefaultConfig } = require('expo/metro-config');
-const { withNativeWind } = require('nativewind/metro');
+const { getDefaultConfig } = require("expo/metro-config");
+const { withNativeWind } = require("nativewind/metro");
 
 const config = getDefaultConfig(__dirname);
+const { transformer, resolver } = config;
 
-config.resolver.assetExts.push('gltf', 'glb', 'bin', 'obj', 'mtl');
+config.transformer = {
+    ...transformer,
+    babelTransformerPath: require.resolve("react-native-svg-transformer/expo"),
+};
 
-module.exports = withNativeWind(config, { input: './global.css' });
+config.resolver = {
+    ...resolver,
+    assetExts: resolver.assetExts
+        .filter((ext) => ext !== "svg")
+        .concat(["gltf", "glb", "bin", "obj", "mtl"]),
+    sourceExts: [...resolver.sourceExts, "svg"],
+};
+
+module.exports = withNativeWind(config, { input: "./global.css" });
