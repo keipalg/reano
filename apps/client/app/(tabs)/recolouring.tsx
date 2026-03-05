@@ -6,6 +6,7 @@ import { Box } from "@/components/ui/box";
 import { HStack } from "@/components/ui/hstack";
 import { Heading } from "@/components/ui/heading";
 import { Text } from "@/components/ui/text";
+import { useArScreenshots } from "@/hooks/recolouring/useArScreenshots";
 import { useRecolouredImages } from "@/hooks/recolouring/useRecolouredImages";
 import { useRecolouringStore } from "@/store/recolouringStore";
 import * as ImagePicker from "expo-image-picker";
@@ -20,12 +21,31 @@ export default function RecolouringScreen() {
     const setImageMimeType = useRecolouringStore(
         (state) => state.setImageMimeType,
     );
-    const { recolouredImages, isLoading, error } = useRecolouredImages();
+    const setSceneId = useRecolouringStore((state) => state.setSceneId);
+    const {
+        recolouredImages,
+        isLoading: isLoadingRecoloured,
+        error: recolouredError,
+    } = useRecolouredImages();
+    const {
+        screenshots,
+        isLoading: isLoadingScreenshots,
+        error: screenshotsError,
+    } = useArScreenshots();
 
-    // TODO: incorporate AR scene images (separate story)
-    const gridItems: ThumbnailCardProps[] = useMemo(
-        () =>
-            recolouredImages.map(({ record, url }) => ({
+    const isLoading = isLoadingRecoloured || isLoadingScreenshots;
+    const error = recolouredError ?? screenshotsError;
+
+    type GridSource =
+        | { kind: "recoloured"; index: number }
+        | { kind: "screenshot"; index: number };
+
+    const { gridItems, gridSources } = useMemo(() => {
+        const items: ThumbnailCardProps[] = [];
+        const sources: GridSource[] = [];
+
+        recolouredImages.forEach(({ record, url }, i) => {
+            items.push({
                 imageUrl: url,
                 title:
                     [
@@ -37,15 +57,36 @@ export default function RecolouringScreen() {
                     ]
                         .filter(Boolean)
                         .join(" ") || "Recoloured",
-            })),
-        [recolouredImages],
-    );
+            });
+            sources.push({ kind: "recoloured", index: i });
+        });
+
+        screenshots.forEach((ss, i) => {
+            items.push({
+                imageUrl: ss.url ?? undefined,
+                title: ss.sceneTitle ?? "Untitled Scene",
+            });
+            sources.push({ kind: "screenshot", index: i });
+        });
+
+        return { gridItems: items, gridSources: sources };
+    }, [recolouredImages, screenshots]);
 
     function handleGalleryImagePress(index: number) {
-        const img = recolouredImages[index];
-        if (!img.url) return;
-        setImageUri(img.url);
-        setImageMimeType("image/jpeg");
+        const source = gridSources[index];
+        if (source.kind === "recoloured") {
+            const img = recolouredImages[source.index];
+            if (!img.url) return;
+            setImageUri(img.url);
+            setImageMimeType("image/jpeg");
+            setSceneId(img.record.sceneId ?? null);
+        } else {
+            const ss = screenshots[source.index];
+            if (!ss.url) return;
+            setImageUri(ss.url);
+            setImageMimeType("image/png");
+            setSceneId(ss.sceneId ?? null);
+        }
         router.push("/recolouring/preview");
     }
 

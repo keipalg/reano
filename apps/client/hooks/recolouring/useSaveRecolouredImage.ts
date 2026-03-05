@@ -1,5 +1,5 @@
 import { useAuthStore } from "@/store/authStore";
-import type { Surface } from "@/store/recolouringStore";
+import { useRecolouringStore, type Surface } from "@/store/recolouringStore";
 import createClient from "@/utils/honoClient";
 import { Skia } from "@shopify/react-native-skia";
 import { useMutation } from "@tanstack/react-query";
@@ -94,6 +94,7 @@ async function flattenOverlay(
 
 export function useSaveRecolouredImage() {
     const token = useAuthStore((state) => state.token);
+    const sceneId = useRecolouringStore((state) => state.sceneId);
 
     const {
         mutate: saveRecolouredImage,
@@ -117,6 +118,7 @@ export function useSaveRecolouredImage() {
                         tempPath: enhancedTempPath,
                         hexCode: colorHex,
                         area,
+                        ...(sceneId ? { sceneId } : {}),
                     },
                 });
                 if (!res.ok)
@@ -142,6 +144,7 @@ export function useSaveRecolouredImage() {
                         } as unknown as File,
                         hexCode: colorHex,
                         area,
+                        ...(sceneId ? { sceneId } : {}),
                     },
                 });
                 if (!res.ok)
