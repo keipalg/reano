@@ -9,6 +9,8 @@ import { Text } from "@/components/ui/text";
 import { useArScreenshots } from "@/hooks/recolouring/useArScreenshots";
 import { useRecolouredImages } from "@/hooks/recolouring/useRecolouredImages";
 import { useRecolouringStore } from "@/store/recolouringStore";
+import * as FileSystem from "expo-file-system/legacy";
+import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import * as ImagePicker from "expo-image-picker";
 import { useRouter } from "expo-router";
 import { useMemo } from "react";
@@ -93,15 +95,38 @@ export default function RecolouringScreen() {
     async function handlePickFromDevice() {
         const result = await ImagePicker.launchImageLibraryAsync({
             mediaTypes: ["images"],
-            quality: 0.8,
             allowsEditing: false,
         });
 
         if (result.canceled) return;
 
         const asset = result.assets[0];
-        setImageUri(asset.uri);
-        setImageMimeType(asset.mimeType ?? "image/jpeg");
+        const MAX = 1920;
+        const resizeBy =
+            asset.width >= asset.height ? { width: MAX } : { height: MAX };
+        const imageRef = await ImageManipulator.manipulate(asset.uri)
+            .resize(resizeBy)
+            .renderAsync();
+        const manipulated = await imageRef.saveAsync({
+            compress: 0.8,
+            format: SaveFormat.JPEG,
+        });
+        // Copy to a plain cache path so Skia's useImage can load it.
+        // ImageManipulator saves to a URL-encoded subdirectory (e.g. %40app-name)
+        // which expo-image decodes natively but Skia's file loader cannot resolve.
+        const dest = `${FileSystem.cacheDirectory}recolour_${Date.now()}.jpg`;
+        await FileSystem.copyAsync({ from: manipulated.uri, to: dest });
+        const oldKb = asset.fileSize ? (asset.fileSize / 1024).toFixed(1) : "?";
+        const compressedInfo = await FileSystem.getInfoAsync(dest);
+        const newKb = compressedInfo.exists
+            ? (compressedInfo.size / 1024).toFixed(1)
+            : "?";
+        console.log(
+            `[RecolouringScreen] Compressed image from ${asset.width}x${asset.height} to ${manipulated.width}x${manipulated.height}` +
+                ` (old size: ${oldKb} KB, new size: ${newKb} KB)`,
+        );
+        setImageUri(dest);
+        setImageMimeType("image/jpeg");
         router.push("/recolouring/preview");
     }
 

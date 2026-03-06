@@ -1,13 +1,20 @@
 import { createStorage, type IStorageProvider } from "@reano/storage";
 import { toFile } from "openai";
 import sharp from "sharp";
-import { RECOLOURING_TEMP_DIR, SIGNED_URL_EXPIRY_SECONDS } from "../../constants/fileConstants.js";
+import {
+    RECOLOURING_TEMP_DIR,
+    SIGNED_URL_EXPIRY_SECONDS,
+} from "../../constants/fileConstants.js";
 import {
     COLOR_SUGGESTION_COUNT,
     OPENAI_OUTPUT_SIZE,
     SEGMENTATION_LABELS,
 } from "../../constants/recolouringConstants.js";
-import { openai, OPENAI_IMAGE_EDIT_MODEL, OPENAI_VISION_MODEL } from "../../util/openai.js";
+import {
+    openai,
+    OPENAI_IMAGE_EDIT_MODEL,
+    OPENAI_VISION_MODEL,
+} from "../../util/openai.js";
 import { replicate, SEGFORMER_MODEL } from "../../util/replicate.js";
 import { RecolouringError } from "./recolouringError.js";
 
@@ -48,9 +55,13 @@ export class RecolouringService {
             "[RecolouringService] Generating mask with Replicate API...",
         );
         try {
+            const segStart = Date.now();
             const output = (await replicate.run(SEGFORMER_MODEL, {
                 input: { image: imageUri },
             })) as Array<MaskResult>;
+            console.log(
+                `[RecolouringService] Segmentation completed in ${((Date.now() - segStart) / 1000).toFixed(2)}s`,
+            );
             return output;
         } catch (error: unknown) {
             console.error(
@@ -87,8 +98,12 @@ export class RecolouringService {
         );
         const segments = await this.runSegmentation(imageUri);
 
-        const wall = segments.find((s) => s.label === SEGMENTATION_LABELS.WALL)?.mask ?? null;
-        const floor = segments.find((s) => s.label === SEGMENTATION_LABELS.FLOOR)?.mask ?? null;
+        const wall =
+            segments.find((s) => s.label === SEGMENTATION_LABELS.WALL)?.mask ??
+            null;
+        const floor =
+            segments.find((s) => s.label === SEGMENTATION_LABELS.FLOOR)?.mask ??
+            null;
 
         if (!wall && !floor) {
             throw new RecolouringError(
@@ -132,12 +147,12 @@ export class RecolouringService {
             create: {
                 width: squareSize,
                 height: squareSize,
-                channels: 4,
-                background: { r: 255, g: 255, b: 255, alpha: 1 },
+                channels: 3,
+                background: { r: 255, g: 255, b: 255 },
             },
         })
             .composite([{ input: buffer, left: offsetX, top: offsetY }])
-            .png()
+            .jpeg({ quality: 90 })
             .toBuffer();
 
         return {
@@ -178,7 +193,7 @@ export class RecolouringService {
                 width: Math.round(originalWidth * scale),
                 height: Math.round(originalHeight * scale),
             })
-            .png()
+            .jpeg({ quality: 90 })
             .toBuffer();
     }
 
@@ -217,22 +232,25 @@ export class RecolouringService {
             originalHeight,
         } = await this.letterboxToSquare(rawBuffer);
 
-        const openaiFile = await toFile(squareBuffer, "image.png", {
-            type: "image/png",
+        const openaiFile = await toFile(squareBuffer, "image.jpg", {
+            type: "image/jpeg",
         });
 
         const prompt = [
             `Change the color of the ${area} to the color ${colorHex}.`,
-            `Do NOT change the ${area === "wall" ? "floor" : "wall"}, ceilings, bed, windows, doors, chairs, tables, decorations, or any other parts of the image.`,
-            `All parts except from the ${area} color must remain exactly the same.`,
-            `Do NOT alter any details that are not related to the color change.`,
+            `Do NOT change anything else in the image except for the ${area}`,
         ].join(" ");
 
         console.log("[RecolouringService] Sending prompt to OpenAI:", prompt);
 
+        const enhanceStart = Date.now();
         const result = await openai.images.edit({
             model: OPENAI_IMAGE_EDIT_MODEL,
             image: openaiFile,
+            size: "1024x1024",
+            quality: "low",
+            output_format: "jpeg",
+            output_compression: 100,
             prompt,
         });
 
@@ -251,9 +269,9 @@ export class RecolouringService {
             originalHeight,
         );
 
-        const tempPath = `${RECOLOURING_TEMP_DIR}/${userId}/${Date.now()}.png`;
+        const tempPath = `${RECOLOURING_TEMP_DIR}/${userId}/${Date.now()}.jpg`;
         await this.storage.upload(tempPath, croppedBuffer, {
-            contentType: "image/png",
+            contentType: "image/jpeg",
         });
 
         const url = await this.storage.getSignedUrl?.(tempPath, {
@@ -265,6 +283,9 @@ export class RecolouringService {
             );
         }
 
+        console.log(
+            `[RecolouringService] Image enhancement completed in ${((Date.now() - enhanceStart) / 1000).toFixed(2)}s`,
+        );
         console.log(
             "[RecolouringService] Successfully enhanced image",
             tempPath,
