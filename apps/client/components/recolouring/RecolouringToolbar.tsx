@@ -37,9 +37,9 @@ export default function RecolouringToolbar({
             {!isPreviewMode && (
                 <>
                     <Pressable
-                        className={`w-12 h-12 rounded-full bg-reano-neutral-30 items-center justify-center${!onSave ? " opacity-35" : ""}`}
+                        className={`w-12 h-12 rounded-full bg-reano-neutral-30 items-center justify-center${!onSave || isEnhancePending ? " opacity-35" : ""}`}
                         onPress={onSave}
-                        disabled={isSavePending || !onSave}
+                        disabled={isSavePending || isEnhancePending || !onSave}
                     >
                         {({ pressed }) =>
                             isSavePending ? (

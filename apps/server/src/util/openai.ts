@@ -6,4 +6,5 @@ export const openai = new OpenAI({
 });
 
 export const OPENAI_IMAGE_EDIT_MODEL = "gpt-image-1.5";
+// export const OPENAI_IMAGE_EDIT_MODEL = "gpt-4-turbo";
 export const OPENAI_VISION_MODEL = "gpt-4o";
