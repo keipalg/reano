@@ -31,20 +31,26 @@ export function SpotlightOverlay() {
 
     const isRich = Boolean(content.title);
 
+    const handleOverlayPress = () => {
+        options?.beforeHide?.();
+        hide();
+        options?.afterHide?.();
+    };
+
     // Rich tooltip: aligned with and same width as the target card
     // Simple tooltip: 228px wide, centered on target
     const tooltipLeft = measurements
         ? isRich
             ? measurements.x
             : Math.max(
-                  8,
-                  Math.min(
-                      measurements.x +
-                          measurements.width / 2 -
-                          SIMPLE_TOOLTIP_WIDTH / 2,
-                      screenWidth - SIMPLE_TOOLTIP_WIDTH - 8,
-                  ),
-              )
+                8,
+                Math.min(
+                    measurements.x +
+                    measurements.width / 2 -
+                    SIMPLE_TOOLTIP_WIDTH / 2,
+                    screenWidth - SIMPLE_TOOLTIP_WIDTH - 8,
+                ),
+            ) + (options?.offsetX ?? 0)
         : 0;
 
     const tooltipWidth = measurements
@@ -54,7 +60,7 @@ export function SpotlightOverlay() {
         : SIMPLE_TOOLTIP_WIDTH;
 
     const tooltipTop = measurements
-        ? measurements.y + measurements.height + SPOTLIGHT_PADDING + TOOLTIP_GAP
+        ? measurements.y + measurements.height + SPOTLIGHT_PADDING + TOOLTIP_GAP + (options?.offsetY ?? 0)
         : 0;
 
     return (
@@ -69,7 +75,7 @@ export function SpotlightOverlay() {
                     className="absolute inset-0"
                 >
                     {/* Dimmed backdrop with spotlight cutout — tap anywhere to dismiss */}
-                    <Pressable className="absolute inset-0" onPress={hide}>
+                    <Pressable className="absolute inset-0" onPress={handleOverlayPress}>
                         <Svg width={screenWidth} height={screenHeight}>
                             <Defs>
                                 <SvgMask id="spotlight-mask">
