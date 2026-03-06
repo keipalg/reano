@@ -1,7 +1,6 @@
 import {
     ActivityIndicator,
     Pressable,
-    StyleSheet,
     TouchableOpacity,
     View,
 } from "react-native";
@@ -28,17 +27,17 @@ export default function RecolouringToolbar({
     const { top } = useSafeAreaInsets();
 
     return (
-        <View style={[styles.container, { top: top + 16 }]}>
-            <TouchableOpacity style={styles.button} onPress={onTogglePreview}>
-                <ReanoIcon
-                    name={isPreviewMode ? "eye-close" : "eye-open"}
-                    size={22}
-                />
+        <View className="absolute right-8 gap-2 z-10" style={{ top: top + 16 }}>
+            <TouchableOpacity
+                className="w-12 h-12 rounded-full bg-reano-neutral-30 items-center justify-center"
+                onPress={onTogglePreview}
+            >
+                <ReanoIcon name={isPreviewMode ? "eye-close" : "eye-open"} />
             </TouchableOpacity>
             {!isPreviewMode && (
                 <>
                     <Pressable
-                        style={[styles.button, !onSave && styles.inactive]}
+                        className={`w-12 h-12 rounded-full bg-reano-neutral-30 items-center justify-center${!onSave ? " opacity-35" : ""}`}
                         onPress={onSave}
                         disabled={isSavePending || !onSave}
                     >
@@ -48,20 +47,19 @@ export default function RecolouringToolbar({
                             ) : (
                                 <ReanoIcon
                                     name={pressed ? "save-active" : "save"}
-                                    size={22}
                                 />
                             )
                         }
                     </Pressable>
                     <TouchableOpacity
-                        style={[styles.button, !onPolish && styles.inactive]}
+                        className={`w-12 h-12 rounded-full bg-reano-neutral-30 items-center justify-center${!onPolish ? " opacity-35" : ""}`}
                         onPress={onPolish}
                         disabled={isEnhancePending || !onPolish}
                     >
                         {isEnhancePending ? (
                             <ActivityIndicator size="small" color="#fff" />
                         ) : (
-                            <ReanoIcon name="polish" size={22} />
+                            <ReanoIcon name="polish" />
                         )}
                     </TouchableOpacity>
                 </>
@@ -69,23 +67,3 @@ export default function RecolouringToolbar({
         </View>
     );
 }
-
-const styles = StyleSheet.create({
-    container: {
-        position: "absolute",
-        right: 16,
-        gap: 8,
-        zIndex: 10,
-    },
-    button: {
-        width: 40,
-        height: 40,
-        borderRadius: 20,
-        backgroundColor: "rgba(0,0,0,0.4)",
-        alignItems: "center",
-        justifyContent: "center",
-    },
-    inactive: {
-        opacity: 0.35,
-    },
-});

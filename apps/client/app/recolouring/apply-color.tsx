@@ -1,5 +1,7 @@
+import BackButton from "@/components/common/button/BackButton";
 import ColorPickerModal from "@/components/common/colorpicker/ColorPickerModal";
 import ConfirmationModal from "@/components/common/modal/ConfirmationModal";
+import SkiaProgressOverlay from "@/components/common/SkiaProgressOverlay";
 import PalettePickerSheet from "@/components/recolouring/PalettePickerSheet";
 import RecolouringCanvas from "@/components/recolouring/RecolouringCanvas";
 import RecolouringColorBar from "@/components/recolouring/RecolouringColorBar";
@@ -7,21 +9,15 @@ import RecolouringToolbar from "@/components/recolouring/RecolouringToolbar";
 import { useEnhanceImage } from "@/hooks/recolouring/useEnhanceImage";
 import { useSaveRecolouredImage } from "@/hooks/recolouring/useSaveRecolouredImage";
 import { DEFAULT_COLOR, useRecolouringStore } from "@/store/recolouringStore";
-import { Ionicons } from "@expo/vector-icons";
 import GorhomBottomSheet from "@gorhom/bottom-sheet";
 import { useRouter } from "expo-router";
 import { useRef, useState } from "react";
-import {
-    StyleSheet,
-    TouchableOpacity,
-    View,
-    useWindowDimensions,
-} from "react-native";
+import { View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function ApplyScreen() {
     const router = useRouter();
-    const { top, bottom } = useSafeAreaInsets();
+    const { bottom } = useSafeAreaInsets();
     const { width, height } = useWindowDimensions();
     const [isPreviewMode, setIsPreviewMode] = useState(false);
     const [pickerVisible, setPickerVisible] = useState(false);
@@ -80,7 +76,7 @@ export default function ApplyScreen() {
     const enhancedTempPath = enhancedEntry?.tempPath ?? null;
 
     return (
-        <View style={styles.screen}>
+        <View className="flex-1 bg-black">
             {/* Full-screen canvas */}
             {imageUri && (
                 <RecolouringCanvas
@@ -95,12 +91,7 @@ export default function ApplyScreen() {
             )}
 
             {!isPreviewMode && (
-                <TouchableOpacity
-                    style={[styles.backButton, { top: top + 16 }]}
-                    onPress={() => setExitModalVisible(true)}
-                >
-                    <Ionicons name="chevron-back" size={24} color="#fff" />
-                </TouchableOpacity>
+                <BackButton onPress={() => setExitModalVisible(true)} />
             )}
 
             <ConfirmationModal
@@ -202,25 +193,11 @@ export default function ApplyScreen() {
                     <PalettePickerSheet ref={paletteSheetRef} />
                 </>
             )}
+            <SkiaProgressOverlay
+                visible={isEnhancePending}
+                label="Regenerating image with enhanced colors..."
+                fillDuration={40000}
+            />
         </View>
     );
 }
-
-const styles = StyleSheet.create({
-    screen: {
-        flex: 1,
-        // Black background to prevent white flashes during image loading and mask processing.
-        backgroundColor: "#000",
-    },
-    backButton: {
-        position: "absolute",
-        left: 16,
-        width: 40,
-        height: 40,
-        borderRadius: 20,
-        backgroundColor: "rgba(0,0,0,0.4)",
-        alignItems: "center",
-        justifyContent: "center",
-        zIndex: 10,
-    },
-});

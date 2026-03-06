@@ -1,19 +1,19 @@
+import recolouringCard from "@/assets/images/recolouring-card.png";
+import FeatureCard from "@/components/common/cards/FeatureCard";
+import InfoIcon from "@/components/common/InfoIcon";
+import ReanoLogo from "@/components/common/ReanoLogo";
+import RoomTypeGrid from "@/components/home/RoomTypeGrid";
+import { Heading } from "@/components/ui/heading";
+import { HStack } from "@/components/ui/hstack";
+import { Text } from "@/components/ui/text";
+import { VStack } from "@/components/ui/vstack";
+import { useSpotlightTarget } from "@/hooks/useSpotlightTarget";
+import { useAuthStore } from "@/store/authStore";
+import { useOnboardingStore } from "@/store/onboardingStore";
 import { useRouter } from "expo-router";
 import { useEffect } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import InfoIcon from "@/components/common/InfoIcon";
-import { Text } from "@/components/ui/text";
-import { Heading } from "@/components/ui/heading";
-import { HStack } from "@/components/ui/hstack";
-import { VStack } from "@/components/ui/vstack";
-import { useAuthStore } from "@/store/authStore";
-import { useOnboardingStore } from "@/store/onboardingStore";
-import FeatureCard from "@/components/common/cards/FeatureCard";
-import RoomTypeGrid from "@/components/home/RoomTypeGrid";
-import ReanoLogo from "@/components/common/ReanoLogo";
-import { useSpotlightTarget } from "@/hooks/useSpotlightTarget";
-
 
 export default function Index() {
     const name = useAuthStore((state) => state.user?.name);
@@ -73,9 +73,8 @@ export default function Index() {
                 <VStack space="sm" className="mb-4">
                     <Heading size="xl">Recolour your space</Heading>
                     <FeatureCard
-                        heading="Try new colors"
-                        subtext="Change colors in your space instantly"
                         onPress={() => router.push("/recolouring")}
+                        image={recolouringCard}
                     />
                 </VStack>
             </ScrollView>
