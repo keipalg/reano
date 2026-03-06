@@ -1,6 +1,6 @@
 import Entypo from '@expo/vector-icons/Entypo';
 import { Pressable, StyleSheet, View } from 'react-native';
-import Animated, { clamp, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import Animated, { clamp, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { Gesture, GestureDetector, TextInput } from 'react-native-gesture-handler';
 import { useEffect, useRef, useState } from 'react';
 import { scheduleOnRN } from 'react-native-worklets';
@@ -69,22 +69,18 @@ const DraggableText = ({ keyword, containerWidth, containerHeight }: DraggableTe
     const [editing, setEditing] = useState(false);
     const editingShared = useSharedValue(false);
 
+    console.log("Rendering DraggableText with keyword:", keyword);
     const translateX = useSharedValue(keyword.x);
     const translateY = useSharedValue(keyword.y);
     const startX = useSharedValue(keyword.x);
     const startY = useSharedValue(keyword.y);
+    const startFontSize = useSharedValue(keyword.fontSize);
     const fontSize = useSharedValue(keyword.fontSize);
     const rotation = useSharedValue(keyword.rotation);
     const sharedKeyword = useSharedValue(keyword.keyword);
+    const scale = useSharedValue(1);
+    const startScale = useSharedValue(1);
     const [localText, setLocalText] = useState(keyword.keyword);
-
-    /* useEffect(() => {
-        translateX.value = keyword.x;
-        translateY.value = keyword.y;
-        fontSize.value = keyword.fontSize;
-        rotation.value = keyword.rotation;
-        sharedKeyword.value = keyword.keyword;
-    }, [keyword.x, keyword.y, keyword.fontSize, keyword.rotation, keyword.keyword]); */
 
     useEffect(() => {
         console.log("Keyword Updated:", keyword);
@@ -110,7 +106,7 @@ const DraggableText = ({ keyword, containerWidth, containerHeight }: DraggableTe
             const newX = startX.value + e.translationX;
             const newY = startY.value + e.translationY;
 
-            const textWidth = fontSize.value * keyword.keyword.length * 0.6;
+            const textWidth = fontSize.value * sharedKeyword.value.length * 0.6;
             const textHeight = fontSize.value * 1.5;
 
             const minX = 0;
@@ -137,35 +133,23 @@ const DraggableText = ({ keyword, containerWidth, containerHeight }: DraggableTe
             });
         });
 
-    const longPressGesture = Gesture.LongPress()
-        .minDuration(600)
-        .onStart(() => {
-            editingShared.value = true;
-            scheduleOnRN(setEditing, true);
-        });
-
-    const pinchContext = useRef({ startFontSize: keyword.fontSize });
     const pinchGesture = Gesture.Pinch()
         .onStart(() => {
-            pinchContext.current.startFontSize = fontSize.value;
+            startFontSize.value = fontSize.value;
         })
         .onUpdate((e) => {
-            fontSize.value = pinchContext.current.startFontSize * e.scale;
-            if (fontSize.value < 12) fontSize.value = 12;
-            if (fontSize.value > 72) fontSize.value = 72;
+            scale.value = e.scale;
         })
         .onEnd(() => {
-            const x = translateX.value;
-            const y = translateY.value;
-            const size = fontSize.value;
-            const rot = rotation.value;
-            const text = sharedKeyword.value;
+            fontSize.value = clamp(startFontSize.value * scale.value, 12, 120);
+            scale.value = withTiming(1, { duration: 100 });
+
             scheduleOnRN(scheduleAddHistory, {
-                newX: x,
-                newY: y,
-                newFontSize: size,
-                newRotation: rot,
-                newText: text
+                newX: translateX.value,
+                newY: translateY.value,
+                newFontSize: fontSize.value,
+                newRotation: rotation.value,
+                newText: sharedKeyword.value
             });
         });
 
@@ -188,8 +172,14 @@ const DraggableText = ({ keyword, containerWidth, containerHeight }: DraggableTe
             });
         });
 
-    const gesture = Gesture.Exclusive(
-        longPressGesture,
+    const tapGesture = Gesture.Tap()
+        .onEnd(() => {
+            editingShared.value = true;
+            scheduleOnRN(setEditing, true);
+        });
+
+    const gesture = Gesture.Race(
+        tapGesture,
         Gesture.Simultaneous(
             panGesture,
             pinchGesture,
@@ -199,11 +189,11 @@ const DraggableText = ({ keyword, containerWidth, containerHeight }: DraggableTe
 
     const animatedStyle = useAnimatedStyle(() => ({
         position: 'absolute',
-        fontSize: fontSize.value,
         transform: [
             { translateX: translateX.value },
             { translateY: translateY.value },
             { rotateZ: `${rotation.value}rad` },
+            { scale: scale.value }
         ],
     }));
 
@@ -244,10 +234,11 @@ const DraggableText = ({ keyword, containerWidth, containerHeight }: DraggableTe
                                         }
                                     );
                                 }}
-                                style={[styles.textInput, styles.text, { fontSize: fontSize.value }]}
+                                style={[styles.textInput, styles.text]}
+                                className='text-3xl'
                             />
                             <View style={styles.textInputIcon}>
-                                <Entypo name="cross" size={26} color="black"
+                                <Entypo name="cross" size={26} color="white"
                                     onPress={() => {
                                         setEditing(false);
                                         editingShared.value = false;
@@ -278,7 +269,6 @@ const DraggableText = ({ keyword, containerWidth, containerHeight }: DraggableTe
 
 const styles = StyleSheet.create({
     text: {
-        fontSize: 28,
         fontWeight: 'bold',
         color: '#333',
         backgroundColor: 'white',
@@ -296,9 +286,8 @@ const styles = StyleSheet.create({
         position: 'absolute',
         right: -10,
         top: -16,
-        backgroundColor: 'white',
+        backgroundColor: 'black',
         borderWidth: 1,
-        borderColor: '#ccc',
         borderRadius: '100%',
         padding: 2,
     },
