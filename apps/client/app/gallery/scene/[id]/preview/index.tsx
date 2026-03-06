@@ -1,23 +1,32 @@
-import { useEffect, useMemo, useState } from "react";
-import { useLocalSearchParams, useRouter } from "expo-router";
-import { Alert, Linking, Share } from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import BackButton from "@/components/common/button/BackButton";
+import ConfirmationModal from "@/components/common/modal/ConfirmationModal";
+import PreviewLayout, {
+    type PreviewAction,
+} from "@/components/preview/PreviewLayout";
+import { useGenerateMasks } from "@/hooks/recolouring/useGenerateMasks";
+import { useSuggestColors } from "@/hooks/recolouring/useSuggestColors";
 import { useAuthStore } from "@/store/authStore";
+import { useRecolouringStore } from "@/store/recolouringStore";
 import { useSceneStore } from "@/store/sceneStore";
+import { formatDateTime } from "@/utils/dateUtils";
+import { fetchVisionBoardDetail } from "@/utils/furnitureApi";
 import {
-    fetchScreenshotsBySceneId,
-    fetchVideosBySceneId,
-    fetchRecolouredImagesBySceneId,
+    deleteRecolouredImage,
     deleteScreenshot,
     deleteVideo,
-    deleteRecolouredImage,
+    fetchRecolouredImagesBySceneId,
+    fetchSceneThumbnailSignedUrl,
+    fetchScreenshotsBySceneId,
+    fetchVideosBySceneId,
+    type RecolouredImageItem,
     type ScreenshotItem,
     type VideoItem,
-    type RecolouredImageItem,
-    fetchSceneThumbnailSignedUrl,
 } from "@/utils/galleryApi";
-import { fetchVisionBoardDetail } from "@/utils/furnitureApi";
-import PreviewLayout from "@/components/preview/PreviewLayout";
+import * as FileSystem from "expo-file-system/legacy";
+import { Image as ExpoImage } from "expo-image";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { useEffect, useMemo, useState } from "react";
+import { ActivityIndicator, Alert, Linking, Share, View } from "react-native";
 
 type ItemType =
     | "screenshot"
@@ -40,6 +49,14 @@ const Preview = () => {
     const token = useAuthStore((state) => state.token);
     const scenes = useSceneStore((state) => state.scenes);
 
+    const reset = useRecolouringStore((state) => state.reset);
+    const setImageUri = useRecolouringStore((state) => state.setImageUri);
+    const setImageMimeType = useRecolouringStore(
+        (state) => state.setImageMimeType,
+    );
+    const { generateMasks } = useGenerateMasks();
+    const { suggestColors } = useSuggestColors();
+
     const [screenshots, setScreenshots] = useState<ScreenshotItem[]>([]);
     const [videos, setVideos] = useState<VideoItem[]>([]);
     const [recolouredImages, setRecolouredImages] = useState<
@@ -49,6 +66,8 @@ const Preview = () => {
     const [vbId, setVbId] = useState<string | null>(null);
     const [vbTitle, setVbTitle] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(true);
+    const [isOpeningRecolour, setIsOpeningRecolour] = useState(false);
+    const [showRecolourModal, setShowRecolourModal] = useState(false);
 
     const initialIndex = parseInt(index || "0", 10);
 
@@ -166,6 +185,14 @@ const Preview = () => {
 
     const [currentIndex, setCurrentIndex] = useState(initialIndex);
 
+    useEffect(() => {
+        allItems.forEach(({ url, type }) => {
+            if (url && (type === "screenshot" || type === "recoloured")) {
+                ExpoImage.prefetch(url);
+            }
+        });
+    }, [allItems]);
+
     const currentItem = allItems[currentIndex];
 
     const handleDelete = () => {
@@ -230,72 +257,30 @@ const Preview = () => {
         }
     };
 
-    const handleRightAction = () => {
-        if (!currentItem) return;
-
-        switch (currentItem.type) {
-            case "screenshot":
-            case "recoloured":
-                // Open recolored screen - TODO
-                break;
-            case "video":
-                if (currentItem.url) {
-                    Linking.openURL(currentItem.url);
-                }
-                break;
-            case "ar-preview":
-                router.push(`/ar?sceneId=${id}`);
-                break;
-            case "visionboard":
-                if (vbId) {
-                    router.push(`/ar?vbId=${vbId}`);
-                }
-                break;
-        }
+    const handleOpenInRecolouring = () => {
+        if (!currentItem?.url) return;
+        setShowRecolourModal(true);
     };
 
-    const getRightActionIcon = (): keyof typeof Ionicons.glyphMap => {
-        if (!currentItem) return "ellipsis-horizontal";
-        switch (currentItem.type) {
-            case "screenshot":
-            case "recoloured":
-                return "color-palette-outline";
-            case "video":
-                return "play-circle-outline";
-            case "ar-preview":
-                return "scan-outline";
-            case "visionboard":
-                return "grid-outline";
-            default:
-                return "ellipsis-horizontal";
+    const handleConfirmRecolour = async () => {
+        if (!currentItem?.url || isOpeningRecolour) return;
+        setIsOpeningRecolour(true);
+        try {
+            reset();
+            const mimeType = "image/jpeg";
+            const dest =
+                FileSystem.cacheDirectory + `recolour_${Date.now()}.jpg`;
+            await FileSystem.downloadAsync(currentItem.url, dest);
+            setImageUri(dest);
+            setImageMimeType(mimeType);
+            generateMasks({ uri: dest, mimeType });
+            suggestColors({ uri: dest, mimeType });
+            router.push("/recolouring/select-surface");
+        } catch (e) {
+            console.error("Failed to open in recolouring:", e);
+        } finally {
+            setIsOpeningRecolour(false);
         }
-    };
-
-    const getCenterActions = ():
-        | [
-              import("@/components/preview/PreviewLayout").PreviewAction,
-              import("@/components/preview/PreviewLayout").PreviewAction,
-          ]
-        | undefined => {
-        if (!currentItem) return undefined;
-
-        const hasDownload =
-            currentItem.type === "screenshot" ||
-            currentItem.type === "video" ||
-            currentItem.type === "recoloured";
-
-        return [
-            {
-                icon: "heart-outline",
-                onPress: handleFavorite,
-                disabled: false,
-            },
-            {
-                icon: "download-outline",
-                onPress: handleDownload,
-                disabled: !hasDownload,
-            },
-        ];
     };
 
     const handlePrevious = () => {
@@ -310,6 +295,60 @@ const Preview = () => {
         }
     };
 
+    const getRightAction = (): PreviewAction | undefined => {
+        if (!currentItem) return undefined;
+        switch (currentItem.type) {
+            case "screenshot":
+            case "recoloured":
+                return {
+                    reanoIcon: "recolour",
+                    onPress: handleOpenInRecolouring,
+                    disabled: isOpeningRecolour,
+                    circled: true,
+                    label: "Recolour",
+                };
+            case "video":
+                return {
+                    icon: "play-circle-outline",
+                    onPress: () =>
+                        currentItem.url && Linking.openURL(currentItem.url),
+                };
+            case "ar-preview":
+                return {
+                    icon: "scan-outline",
+                    onPress: () => router.push(`/ar?sceneId=${id}`),
+                };
+            case "visionboard":
+                return {
+                    icon: "grid-outline",
+                    onPress: () => vbId && router.push(`/ar?vbId=${vbId}`),
+                };
+        }
+    };
+
+    const getCenterActions = (): [PreviewAction, PreviewAction] | undefined => {
+        if (!currentItem) return undefined;
+
+        const hasDownload =
+            currentItem.type === "screenshot" ||
+            currentItem.type === "video" ||
+            currentItem.type === "recoloured";
+
+        return [
+            {
+                reanoIcon: "download",
+                onPress: handleDownload,
+                disabled: !hasDownload,
+                label: "Download",
+            },
+            {
+                reanoIcon: "heart",
+                onPress: handleFavorite,
+                label: "Like",
+            },
+        ];
+    };
+
     if (isLoading) {
         return <PreviewLayout title="Loading..." />;
     }
@@ -319,23 +358,42 @@ const Preview = () => {
     }
 
     return (
-        <PreviewLayout
-            title={`${currentItem.title} (${currentIndex + 1}/${allItems.length})`}
-            imageUrl={
-                currentItem.type === "visionboard" ? undefined : currentItem.url
-            }
-            leftAction={{
-                icon: "trash-outline",
-                onPress: handleDelete,
-            }}
-            centerActions={getCenterActions()}
-            rightAction={{
-                icon: getRightActionIcon(),
-                onPress: handleRightAction,
-            }}
-            onSwipeLeft={handleNext}
-            onSwipeRight={handlePrevious}
-        />
+        <View style={{ flex: 1 }}>
+            <BackButton />
+            <PreviewLayout
+                title={scene?.title}
+                subtitle={formatDateTime(currentItem.createdAt)}
+                imageUrl={
+                    currentItem.type === "visionboard"
+                        ? undefined
+                        : currentItem.url
+                }
+                leftAction={{
+                    reanoIcon: "delete",
+                    onPress: handleDelete,
+                    circled: true,
+                    label: "Delete",
+                }}
+                centerActions={getCenterActions()}
+                centerActionsEnclosed
+                rightAction={getRightAction()}
+                onSwipeLeft={handleNext}
+                onSwipeRight={handlePrevious}
+            />
+            <ConfirmationModal
+                showModal={showRecolourModal}
+                setShowModal={setShowRecolourModal}
+                title="Open in Recolour Mode?"
+                text="Preview different paint looks directly on the room"
+                confirmLabel="Confirm"
+                onConfirm={handleConfirmRecolour}
+            />
+            {isOpeningRecolour && (
+                <View className="absolute inset-0 bg-black/50 items-center justify-center">
+                    <ActivityIndicator size="large" color="#fff" />
+                </View>
+            )}
+        </View>
     );
 };
 

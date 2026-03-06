@@ -57,7 +57,9 @@ export default function RootLayout() {
                                 options={{ headerShown: false }}
                             />
                         </Stack.Protected>
-                        <Stack.Protected guard={hasSeenOnboarding && !isLoggedIn}>
+                        <Stack.Protected
+                            guard={hasSeenOnboarding && !isLoggedIn}
+                        >
                             <Stack.Screen
                                 name="auth/login"
                                 options={{ headerShown: false }}
@@ -67,7 +69,9 @@ export default function RootLayout() {
                                 options={{ headerShown: false }}
                             />
                         </Stack.Protected>
-                        <Stack.Protected guard={hasSeenOnboarding && isLoggedIn}>
+                        <Stack.Protected
+                            guard={hasSeenOnboarding && isLoggedIn}
+                        >
                             <Stack.Screen
                                 name="(tabs)"
                                 options={{ headerShown: false }}
@@ -94,6 +98,10 @@ export default function RootLayout() {
                             />
                             <Stack.Screen
                                 name="gallery/recolour/[id]"
+                                options={{ headerShown: false }}
+                            />
+                            <Stack.Screen
+                                name="gallery/scene/[id]/preview/index"
                                 options={{ headerShown: false }}
                             />
                             <Stack.Screen
