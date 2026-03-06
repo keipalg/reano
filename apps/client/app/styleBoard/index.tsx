@@ -17,6 +17,7 @@ import useStyleBoardCapture from "@/hooks/styleBoard/useStyleBoardCapture";
 import ColorPickerModal from "@/components/common/colorpicker/ColorPickerModal";
 import ColorSwatch from "@/components/styleBoard/ColorSwatch";
 import useUpdateStyleBoard from "@/hooks/styleBoard/useUpdateStyleBoard";
+import { useSpotlightTarget } from "@/hooks/useSpotlightTarget";
 
 type ConfirmAction = "download" | "saveBoardChanges";
 type ConfirmActionConfig = {
@@ -36,7 +37,7 @@ const StyleBoardEditorScreen = () => {
     const { createStyleBoard, isPending: isCreatePending, isError: isCreateError } = useCreateStyleBoard();
     const { updateStyleBoard, isPending: isUpdatePending, isError: isUpdateError } = useUpdateStyleBoard();
     const { captureStyleBoard } = useStyleBoardCapture();
-    const { images, setImages, resetCreateVb, roomTypeIds, resetRemoteVbDetail, addDraftStyleBoard, undo, redo, openGenerateBottomSheet } = useStyleBoardStore();
+    const { images, setImages, resetCreateVb, roomTypeIds, resetRemoteVbDetail, addDraftStyleBoard, undo, redo, openGenerateBottomSheet, closeGenerateBottomSheet } = useStyleBoardStore();
     const draftStyleBoards = useStyleBoardStore((state) => state.draftStyleBoards);
     const currentStyleBoardIndex = useStyleBoardStore(
         (state) => state.currentStyleBoardIndex
@@ -141,6 +142,83 @@ const StyleBoardEditorScreen = () => {
         }
     }, [containerSize, loadedCount]);
 
+    /**
+     * Tool Tip
+     */
+    const [currentTip, setCurrentTip] = useState<"menu" | "color" | "generate" | "bottomSheet" | null>("menu");
+    const menuTarget = useSpotlightTarget(
+        { text: "Add keywords, photos, or save your board" },
+        {
+            borderRadius: 8,
+            beforeShow: async () => {
+                setShowSubMenu(true);
+                await new Promise((resolve) => setTimeout(resolve, 500));
+            },
+            afterHide: () => {
+                setShowSubMenu(false);
+                setCurrentTip("color")
+            },
+        }
+    );
+
+    const colorTarget = useSpotlightTarget(
+        { text: "Edit 3-5 colours to capture your aesthetic" },
+        {
+            borderRadius: 8,
+            afterHide: () => {
+                setCurrentTip("generate");
+            }
+        }
+    );
+
+    const generateTarget = useSpotlightTarget(
+        { text: "Want to try again? Regenerate your style with AI" },
+        {
+            borderRadius: 8,
+            afterHide: async () => {
+                setCurrentTip("bottomSheet");
+            }
+        }
+    );
+
+    const bottomSheetTarget = useSpotlightTarget(
+        { text: "Generate style suggestions based on your photos" },
+        {
+            borderRadius: 8,
+            offsetY: -400,
+            beforeShow: async () => {
+                openGenerateBottomSheet();
+                await new Promise((resolve) => setTimeout(resolve, 500));
+            },
+            afterHide: () => {
+                setCurrentTip(null);
+                closeGenerateBottomSheet();
+            }
+        }
+    );
+
+    useEffect(() => {
+        if (currentDraft) {
+            switch (currentTip) {
+                case "menu":
+                    menuTarget.trigger();
+                    break;
+                case "color":
+                    colorTarget.trigger();
+                    break;
+                case "generate":
+                    generateTarget.trigger();
+                    break;
+                case "bottomSheet":
+                    bottomSheetTarget.trigger();
+                    break;
+                default:
+                    break;
+            }
+        }
+    }, [currentDraft, currentTip]);
+
+
     if (currentDraft) {
         return (
             <>
@@ -182,7 +260,7 @@ const StyleBoardEditorScreen = () => {
                     </View>
 
                     {/* Right: Generate button */}
-                    <Pressable onPress={openGenerateBottomSheet}>
+                    <Pressable onPress={openGenerateBottomSheet} ref={generateTarget.ref}>
                         <View className="rounded-full bg-white w-12 h-12 flex items-center justify-center">
                             <MaterialCommunityIcons name="creation-outline" size={24} color="black" />
                         </View>
@@ -203,55 +281,6 @@ const StyleBoardEditorScreen = () => {
                     {/* Style Board Editor */}
                     <GestureHandlerRootView className="flex-1">
                         <View className="flex-1 items-center p-3">
-                            {/* <View
-                                ref={editorRef}
-                                collapsable={false}
-                                className="flex-1 w-full  bg-white"
-                                onLayout={async (e) => {
-                                    const { width, height } = e.nativeEvent.layout;
-                                    setContainerSize({ width, height });
-                                }}>
-                                {
-                                    <>
-                                        {!remoteVbDetail
-                                            ? images.map((img, index) => (
-                                                <DraggableImage
-                                                    key={img.id}
-                                                    img={img}
-                                                    containerWidth={containerSize.width}
-                                                    containerHeight={containerSize.height}
-                                                    imgLength={images.length}
-                                                    imgNum={index}
-                                                    onLoad={() => setLoadedCount(prev => prev + 1)}
-                                                />
-                                            ))
-                                            : (
-                                                <>
-                                                    {currentDraft && currentDraft.images.map((img, index) => (
-                                                        <DraggableImage
-                                                            key={img.id}
-                                                            img={img}
-                                                            containerWidth={containerSize.width}
-                                                            containerHeight={containerSize.height}
-                                                            imgLength={currentDraft.images.length}
-                                                            onLoad={() => setLoadedCount(prev => prev + 1)}
-                                                        />
-                                                    ))}
-                                                    {currentDraft && currentDraft.keywords.map((keyword) => (
-                                                        <DraggableText
-                                                            key={keyword.id}
-                                                            keyword={keyword}
-                                                            containerWidth={containerSize.width}
-                                                            containerHeight={containerSize.height}
-                                                        />
-                                                    ))}
-                                                </>
-                                            )
-                                        }
-                                    </>
-                                }
-
-                            </View> */}
                             <View
                                 ref={editorRef}
                                 collapsable={false}
@@ -283,7 +312,7 @@ const StyleBoardEditorScreen = () => {
                     </GestureHandlerRootView>
 
                     {/* Color Swatches */}
-                    <View className="flex-row gap-2 justify-center">
+                    <View className="flex-row gap-2 justify-center" ref={colorTarget.ref}>
                         {
                             currentDraft && currentDraft?.colors.length < 5 && (
                                 <Pressable
@@ -397,7 +426,7 @@ const StyleBoardEditorScreen = () => {
                             className="absolute inset-0 bg-black/50 z-40"
                             onPress={() => setShowSubMenu(false)}
                         />
-                        <View className="absolute right-7 bottom-28 bg-white rounded-2xl px-3 py-5 z-50">
+                        <View className="absolute right-7 bottom-28 bg-white rounded-2xl px-3 py-5 z-50" ref={menuTarget.ref}>
                             <View className="flex-col gap-5">
                                 <Pressable
                                     className="items-center"
@@ -461,7 +490,7 @@ const StyleBoardEditorScreen = () => {
                         </View>
                     </>
                 )}
-                <StyleBoardGenerateBottomSheet editorRef={editorRef} />
+                <StyleBoardGenerateBottomSheet editorRef={editorRef} targetRef={bottomSheetTarget.ref} />
 
                 {/* Modal for Adding New Text */}
                 <Modal

@@ -14,13 +14,22 @@ export type TooltipContent = {
 
 export type SpotlightOptions = {
     borderRadius?: number;
+    offsetX?: number;
+    offsetY?: number;
+};
+
+export type ExtraFunctions = {
+    beforeShow?: () => void;
+    afterShow?: () => void;
+    beforeHide?: () => void;
+    afterHide?: () => void;
 };
 
 type SpotlightStore = {
     isVisible: boolean;
     measurements: SpotlightMeasurements | null;
     content: TooltipContent;
-    options: SpotlightOptions;
+    options: SpotlightOptions & ExtraFunctions;
     show: (
         measurements: SpotlightMeasurements,
         content: TooltipContent,
