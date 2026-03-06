@@ -8,8 +8,13 @@ import { Image } from "@/components/ui/image";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { useRef } from "react";
-import { Animated, PanResponder, Pressable } from "react-native";
+import { useRef, useState } from "react";
+import {
+    ActivityIndicator,
+    Animated,
+    PanResponder,
+    Pressable,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export type PreviewAction = {
@@ -22,7 +27,7 @@ export type PreviewAction = {
 };
 
 export type PreviewLayoutProps = {
-    title: string;
+    title?: string;
     subtitle?: string;
     imageUrl?: string;
     leftAction?: PreviewAction;
@@ -78,6 +83,7 @@ const PreviewLayout = ({
     onSwipeRight,
 }: PreviewLayoutProps) => {
     const { top, bottom } = useSafeAreaInsets();
+    const [isImageLoading, setIsImageLoading] = useState(false);
     const pan = useRef(new Animated.Value(0)).current;
 
     const panResponder = useRef(
@@ -114,19 +120,21 @@ const PreviewLayout = ({
     return (
         <Box className="flex-1 bg-white">
             {/* Top header */}
-            <VStack
-                className="items-center px-4 border-b border-gray-100"
-                style={{ paddingTop: top + 12, paddingBottom: 12 }}
-            >
-                <Text className="font-semibold text-base leading-tight">
-                    {title}
-                </Text>
-                {subtitle ? (
-                    <Text className="text-xs text-gray-400 mt-0.5">
-                        {subtitle}
+            {title && (
+                <VStack
+                    className="items-center justify-center px-4 border-b border-gray-100"
+                    style={{ height: top + 72, paddingTop: top }}
+                >
+                    <Text className="font-semibold text-base leading-tight">
+                        {title}
                     </Text>
-                ) : null}
-            </VStack>
+                    {subtitle ? (
+                        <Text className="text-xs text-gray-400 mt-0.5">
+                            {subtitle}
+                        </Text>
+                    ) : null}
+                </VStack>
+            )}
 
             {/* Image area */}
             <Animated.View
@@ -135,11 +143,22 @@ const PreviewLayout = ({
             >
                 <Box className="flex-1 justify-center items-center bg-black">
                     {imageUrl ? (
-                        <Image
-                            source={{ uri: imageUrl }}
-                            alt={title}
-                            className="w-full h-full object-contain"
-                        />
+                        <>
+                            <Image
+                                source={{ uri: imageUrl }}
+                                alt={title ?? ""}
+                                className="w-full h-full object-contain"
+                                onLoadStart={() => setIsImageLoading(true)}
+                                onLoad={() => setIsImageLoading(false)}
+                            />
+                            {isImageLoading && (
+                                <ActivityIndicator
+                                    size="large"
+                                    color="#fff"
+                                    style={{ position: "absolute" }}
+                                />
+                            )}
+                        </>
                     ) : (
                         <Box className="items-center">
                             <Ionicons

@@ -7,12 +7,13 @@ import { useSuggestColors } from "@/hooks/recolouring/useSuggestColors";
 import { useAuthStore } from "@/store/authStore";
 import { useRecolouringStore } from "@/store/recolouringStore";
 import { deleteRecolouredImage } from "@/utils/galleryApi";
-import { formatDate } from "@/utils/dateUtils";
+import { formatDateTime } from "@/utils/dateUtils";
 import { useQueryClient } from "@tanstack/react-query";
 import * as FileSystem from "expo-file-system/legacy";
+import { Image as ExpoImage } from "expo-image";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useMemo, useState } from "react";
-import { Share, View } from "react-native";
+import { useEffect, useMemo, useState } from "react";
+import { ActivityIndicator, Share, View } from "react-native";
 
 type RecolouredImageEntry = {
     record: {
@@ -53,6 +54,10 @@ const RecolourImagePreview = () => {
             ),
         [recolouredImages, deletedIds],
     );
+
+    useEffect(() => {
+        items.forEach(({ url }) => ExpoImage.prefetch(url));
+    }, [items]);
 
     const initialIndex = useMemo(() => {
         const idx = items.findIndex(({ record }) => record.id === id);
@@ -133,8 +138,8 @@ const RecolourImagePreview = () => {
         try {
             reset();
             const mimeType = "image/jpeg";
-            const filename = `recolour_${Date.now()}.jpg`;
-            const dest = FileSystem.cacheDirectory + filename;
+            const dest =
+                FileSystem.cacheDirectory + `recolour_${Date.now()}.jpg`;
             await FileSystem.downloadAsync(currentItem.url, dest);
             setImageUri(dest);
             setImageMimeType(mimeType);
@@ -170,7 +175,7 @@ const RecolourImagePreview = () => {
             <BackButton />
             <PreviewLayout
                 title={getTitle(currentItem)}
-                subtitle={`${formatDate(currentItem.record.createdAt)}`}
+                subtitle={formatDateTime(currentItem.record.createdAt)}
                 imageUrl={currentItem.url}
                 leftAction={{
                     reanoIcon: "delete",
@@ -217,6 +222,11 @@ const RecolourImagePreview = () => {
                 confirmLabel="Confirm"
                 onConfirm={handleConfirmRecolour}
             />
+            {isOpeningRecolour && (
+                <View className="absolute inset-0 bg-black/50 items-center justify-center">
+                    <ActivityIndicator size="large" color="#fff" />
+                </View>
+            )}
         </View>
     );
 };

@@ -16,9 +16,6 @@ import SaveActiveSvg from "@/assets/icons/save-active.svg";
 import PolishSvg from "@/assets/icons/polish.svg";
 import IrPaletteSvg from "@/assets/icons/ir-pallete.svg";
 import InfoSvg from "@/assets/icons/info.svg";
-import CheckSvg from "@/assets/icons/Check.svg";
-import EditSvg from "@/assets/icons/edit.svg";
-import LogoutSvg from "@/assets/icons/logout.svg";
 import HeartSvg from "@/assets/icons/heart.svg";
 import HeartActiveSvg from "@/assets/icons/heart-active.svg";
 import DeleteSvg from "@/assets/icons/delete.svg";
@@ -51,9 +48,6 @@ const REANO_ICONS = {
     polish: PolishSvg,
     "ir-palette": IrPaletteSvg,
     info: InfoSvg,
-    check: CheckSvg,
-    edit: EditSvg,
-    logout: LogoutSvg,
     heart: HeartSvg,
     "heart-active": HeartActiveSvg,
     delete: DeleteSvg,
