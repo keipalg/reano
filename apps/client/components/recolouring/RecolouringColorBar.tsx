@@ -90,12 +90,11 @@ const styles = StyleSheet.create({
     wrapper: {
         position: "absolute",
         bottom: 0,
-        left: 0,
-        right: 0,
+        left: 28,
+        right: 28,
         alignItems: "center",
     },
     bar: {
-        marginHorizontal: 8,
         marginBottom: 8,
         borderRadius: 12,
         backgroundColor: "rgba(255,255,255,0.9)",
@@ -104,9 +103,10 @@ const styles = StyleSheet.create({
     barContent: {
         flexDirection: "row",
         alignItems: "center",
-        paddingHorizontal: 16,
+        justifyContent: "center",
+        paddingHorizontal: 12,
         paddingVertical: 12,
-        gap: 16,
+        gap: 8,
     },
     swatch: {
         width: 40,
