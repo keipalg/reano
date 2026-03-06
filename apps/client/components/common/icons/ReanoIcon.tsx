@@ -21,6 +21,10 @@ import EditSvg from "@/assets/icons/edit.svg";
 import LogoutSvg from "@/assets/icons/logout.svg";
 import HeartSvg from "@/assets/icons/heart.svg";
 import HeartActiveSvg from "@/assets/icons/heart-active.svg";
+import DeleteSvg from "@/assets/icons/delete.svg";
+import DownloadSvg from "@/assets/icons/download.svg";
+import RecolourSvg from "@/assets/icons/recolour.svg";
+import RecolourActiveSvg from "@/assets/icons/recolour-active.svg";
 
 // ----- Registry -----------------------------------------------------------------
 // To add a new icon:
@@ -52,6 +56,10 @@ const REANO_ICONS = {
     logout: LogoutSvg,
     heart: HeartSvg,
     "heart-active": HeartActiveSvg,
+    delete: DeleteSvg,
+    download: DownloadSvg,
+    recolour: RecolourSvg,
+    "recolour-active": RecolourActiveSvg,
 } as const;
 
 // ----- Types & Component ----------------------------------------------
