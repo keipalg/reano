@@ -309,7 +309,7 @@ const ARArea = () => {
                         ) : (
                             <Viro3DObject
                                 source={getModelSource(loaded?.uri ?? null)}
-                                type="GLB"
+                                type={item.modelType}
                                 scale={[item.scale, item.scale, item.scale]}
                             />
                         )}

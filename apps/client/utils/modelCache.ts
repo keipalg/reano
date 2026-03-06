@@ -121,7 +121,8 @@ export const downloadAndCacheModel = async (
     try {
         await ensureCacheDir();
 
-        const localUri = `${MODEL_CACHE_DIR}${modelId}.glb`;
+        const extension = s3Path.split(".").pop() || "glb";
+        const localUri = `${MODEL_CACHE_DIR}${modelId}.${extension}`;
 
         // Download the file
         const downloadResult = await FileSystem.downloadAsync(

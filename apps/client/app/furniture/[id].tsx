@@ -30,6 +30,7 @@ import {
     fetchWishList,
     removeFromWishList,
 } from "@/utils/wishlistApi";
+import { getArModelTypes } from "@/components/ar/arModelTypes";
 
 export default function FurnitureDetailScreen() {
     const router = useRouter();
@@ -129,6 +130,7 @@ export default function FurnitureDetailScreen() {
 
         const modelInfo: FurnitureModel = {
             modelId: item.object_3d.id,
+            modelType: getArModelTypes(item.object_3d.path),
             skuId: item.sku.id,
             scale: item.object_3d.scale,
             path: item.object_3d.path,
