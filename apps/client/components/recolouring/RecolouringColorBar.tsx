@@ -106,7 +106,7 @@ const styles = StyleSheet.create({
         alignItems: "center",
         paddingHorizontal: 16,
         paddingVertical: 12,
-        gap: 12,
+        gap: 16,
     },
     swatch: {
         width: 40,
@@ -134,7 +134,7 @@ const styles = StyleSheet.create({
     },
     placeholderRow: {
         flexDirection: "row",
-        gap: 12,
+        gap: 16,
     },
     loadingOverlay: {
         ...StyleSheet.absoluteFillObject,

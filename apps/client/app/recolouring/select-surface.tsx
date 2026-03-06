@@ -2,6 +2,7 @@ import BackButton from "@/components/common/button/BackButton";
 import PrimaryButton from "@/components/common/button/PrimaryButton";
 import SecondaryButton from "@/components/common/button/SecondaryButton";
 import ConfirmationModal from "@/components/common/modal/ConfirmationModal";
+import SkiaProgressOverlay from "@/components/common/SkiaProgressOverlay";
 import RecolouringCanvas from "@/components/recolouring/RecolouringCanvas";
 import { Box } from "@/components/ui/box";
 import { Text } from "@/components/ui/text";
@@ -9,7 +10,7 @@ import { VStack } from "@/components/ui/vstack";
 import { Surface, useRecolouringStore } from "@/store/recolouringStore";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, View } from "react-native";
+import { View } from "react-native";
 import {
     SafeAreaView,
     useSafeAreaInsets,
@@ -80,14 +81,6 @@ export default function SelectSurfaceScreen() {
                                 enableGestures={false}
                             />
                         )}
-                        {isMaskPending && (
-                            <View className="absolute inset-0 bg-black/50 items-center justify-center">
-                                <ActivityIndicator size="large" color="#fff" />
-                                <Text className="text-white text-sm mt-3">
-                                    Analysing surfaces...
-                                </Text>
-                            </View>
-                        )}
                     </Box>
 
                     {bothMasksNull ? (
@@ -147,6 +140,10 @@ export default function SelectSurfaceScreen() {
                 cancelLabel="No"
                 confirmLabel="Yes"
                 onConfirm={() => router.navigate("/recolouring")}
+            />
+            <SkiaProgressOverlay
+                visible={isMaskPending}
+                label="Detecting surfaces..."
             />
         </View>
     );
