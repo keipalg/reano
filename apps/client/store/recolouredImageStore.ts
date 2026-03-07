@@ -20,10 +20,7 @@ export interface StoredRecolouredImage {
     record: RecolouredImageRecord;
     /** Local file:// URI from thumbnail cache — persisted, never expires. */
     thumbnailUrl: string | undefined;
-    /**
-     * Signed S3 URL for full-res display, sharing, and re-recolouring.
-     * NOT persisted — refreshed on every sync because signed URLs expire.
-     */
+    /** Signed S3 URL for full-res display — NOT persisted, expires and is refreshed on each sync. */
     url?: string;
 }
 
@@ -63,8 +60,7 @@ export const useRecolouredImageStore = create<RecolouredImageState>()(
                     .filter((i) => !incomingIds.has(i.record.id))
                     .map((i) => i.record.id);
 
-                // Preserve cached thumbnailUrls from the previous store state
-                // so we don't lose local file URIs when a sync overwrites the list.
+                // Preserves cached local file URIs so a sync doesn't overwrite them.
                 const currentThumbnailMap = new Map(
                     current.map((i) => [i.record.id, i.thumbnailUrl]),
                 );
@@ -122,6 +118,11 @@ export const useRecolouredImageStore = create<RecolouredImageState>()(
                 images: state.images.map(({ url: _url, ...rest }) => rest),
                 lastSyncedAt: state.lastSyncedAt,
             }),
+            version: 1,
+            // Clear stale data when the schema version bumps so the store
+            // rehydrates cleanly. The useFocusEffect sync will repopulate
+            // from the server on next render.
+            migrate: () => ({ images: [], lastSyncedAt: null }),
         },
     ),
 );

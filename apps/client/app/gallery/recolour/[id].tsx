@@ -1,21 +1,30 @@
 import BackButton from "@/components/common/button/BackButton";
 import ConfirmationModal from "@/components/common/modal/ConfirmationModal";
 import PreviewLayout from "@/components/preview/PreviewLayout";
+import { Text } from "@/components/ui/text";
 import { useGenerateMasks } from "@/hooks/recolouring/useGenerateMasks";
 import { useRecolouredImages } from "@/hooks/recolouring/useRecolouredImages";
 import { useSuggestColors } from "@/hooks/recolouring/useSuggestColors";
 import { useAuthStore } from "@/store/authStore";
+import {
+    StoredRecolouredImage,
+    useRecolouredImageStore,
+} from "@/store/recolouredImageStore";
 import { useRecolouringStore } from "@/store/recolouringStore";
-import { deleteRecolouredImage } from "@/utils/galleryApi";
 import { formatDateTime } from "@/utils/dateUtils";
-import { useRecolouredImageStore } from "@/store/recolouredImageStore";
+import { deleteRecolouredImage } from "@/utils/galleryApi";
 import { invalidateRecolouredImageCache } from "@/utils/recolouredImageCache";
 import * as FileSystem from "expo-file-system/legacy";
 import { Image as ExpoImage } from "expo-image";
-import { StoredRecolouredImage } from "@/store/recolouredImageStore";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, Share, View } from "react-native";
+import {
+    ActivityIndicator,
+    Linking,
+    Pressable,
+    Share,
+    View,
+} from "react-native";
 
 const RecolourImagePreview = () => {
     const { id } = useLocalSearchParams<{ id: string }>();
@@ -45,7 +54,9 @@ const RecolourImagePreview = () => {
     }, [recolouredImages]);
 
     const initialIndex = useMemo(() => {
-        const idx = recolouredImages.findIndex(({ record }) => record.id === id);
+        const idx = recolouredImages.findIndex(
+            ({ record }) => record.id === id,
+        );
         return idx >= 0 ? idx : 0;
     }, [recolouredImages, id]);
 
@@ -77,7 +88,9 @@ const RecolourImagePreview = () => {
         try {
             await deleteRecolouredImage(token, currentItem.record.id);
             removeImage(currentItem.record.id);
-            invalidateRecolouredImageCache(currentItem.record.id).catch(() => {});
+            invalidateRecolouredImageCache(currentItem.record.id).catch(
+                () => {},
+            );
 
             const remaining = recolouredImages.filter(
                 ({ record }) => record.id !== currentItem.record.id,
@@ -141,6 +154,41 @@ const RecolourImagePreview = () => {
             setCurrentIndex(resolvedIndex + 1);
     };
 
+    const swUrl = (() => {
+        const name = currentItem?.record.pantoneName?.replace("~", "");
+        if (!name) return null;
+        return `https://www.sherwin-williams.com/SearchDisplay?searchTerm=${encodeURIComponent(name)}&categoryId=&storeId=10151&catalogId=11051&langId=-1&sType=SimpleSearch&resultCatEntryType=2&showResultsPage=true&searchSource=Q&pageView=list&beginIndex=0&searchType=1000&pageSize=15&globalSearch=true`;
+    })();
+
+    const paintBadge = currentItem?.record.pantoneName ? (
+        <View
+            className="absolute bottom-4 left-6 flex-row items-center rounded-lg bg-reano-neutral-0/50 pl-3 pr-4 gap-4"
+            style={{ minWidth: 184, height: 64 }}
+        >
+            <View
+                className="rounded-full border-2 border-reano-neutral-70 w-[50px] h-[50px]"
+                style={{
+                    backgroundColor: currentItem.record.hexCode ?? "#ffffff",
+                }}
+            />
+            <View className="justify-center">
+                <Pressable onPress={() => swUrl && Linking.openURL(swUrl)}>
+                    <Text className="text-reano-body-secondary-medium color-reano-neutral-100 underline">
+                        Sherwin-Williams
+                    </Text>
+                </Pressable>
+                {currentItem.record.pantoneCode && (
+                    <Text className="text-reano-body-secondary-regular color-reano-neutral-100">
+                        {currentItem.record.pantoneCode}
+                    </Text>
+                )}
+                <Text className="text-reano-body-secondary-regular color-reano-neutral-100">
+                    {currentItem.record.pantoneName}
+                </Text>
+            </View>
+        </View>
+    ) : null;
+
     if (isLoading) {
         return <PreviewLayout title="Loading..." />;
     }
@@ -156,6 +204,7 @@ const RecolourImagePreview = () => {
                 title={getTitle(currentItem)}
                 subtitle={formatDateTime(currentItem.record.createdAt)}
                 imageUrl={currentItem.url}
+                imageOverlay={paintBadge}
                 leftAction={{
                     reanoIcon: "delete",
                     onPress: handleDelete,
