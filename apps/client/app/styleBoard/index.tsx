@@ -37,6 +37,7 @@ const StyleBoardEditorScreen = () => {
     const { createStyleBoard, isPending: isCreatePending, isError: isCreateError } = useCreateStyleBoard();
     const { updateStyleBoard, isPending: isUpdatePending, isError: isUpdateError } = useUpdateStyleBoard();
     const { captureStyleBoard } = useStyleBoardCapture();
+    const [isBoardReady, setIsBoardReady] = useState(false);
     const { images, setImages, resetCreateVb, roomTypeIds, resetRemoteVbDetail, addDraftStyleBoard, undo, redo, openGenerateBottomSheet, closeGenerateBottomSheet } = useStyleBoardStore();
     const draftStyleBoards = useStyleBoardStore((state) => state.draftStyleBoards);
     const currentStyleBoardIndex = useStyleBoardStore(
@@ -134,6 +135,7 @@ const StyleBoardEditorScreen = () => {
                         });
                         addDraftStyleBoard(result, true);
                         resetCreateVb();
+                        setIsBoardReady(true)
                     } catch (error) {
                         Alert.alert("Error", "Failed to create style board");
                     }
@@ -152,7 +154,7 @@ const StyleBoardEditorScreen = () => {
             borderRadius: 8,
             beforeShow: async () => {
                 setShowSubMenu(true);
-                await new Promise((resolve) => setTimeout(resolve, 500));
+                await new Promise((resolve) => setTimeout(resolve, 100));
             },
             afterHide: () => {
                 setShowSubMenu(false);
@@ -188,7 +190,7 @@ const StyleBoardEditorScreen = () => {
             offsetY: -400,
             beforeShow: async () => {
                 openGenerateBottomSheet();
-                await new Promise((resolve) => setTimeout(resolve, 500));
+                await new Promise((resolve) => setTimeout(resolve, 400));
             },
             afterHide: () => {
                 setCurrentTip(null);
@@ -198,7 +200,7 @@ const StyleBoardEditorScreen = () => {
     );
 
     useEffect(() => {
-        if (currentDraft) {
+        if (currentDraft && isBoardReady) {
             switch (currentTip) {
                 case "menu":
                     menuTarget.trigger();
@@ -216,7 +218,7 @@ const StyleBoardEditorScreen = () => {
                     break;
             }
         }
-    }, [currentDraft, currentTip]);
+    }, [currentDraft, currentTip, isBoardReady]);
 
 
     if (currentDraft) {
