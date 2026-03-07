@@ -22,6 +22,8 @@ import DeleteSvg from "@/assets/icons/delete.svg";
 import DownloadSvg from "@/assets/icons/download.svg";
 import RecolourSvg from "@/assets/icons/recolour.svg";
 import RecolourActiveSvg from "@/assets/icons/recolour-active.svg";
+import AddListSvg from "@/assets/icons/add-list.svg";
+import CautionSvg from "@/assets/icons/caution-16px.svg";
 
 // ----- Registry -----------------------------------------------------------------
 // To add a new icon:
@@ -54,6 +56,8 @@ const REANO_ICONS = {
     download: DownloadSvg,
     recolour: RecolourSvg,
     "recolour-active": RecolourActiveSvg,
+    "add-list": AddListSvg,
+    caution: CautionSvg,
 } as const;
 
 // ----- Types & Component ----------------------------------------------

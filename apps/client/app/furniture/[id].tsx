@@ -1,5 +1,5 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -15,8 +15,8 @@ import {
 import AccordionRow from "@/components/common/AccordionRow";
 import PaginationDots from "@/components/common/PaginationDots";
 import BackButton from "@/components/common/button/BackButton";
-import IconButton from "@/components/common/button/IconButton";
 import PrimaryButton from "@/components/common/button/PrimaryButton";
+import { WishlistButton } from "@/components/common/button/WishlistButton";
 import ColorSwatch from "@/components/furnitureDetail/ColorSwatch";
 import type { FurnitureItem } from "@/components/furnitureList/types";
 import { Text } from "@/components/ui/text";
@@ -25,11 +25,7 @@ import { useFurnitureStore } from "@/store/furnitureStore";
 import { useARFurnitureStore } from "@/store/arStore";
 import { FurnitureModel } from "@/components/ar/atTypes";
 import { fetchFurnitureList } from "@/utils/furnitureApi";
-import {
-    addToWishList,
-    fetchWishList,
-    removeFromWishList,
-} from "@/utils/wishlistApi";
+import { useFurnitureWishlist } from "@/hooks/wishlist/useFurnitureWishlist";
 import { getArModelTypes } from "@/components/ar/arModelTypes";
 
 export default function FurnitureDetailScreen() {
@@ -38,6 +34,9 @@ export default function FurnitureDetailScreen() {
     const item = useFurnitureStore((state) => state.selectedItem);
     const setSelectedItem = useFurnitureStore((state) => state.setSelectedItem);
     const token = useAuthStore((state) => state.token);
+    const { isInWishList, toggle: toggleWishlist } = useFurnitureWishlist(
+        item?.sku.id ?? "",
+    );
     const addFurniture = useARFurnitureStore((state) => state.addFurniture);
     const removeFurniture = useARFurnitureStore(
         (state) => state.removeFurniture,
@@ -55,26 +54,6 @@ export default function FurnitureDetailScreen() {
         queryKey: ["furniture"],
         queryFn: () => fetchFurnitureList(token!),
         enabled: !!token,
-    });
-
-    const queryClient = useQueryClient();
-
-    const { data: wishListData } = useQuery({
-        queryKey: ["wishlist"],
-        queryFn: () => fetchWishList(token!),
-        enabled: !!token,
-    });
-
-    const addMutation = useMutation({
-        mutationFn: (skuId: string) => addToWishList(token!, skuId),
-        onSuccess: () =>
-            queryClient.invalidateQueries({ queryKey: ["wishlist"] }),
-    });
-
-    const removeMutation = useMutation({
-        mutationFn: (id: string) => removeFromWishList(token!, id),
-        onSuccess: () =>
-            queryClient.invalidateQueries({ queryKey: ["wishlist"] }),
     });
 
     const images = useMemo(
@@ -98,20 +77,6 @@ export default function FurnitureDetailScreen() {
     if (!item) {
         router.back();
         return null;
-    }
-
-    const wishListItem = wishListData?.items.find(
-        (i) => i.skuId === item.sku.id,
-    );
-    const isInWishList = !!wishListItem;
-
-    function handleWishListPress() {
-        if (!item) return;
-        if (isInWishList) {
-            removeMutation.mutate(wishListItem!.id);
-        } else {
-            addMutation.mutate(item.sku.id);
-        }
     }
 
     function handleTryInRoom() {
@@ -320,11 +285,9 @@ export default function FurnitureDetailScreen() {
                         >
                             {isInAR ? "Remove from AR" : "Try in your room"}
                         </PrimaryButton>
-                        <IconButton
-                            name={isInWishList ? "cart" : "cart-outline"}
-                            onPress={handleWishListPress}
-                            size={24}
-                            className="bg-gray-100 rounded-xl items-center justify-center aspect-square"
+                        <WishlistButton
+                            isInWishList={isInWishList}
+                            onPress={toggleWishlist}
                         />
                     </View>
 

@@ -10,6 +10,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 import { GluestackUIProvider } from "@/components/ui/gluestack-ui-provider";
 import { SpotlightOverlay } from "@/components/common/spotlight";
+import { Toast } from "@/components/common/Toast";
 import "@/global.css";
 import { useAuthStore } from "../store/authStore";
 import { useOnboardingStore } from "../store/onboardingStore";
@@ -120,6 +121,7 @@ export default function RootLayout() {
                     </Stack>
                 </QueryClientProvider>
                 <SpotlightOverlay />
+                <Toast />
             </GluestackUIProvider>
         </GestureHandlerRootView>
     );

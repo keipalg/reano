@@ -15,7 +15,7 @@ export default function PrimaryButton({
             size="lg"
             variant="solid"
             action="primary"
-            className={`bg-black rounded-xl ${className ?? ""}`}
+            className={`bg-black rounded-xl px-6 py-3.5 ${className ?? ""}`}
         >
             <ButtonText
                 className="text-white text-sm font-semibold leading-5 tracking-[0.1px]"
