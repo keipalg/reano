@@ -52,7 +52,10 @@ export function LogoutSvgIcon({ size = SIZE, color = "#262626" }: IconProps) {
     );
 }
 
-export function UserAvatarSvgIcon({ size = SIZE, color = "#262626" }: IconProps) {
+export function UserAvatarSvgIcon({
+    size = SIZE,
+    color = "#262626",
+}: IconProps) {
     return (
         <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
             <Path

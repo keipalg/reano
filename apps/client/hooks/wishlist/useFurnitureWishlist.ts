@@ -1,10 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuthStore } from "@/store/authStore";
 import createClient from "@/utils/honoClient";
+import { useToastStore } from "@/store/toastStore";
 
 export function useFurnitureWishlist(skuId: string) {
     const token = useAuthStore((state) => state.token);
     const queryClient = useQueryClient();
+    const showToast = useToastStore((state) => state.show);
 
     const { data: wishListData } = useQuery({
         queryKey: ["wishlist"],
@@ -27,8 +29,10 @@ export function useFurnitureWishlist(skuId: string) {
             if (!res.ok) throw new Error("Failed to add to wishlist");
             return res.json();
         },
-        onSuccess: () =>
-            queryClient.invalidateQueries({ queryKey: ["wishlist"] }),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["wishlist"] });
+            showToast("Added to wishlist", "success");
+        },
     });
 
     const removeMutation = useMutation({
