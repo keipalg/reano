@@ -46,9 +46,9 @@ export default function RecolouringScreen() {
         const items: ThumbnailCardProps[] = [];
         const sources: GridSource[] = [];
 
-        recolouredImages.forEach(({ record, url }, i) => {
+        recolouredImages.forEach(({ record, thumbnailUrl }, i) => {
             items.push({
-                imageUrl: url,
+                imageUrl: thumbnailUrl,
                 title:
                     [
                         record.area

@@ -3,6 +3,10 @@ import { useRecolouringStore, type Surface } from "@/store/recolouringStore";
 import createClient from "@/utils/honoClient";
 import { Skia } from "@shopify/react-native-skia";
 import { useMutation } from "@tanstack/react-query";
+import { useRecolouredImageStore } from "@/store/recolouredImageStore";
+import {
+    downloadAndCacheRecolouredImage,
+} from "@/utils/recolouredImageCache";
 import * as FileSystem from "expo-file-system/legacy";
 
 type SaveParams = {
@@ -95,6 +99,10 @@ async function flattenOverlay(
 export function useSaveRecolouredImage() {
     const token = useAuthStore((state) => state.token);
     const sceneId = useRecolouringStore((state) => state.sceneId);
+    const addImage = useRecolouredImageStore((state) => state.addImage);
+    const updateImageThumbnail = useRecolouredImageStore(
+        (state) => state.updateImageThumbnail,
+    );
 
     const {
         mutate: saveRecolouredImage,
@@ -153,6 +161,27 @@ export function useSaveRecolouredImage() {
             } finally {
                 // Always clean up the temp cache file regardless of success or failure.
                 await FileSystem.deleteAsync(tempUri, { idempotent: true });
+            }
+        },
+        onSuccess: (data) => {
+            if (!data?.record) return;
+            // Add the new image immediately so the gallery updates without a sync.
+            addImage({
+                record: data.record,
+                url: data.url ?? undefined,
+                thumbnailUrl: data.url ?? undefined, // replaced by local file once cached
+            });
+            // Cache the thumbnail in background; update the store entry when done.
+            if (data.url && data.record.path) {
+                downloadAndCacheRecolouredImage(
+                    data.record.id,
+                    data.record.path,
+                    data.url,
+                )
+                    .then((localUri) => {
+                        if (localUri) updateImageThumbnail(data.record.id, localUri);
+                    })
+                    .catch(() => {});
             }
         },
         onError: (e) => console.error("[Save]", e),

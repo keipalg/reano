@@ -30,8 +30,8 @@ export default function GalleryRecolor() {
     };
 
     const gridItems: ThumbnailCardProps[] = useMemo(() => {
-        return recolouredImages.map(({ record, url }) => ({
-            imageUrl: url,
+        return recolouredImages.map(({ record, thumbnailUrl }) => ({
+            imageUrl: thumbnailUrl,
             // TODO: use scene title as label once the service returns it
             // (records may have a sceneId linking to an AR scene with a title).
             // Sample code for later
