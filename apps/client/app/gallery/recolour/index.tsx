@@ -34,10 +34,7 @@ export default function GalleryRecolor() {
             imageUrl: thumbnailUrl,
             // TODO: use scene title as label once the service returns it
             // (records may have a sceneId linking to an AR scene with a title).
-            // Sample code for later
-            // title: record.sceneTitle || record.area
             title:
-                // upper case the first letter
                 [
                     record.area
                         ? record.area.charAt(0).toUpperCase() +

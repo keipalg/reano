@@ -4,9 +4,7 @@ import createClient from "@/utils/honoClient";
 import { Skia } from "@shopify/react-native-skia";
 import { useMutation } from "@tanstack/react-query";
 import { useRecolouredImageStore } from "@/store/recolouredImageStore";
-import {
-    downloadAndCacheRecolouredImage,
-} from "@/utils/recolouredImageCache";
+import { downloadAndCacheRecolouredImage } from "@/utils/recolouredImageCache";
 import * as FileSystem from "expo-file-system/legacy";
 
 type SaveParams = {
@@ -179,7 +177,8 @@ export function useSaveRecolouredImage() {
                     data.url,
                 )
                     .then((localUri) => {
-                        if (localUri) updateImageThumbnail(data.record.id, localUri);
+                        if (localUri)
+                            updateImageThumbnail(data.record.id, localUri);
                     })
                     .catch(() => {});
             }

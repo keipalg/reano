@@ -11,6 +11,7 @@ import {
 } from "../../constants/fileConstants.js";
 import { db } from "../../util/dbClient.js";
 import { RecolouredImageError } from "./recolouredImageError.js";
+import { matchPaintColor } from "./paintColorService.js";
 
 type SaveRecolouredImageInput = Omit<NewRecolouredImage, "path"> & {
     buffer: Buffer;
@@ -50,11 +51,32 @@ export class RecolouredImagesService {
         const path = `${RECOLOURED_IMAGES_DIR}/${metadata.userId}/${Date.now()}.${fileExtension}`;
         await this.storage.upload(path, buffer, { contentType });
 
-        // TODO: resolve pantoneCode and pantoneName from metadata.hexCode
-        // via a dedicated server-side Pantone lookup service before inserting.
+        // Resolve SW paint color for the chosen hex — non-fatal if it fails.
+        let paintData: {
+            pantoneCode?: string | null;
+            pantoneName?: string | null;
+        } = {};
+        if (metadata.hexCode) {
+            try {
+                const match = await matchPaintColor(metadata.hexCode);
+                paintData = {
+                    pantoneCode: match.code,    // repurposed: SW code e.g. "SW 6255"
+                    pantoneName: match.name,    // repurposed: SW name e.g. "Antique White"
+                };
+                console.log(
+                    `[RecolouredImagesService] Paint match for ${metadata.hexCode}:`,
+                    match.name,
+                    match.code ?? "(no code)",
+                    match.aiGenerated ? "(AI)" : "(DB)",
+                );
+            } catch (e) {
+                console.warn("[RecolouredImagesService] Paint color match failed (non-fatal):", e);
+            }
+        }
+
         const res = await db
             .insert(recolouredImageTable)
-            .values({ ...metadata, path })
+            .values({ ...metadata, path, ...paintData })
             .returning();
         const record = res[0];
 

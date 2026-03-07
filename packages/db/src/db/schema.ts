@@ -513,3 +513,20 @@ export type NewShoppingListItem = InferInsertModel<
 // =========================================
 // Other tables, views etc.
 // =========================================
+
+// =========================================
+// Paint Color reference table
+// =========================================
+export const paintColorTable = pgTable("paint_color", {
+    id: uuid("id").primaryKey().defaultRandom(),
+    brand: text("brand").notNull().default("Sherwin-Williams"),
+    name: text("name").notNull(),
+    code: text("code").unique(), // e.g. "SW 6255" — nullable, seeded rows omit this
+    hex: text("hex").notNull(), // lowercase without #, e.g. "c4a882"
+    r: integer("r").notNull(),
+    g: integer("g").notNull(),
+    b: integer("b").notNull(),
+});
+
+export type PaintColor = InferSelectModel<typeof paintColorTable>;
+export type NewPaintColor = InferInsertModel<typeof paintColorTable>;

@@ -8,7 +8,7 @@ import { Image } from "@/components/ui/image";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { useRef, useState } from "react";
+import React, { useRef, useState } from "react";
 import {
     ActivityIndicator,
     Animated,
@@ -30,6 +30,7 @@ export type PreviewLayoutProps = {
     title?: string;
     subtitle?: string;
     imageUrl?: string;
+    imageOverlay?: React.ReactNode;
     leftAction?: PreviewAction;
     centerActions?: [PreviewAction, PreviewAction];
     centerActionsEnclosed?: boolean;
@@ -75,6 +76,7 @@ const PreviewLayout = ({
     title,
     subtitle,
     imageUrl,
+    imageOverlay,
     leftAction,
     centerActions,
     centerActionsEnclosed,
@@ -158,6 +160,7 @@ const PreviewLayout = ({
                                     style={{ position: "absolute" }}
                                 />
                             )}
+                            {imageOverlay}
                         </>
                     ) : (
                         <Box className="items-center">
