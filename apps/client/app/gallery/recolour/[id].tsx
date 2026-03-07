@@ -8,22 +8,14 @@ import { useAuthStore } from "@/store/authStore";
 import { useRecolouringStore } from "@/store/recolouringStore";
 import { deleteRecolouredImage } from "@/utils/galleryApi";
 import { formatDateTime } from "@/utils/dateUtils";
-import { useQueryClient } from "@tanstack/react-query";
+import { useRecolouredImageStore } from "@/store/recolouredImageStore";
+import { invalidateRecolouredImageCache } from "@/utils/recolouredImageCache";
 import * as FileSystem from "expo-file-system/legacy";
 import { Image as ExpoImage } from "expo-image";
+import { StoredRecolouredImage } from "@/store/recolouredImageStore";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, Share, View } from "react-native";
-
-type RecolouredImageEntry = {
-    record: {
-        id: string;
-        area: string | null;
-        hexCode: string | null;
-        createdAt: string;
-    };
-    url: string;
-};
 
 const RecolourImagePreview = () => {
     const { id } = useLocalSearchParams<{ id: string }>();
@@ -37,40 +29,33 @@ const RecolourImagePreview = () => {
         (state) => state.setImageMimeType,
     );
 
-    const queryClient = useQueryClient();
+    const removeImage = useRecolouredImageStore((state) => state.removeImage);
 
     const { generateMasks } = useGenerateMasks();
     const { suggestColors } = useSuggestColors();
 
-    const [deletedIds, setDeletedIds] = useState<Set<string>>(new Set());
     const [isOpeningRecolour, setIsOpeningRecolour] = useState(false);
     const [showDeleteModal, setShowDeleteModal] = useState(false);
     const [showRecolourModal, setShowRecolourModal] = useState(false);
 
-    const items = useMemo(
-        () =>
-            (recolouredImages as RecolouredImageEntry[]).filter(
-                ({ record }) => !deletedIds.has(record.id),
-            ),
-        [recolouredImages, deletedIds],
-    );
-
     useEffect(() => {
-        items.forEach(({ url }) => ExpoImage.prefetch(url));
-    }, [items]);
+        recolouredImages.forEach(({ url }) => {
+            if (url) ExpoImage.prefetch(url);
+        });
+    }, [recolouredImages]);
 
     const initialIndex = useMemo(() => {
-        const idx = items.findIndex(({ record }) => record.id === id);
+        const idx = recolouredImages.findIndex(({ record }) => record.id === id);
         return idx >= 0 ? idx : 0;
-    }, [items, id]);
+    }, [recolouredImages, id]);
 
     const [currentIndex, setCurrentIndex] = useState<number | null>(null);
 
     // Use initialIndex until the user swipes
     const resolvedIndex = currentIndex ?? initialIndex;
-    const currentItem = items[resolvedIndex];
+    const currentItem = recolouredImages[resolvedIndex];
 
-    const getTitle = (item: RecolouredImageEntry | undefined) => {
+    const getTitle = (item: StoredRecolouredImage | undefined) => {
         if (!item) return "";
         const { record } = item;
         const parts = [
@@ -91,18 +76,12 @@ const RecolourImagePreview = () => {
         if (!currentItem || !token) return;
         try {
             await deleteRecolouredImage(token, currentItem.record.id);
-            const newDeletedIds = new Set([
-                ...deletedIds,
-                currentItem.record.id,
-            ]);
-            setDeletedIds(newDeletedIds);
-            queryClient.invalidateQueries({
-                queryKey: ["recoloured-images"],
-            });
+            removeImage(currentItem.record.id);
+            invalidateRecolouredImageCache(currentItem.record.id).catch(() => {});
 
-            const remaining = (
-                recolouredImages as RecolouredImageEntry[]
-            ).filter(({ record }) => !newDeletedIds.has(record.id));
+            const remaining = recolouredImages.filter(
+                ({ record }) => record.id !== currentItem.record.id,
+            );
 
             if (remaining.length === 0) {
                 router.back();
@@ -158,7 +137,7 @@ const RecolourImagePreview = () => {
     };
 
     const handleNext = () => {
-        if (resolvedIndex < items.length - 1)
+        if (resolvedIndex < recolouredImages.length - 1)
             setCurrentIndex(resolvedIndex + 1);
     };
 
