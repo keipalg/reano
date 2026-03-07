@@ -1,6 +1,6 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { useLocalSearchParams } from "expo-router";
-import { Platform, TouchableOpacity } from "react-native";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { Platform, TouchableOpacity, Image, Dimensions } from "react-native";
 import * as Device from "expo-device";
 import { useIsFocused } from "@react-navigation/native";
 
@@ -13,10 +13,17 @@ import createClient from "@/utils/honoClient";
 import { useAuthStore } from "@/store/authStore";
 import { useVisionBoardStore } from "@/store/visionBoardStore";
 import { fetchVisionBoardDetail } from "@/utils/furnitureApi";
-import { fetchSceneById, uploadVideo, type SceneItem } from "@/utils/galleryApi";
+import {
+    fetchSceneById,
+    uploadVideo,
+    type SceneItem,
+} from "@/utils/galleryApi";
 import * as Haptics from "expo-haptics";
 import BackButton from "@/components/common/button/BackButton";
 import { useARFurnitureStore } from "@/store/arStore";
+import { useRecolouringStore } from "@/store/recolouringStore";
+import { ArScreenshotBottomSheet } from "@/components/ar/bottomsheet/ArScreenshotBottomSheet";
+import BottomSheet from "@gorhom/bottom-sheet";
 
 export default function ARScreen() {
     const { vbId, sceneId } = useLocalSearchParams<{
@@ -32,6 +39,21 @@ export default function ARScreen() {
     const isFocused = useIsFocused();
     const clearAll = useARFurnitureStore((state) => state.clearAll);
     const hasInitialized = useRef(false);
+    const router = useRouter();
+
+    // Screenshot preview state
+    const previewSheetRef = useRef<BottomSheet>(null);
+    const [capturedImageUri, setCapturedImageUri] = useState<string | null>(
+        null,
+    );
+    const [capturedFilename, setCapturedFilename] = useState<string>("");
+    const [isUploading, setIsUploading] = useState(false);
+    const setImageUri = useRecolouringStore((state) => state.setImageUri);
+    const setImageMimeType = useRecolouringStore(
+        (state) => state.setImageMimeType,
+    );
+    const setSceneId = useRecolouringStore((state) => state.setSceneId);
+    const [previewSheetHeight, setPreviewSheetHeight] = useState(0);
 
     useEffect(() => {
         if (isFocused && !hasInitialized.current) {
@@ -48,7 +70,9 @@ export default function ARScreen() {
                 if (sceneData) {
                     setScene(sceneData);
                     if (sceneData.vbId) {
-                        useVisionBoardStore.getState().setSelectedVisionBoardId(sceneData.vbId);
+                        useVisionBoardStore
+                            .getState()
+                            .setSelectedVisionBoardId(sceneData.vbId);
                     }
                 }
             } catch (e) {
@@ -66,16 +90,57 @@ export default function ARScreen() {
             const filename = `screenshot_${timestamp}`;
             const result = await navigatorRef.current._takeScreenshot(
                 filename,
-                true,
+                false,
             );
 
             if (!result?.success || !result?.url) {
                 return;
             }
 
-            const sourceUri = result.url;
-            const client = createClient(token ?? "");
+            // Store captured image info and show preview
+            setCapturedImageUri(result.url);
+            setCapturedFilename(filename);
+            previewSheetRef.current?.snapToIndex(0);
+        } catch (error) {
+            console.error("Error taking screenshot:", error);
+        }
+    };
 
+    const handleRecolourRoom = async () => {
+        if (!capturedImageUri) return;
+
+        // Set image in recolouring store
+        setImageUri(capturedImageUri);
+        setImageMimeType("image/png");
+        setSceneId(null);
+
+        // Close preview and navigate
+        resetPreview();
+        router.push("/recolouring/preview");
+    };
+
+    const handleClosePreview = () => {
+        resetPreview();
+    };
+
+    const handleRetakePhoto = () => {
+        resetPreview();
+    };
+
+    const resetPreview = () => {
+        previewSheetRef.current?.close();
+        setCapturedImageUri(null);
+        setCapturedFilename("");
+    };
+
+    const handleSaveToGallery = async () => {
+        if (!capturedImageUri || !capturedFilename) return;
+
+        setIsUploading(true);
+
+        try {
+            const client = createClient(token ?? "");
+            const timestamp = new Date().getTime();
             const thumbnailPath = `screenshots/${userId}/${timestamp}.png`;
 
             let currentSceneId = scene?.id;
@@ -86,7 +151,10 @@ export default function ARScreen() {
                 const selectedVbId = vbId || scene?.vbId;
                 if (selectedVbId && token) {
                     try {
-                        const vbDetail = await fetchVisionBoardDetail(token, selectedVbId);
+                        const vbDetail = await fetchVisionBoardDetail(
+                            token,
+                            selectedVbId,
+                        );
                         const roomTypeName = vbDetail.roomTypes[0]?.name;
                         sceneTitle = roomTypeName
                             ? `${vbDetail.title} - ${roomTypeName}`
@@ -108,6 +176,7 @@ export default function ARScreen() {
                 if (!sceneRes.ok) {
                     console.error("Failed to create scene");
                     console.error(await sceneRes.text());
+                    setIsUploading(false);
                     return;
                 }
 
@@ -116,7 +185,9 @@ export default function ARScreen() {
             }
 
             const uploadUri =
-                Platform.OS === "android" ? "file://" + sourceUri : sourceUri;
+                Platform.OS === "android"
+                    ? "file://" + capturedImageUri
+                    : capturedImageUri;
 
             const uploadRes = await client.api.ar.screenshot.$post({
                 form: {
@@ -125,19 +196,25 @@ export default function ARScreen() {
                     file: {
                         uri: uploadUri,
                         type: "image/png",
-                        name: `${filename}.png`,
+                        name: `${capturedFilename}.png`,
                     } as unknown as File,
                 },
             });
 
             if (!uploadRes.ok) {
                 console.error("Failed to upload screenshot");
+                setIsUploading(false);
                 return;
             }
 
             console.log("Screenshot saved and uploaded successfully");
+
+            // Close preview after successful upload
+            resetPreview();
         } catch (error) {
-            console.error("Error taking screenshot:", error);
+            console.error("Error uploading screenshot:", error);
+        } finally {
+            setIsUploading(false);
         }
     };
 
@@ -234,7 +311,10 @@ export default function ARScreen() {
                 const selectedVbId = vbId || scene?.vbId;
                 if (selectedVbId && token) {
                     try {
-                        const vbDetail = await fetchVisionBoardDetail(token, selectedVbId);
+                        const vbDetail = await fetchVisionBoardDetail(
+                            token,
+                            selectedVbId,
+                        );
                         const roomTypeName = vbDetail.roomTypes[0]?.name;
                         sceneTitle = roomTypeName
                             ? `${vbDetail.title} - ${roomTypeName}`
@@ -290,25 +370,51 @@ export default function ARScreen() {
                     </Box>
                 )}
                 <BackButton />
-                <TouchableOpacity
-                    className="absolute bottom-28 self-center justify-center items-center w-16 h-16 rounded-full bg-black/40"
-                    onPress={
-                        isRecording
-                            ? handleStopVideoRecording
-                            : handleTakeScreenshot
-                    }
-                    onLongPress={handleStartVideoRecording}
-                >
-                    {isRecording ? (
-                        <Ionicons name="stop" size={32} color="red" />
-                    ) : (
-                        <Ionicons name="camera" size={32} color="white" />
-                    )}
-                </TouchableOpacity>
+                {capturedImageUri ? (
+                    <Box className="absolute inset-0 bg-gray-100">
+                        <Image
+                            source={{ uri: capturedImageUri }}
+                            className="mt-8 w-full h-full object-cover rounded-md"
+                            resizeMode="contain"
+                            style={{
+                                height:
+                                    (Dimensions.get("window").height -
+                                        previewSheetHeight) *
+                                    0.85,
+                            }}
+                        />
+                    </Box>
+                ) : (
+                    <TouchableOpacity
+                        className="absolute bottom-28 self-center justify-center items-center w-16 h-16 rounded-full bg-black/40"
+                        onPress={
+                            isRecording
+                                ? handleStopVideoRecording
+                                : handleTakeScreenshot
+                        }
+                        onLongPress={handleStartVideoRecording}
+                    >
+                        {isRecording ? (
+                            <Ionicons name="stop" size={32} color="red" />
+                        ) : (
+                            <Ionicons name="camera" size={32} color="white" />
+                        )}
+                    </TouchableOpacity>
+                )}
             </Box>
 
             {/* Furniture list bottom sheet */}
             <FurnitureListBottomSheet />
+
+            <ArScreenshotBottomSheet
+                previewSheetRef={previewSheetRef}
+                isUploading={isUploading}
+                handleRecolourRoom={handleRecolourRoom}
+                handleRetakePhoto={handleRetakePhoto}
+                handleSaveToGallery={handleSaveToGallery}
+                handleClosePreview={handleClosePreview}
+                setHeight={setPreviewSheetHeight}
+            />
         </Box>
     );
 }
