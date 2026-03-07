@@ -1,7 +1,7 @@
 import { draftVb, localImage, remoteImage, useStyleBoardStore } from '@/store/styleBoardStore';
 import Entypo from '@expo/vector-icons/build/Entypo';
 import { useEffect, useRef, useState } from 'react';
-import { Image, StyleSheet, View } from 'react-native';
+import { Image, Modal, Pressable, StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { clamp, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
@@ -99,8 +99,7 @@ const DraggableImage = ({ img, containerWidth, containerHeight, imgLength, imgNu
     const imgHeight = useSharedValue(img.height);
     const savedImgWidth = useSharedValue(200);
 
-    const longPressGesture = Gesture.LongPress()
-        .minDuration(600)
+    const tapGesture = Gesture.Tap()
         .onStart(() => {
             editingShared.value = true;
             scheduleOnRN(setEditing, true);
@@ -169,14 +168,13 @@ const DraggableImage = ({ img, containerWidth, containerHeight, imgLength, imgNu
             });
         });
 
-    const gesture = Gesture.Exclusive(
-        longPressGesture,
-        Gesture.Simultaneous(
-            panGesture,
-            pinchGesture,
-            rotateGesture
-        )
+    const gesture = Gesture.Simultaneous(
+        tapGesture,
+        panGesture,
+        pinchGesture,
+        rotateGesture
     );
+
     const animatedStyle = useAnimatedStyle(() => ({
         position: 'absolute',
         width: imgWidth.value,
@@ -188,63 +186,49 @@ const DraggableImage = ({ img, containerWidth, containerHeight, imgLength, imgNu
         ],
     }));
 
-    /* useEffect(() => {
-        if (imgNum === undefined) return;
-
-        const COLUMN = 2;
-        const GAP = 10;
-        const MAX_ROW = 3;
-        if ("isNew" in img && img.isNew) {
-            const initialSize = 150;
-            imgWidth.value = initialSize;
-            imgHeight.value = initialSize;
-            translateX.value = (containerWidth - initialSize) / 2;
-            translateY.value = (containerHeight - initialSize) / 2;
-
-            img.isNew = false;
-        } else {
-            const col = imgNum % COLUMN;
-            const row = Math.floor(imgNum / COLUMN) % MAX_ROW;
-
-            const cellWidth = containerWidth / COLUMN - GAP * 2;
-
-            imgWidth.value = cellWidth;
-            imgHeight.value = cellWidth / imageRatio;
-
-            translateX.value = col * (cellWidth + GAP);
-            translateY.value = row * (cellWidth + GAP);
-        }
-    }, [containerWidth]); */
-
     return (
-        <GestureDetector gesture={gesture}>
-            <Animated.View style={animatedStyle}>
-                <View style={styles.imageContainer}>
-                    {editing && (
-                        <View style={styles.deleteIcon}>
-                            <Entypo name="cross" size={26} color="black"
-                                onPress={() => {
-                                    setEditing(false);
-                                    editingShared.value = false;
-                                    scheduleOnRN(scheduleAddHistory, {
-                                        newX: translateX.value,
-                                        newY: translateY.value,
-                                        newWidth: imgWidth.value,
-                                        newHeight: imgHeight.value,
-                                        newRotation: rotation.value,
-                                        isDelete: true
-                                    });
-                                }} />
-                        </View>
-                    )}
-                    <Image
-                        source={{ uri: "file" in img ? img.file.uri : img.url }}
-                        style={[styles.image, editing ? styles.imageShadow : null]}
-                        resizeMode="contain"
-                        onLoad={onLoad} />
-                </View>
-            </Animated.View>
-        </GestureDetector>
+        <>
+            {editing && (
+                <Pressable
+                    style={StyleSheet.absoluteFill}
+                    className='z-100'
+                    onPress={() => {
+                        setEditing(false);
+                        editingShared.value = false;
+                    }}>
+
+                </Pressable>
+            )}
+            <GestureDetector gesture={gesture}>
+                <Animated.View style={animatedStyle}>
+                    <View style={styles.imageContainer}>
+                        {editing && (
+                            <View style={[styles.deleteIcon, { zIndex: 10 }]}>
+                                <Entypo name="cross" size={26} color="white"
+                                    onPress={() => {
+                                        setEditing(false);
+                                        editingShared.value = false;
+                                        scheduleOnRN(scheduleAddHistory, {
+                                            newX: translateX.value,
+                                            newY: translateY.value,
+                                            newWidth: imgWidth.value,
+                                            newHeight: imgHeight.value,
+                                            newRotation: rotation.value,
+                                            isDelete: true
+                                        });
+                                    }} />
+                            </View>
+                        )}
+                        <Image
+                            source={{ uri: "file" in img ? img.file.uri : img.url }}
+                            style={[styles.image, editing ? styles.imageShadow : null]}
+                            className={`border-2 ${editing ? 'border-2' : 'border-transparent'}`}
+                            resizeMode="contain"
+                            onLoad={onLoad} />
+                    </View>
+                </Animated.View>
+            </GestureDetector>
+        </>
     );
 };
 
@@ -256,9 +240,8 @@ const styles = StyleSheet.create({
         position: 'absolute',
         right: -12,
         top: -16,
-        backgroundColor: 'white',
+        backgroundColor: 'black',
         borderWidth: 1,
-        borderColor: '#ccc',
         borderRadius: '100%',
         padding: 2,
         zIndex: 10,
