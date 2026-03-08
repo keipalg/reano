@@ -24,6 +24,14 @@ import RecolourSvg from "@/assets/icons/recolour.svg";
 import RecolourActiveSvg from "@/assets/icons/recolour-active.svg";
 import AddListSvg from "@/assets/icons/add-list.svg";
 import CautionSvg from "@/assets/icons/caution-16px.svg";
+import HomeSolidSvg from "@/assets/icons/home-solid.svg";
+import HomeLinedSvg from "@/assets/icons/home-lined.svg";
+import StylesSolidSvg from "@/assets/icons/styles-solid.svg";
+import StylesLinedSvg from "@/assets/icons/styles-lined.svg";
+import GallerySolidSvg from "@/assets/icons/gallery-solid.svg";
+import GalleryLinedSvg from "@/assets/icons/gallery-lined.svg";
+import WhishlistLinedSvg from "@/assets/icons/whishlist-lined.svg";
+import ProfileSolidSvg from "@/assets/icons/profile-solid.svg";
 
 // ----- Registry -----------------------------------------------------------------
 // To add a new icon:
@@ -58,6 +66,14 @@ const REANO_ICONS = {
     "recolour-active": RecolourActiveSvg,
     "add-list": AddListSvg,
     caution: CautionSvg,
+    "home-solid": HomeSolidSvg,
+    "home-lined": HomeLinedSvg,
+    "styles-solid": StylesSolidSvg,
+    "styles-lined": StylesLinedSvg,
+    "gallery-solid": GallerySolidSvg,
+    "gallery-lined": GalleryLinedSvg,
+    "whishlist-lined": WhishlistLinedSvg,
+    "profile-solid": ProfileSolidSvg,
 } as const;
 
 // ----- Types & Component ----------------------------------------------

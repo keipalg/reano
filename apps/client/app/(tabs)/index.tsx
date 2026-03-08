@@ -40,23 +40,22 @@ export default function Index() {
     }, [hasSeenHomeTip, showRoomTooltip, markHomeTipSeen]);
 
     return (
-        <SafeAreaView className="flex-1">
+        <SafeAreaView edges={["top"]} className="flex-1 pt-3 bg-white">
             <ScrollView
                 contentContainerStyle={{
                     paddingHorizontal: 16,
-                    paddingTop: 16,
-                    paddingBottom: 32,
+                    paddingBottom: 16,
                 }}
                 showsVerticalScrollIndicator={false}
+                className="px-2"
             >
-                <View style={{ alignSelf: "flex-start", marginBottom: 4 }}>
-                    <ReanoLogo width={24} height={28} />
-                </View>
-                <Text>Welcome {name} </Text>
+                <Text className="text-base">Welcome {name} </Text>
 
                 {/* Heading row with info button to re-trigger the tooltip */}
                 <HStack space="xs" className="items-center mb-4">
-                    <Heading size="2xl">Create your style in AR</Heading>
+                    <Heading className="text-2xl font-bold">
+                        Create your style in AR
+                    </Heading>
                     <Pressable onPress={showRoomTooltip} hitSlop={8}>
                         <InfoIcon />
                     </Pressable>
@@ -64,17 +63,22 @@ export default function Index() {
 
                 {/* Room grid — spotlight target */}
                 <View ref={roomGridRef} collapsable={false} className="mb-6">
-                    <Heading size="xl" className="mb-3">
-                        Start by selecting room
+                    <Heading className="mb-3 text-lg font-bold">
+                        Start by selecting your room
                     </Heading>
                     <RoomTypeGrid />
                 </View>
 
                 <VStack space="sm" className="mb-4">
-                    <Heading size="xl">Recolour your space</Heading>
+                    <Heading className="mb-1 text-lg font-bold">
+                        Recolour your space
+                    </Heading>
                     <FeatureCard
                         onPress={() => router.push("/recolouring")}
                         image={recolouringCard}
+                        description="Try new colours"
+                        subtext="Change colors in your space instantly"
+                        buttonLabel="START"
                     />
                 </VStack>
             </ScrollView>
