@@ -43,8 +43,10 @@ export function useFurnitureWishlist(skuId: string) {
             if (!res.ok) throw new Error("Failed to remove from wishlist");
             return res.json();
         },
-        onSuccess: () =>
-            queryClient.invalidateQueries({ queryKey: ["wishlist"] }),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["wishlist"] });
+            showToast("Removed from wishlist", "success");
+        },
     });
 
     function toggle() {

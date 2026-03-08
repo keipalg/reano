@@ -3,6 +3,7 @@ import { useFocusEffect } from "expo-router";
 import { useCallback } from "react";
 import type { WishlistItem } from "@/components/wishlist/WishlistItemCard";
 import { useAuthStore } from "@/store/authStore";
+import { useToastStore } from "@/store/toastStore";
 import createClient from "@/utils/honoClient";
 
 async function fetchWishlist(token: string): Promise<WishlistItem[]> {
@@ -20,6 +21,7 @@ async function fetchWishlist(token: string): Promise<WishlistItem[]> {
 export function useWishlist() {
     const token = useAuthStore((state) => state.token);
     const queryClient = useQueryClient();
+    const show = useToastStore((s) => s.show);
 
     useFocusEffect(
         useCallback(() => {
@@ -117,6 +119,12 @@ export function useWishlist() {
             );
             return { previous };
         },
+        onSuccess: (_data, { status }) => {
+            show(
+                status === "bought" ? "Marked as purchased" : "Moved back to wishlist",
+                "success",
+            );
+        },
         onError: (_err, _vars, context) => {
             if (context?.previous) {
                 queryClient.setQueryData(
@@ -148,6 +156,9 @@ export function useWishlist() {
                 (old = []) => old.filter((item) => item.id !== id),
             );
             return { previous };
+        },
+        onSuccess: () => {
+            show("Removed from wishlist", "success");
         },
         onError: (_err, _vars, context) => {
             if (context?.previous) {
