@@ -1,5 +1,6 @@
 import PrimaryButton from "@/components/common/button/PrimaryButton";
 import { useRef } from "react";
+import type { Ref } from "react";
 import {
     Pressable,
     StyleProp,
@@ -26,6 +27,7 @@ import { scheduleOnRN } from "react-native-worklets";
 import ColorPicker, { HueSlider, Panel1 } from "reanimated-color-picker";
 
 type Props = {
+    ref?: Ref<View>;
     visible: boolean;
     initialColor: string;
     // Controls where the sheet appears on screen — the parent decides.
@@ -39,7 +41,8 @@ type Props = {
     onDismiss: () => void;
 };
 
-export default function ColorPickerModal({
+function ColorPickerModal({
+    ref,
     visible,
     initialColor,
     sheetStyle,
@@ -58,19 +61,23 @@ export default function ColorPickerModal({
         pickedColorRef.current = initialColor;
     }
 
-    if (!visible) return null;
-
     const handleComplete = (hex: string) => {
         pickedColorRef.current = hex;
         onColorChange?.(hex);
     };
 
+    // Always rendered so the sheet ref is always attached and measurable —
+    // this lets the spotlight appear simultaneously with the picker opening.
+    // When hidden: opacity 0 + pointerEvents "none" keeps it invisible and non-interactive.
     return (
-        <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
+        <View
+            style={[StyleSheet.absoluteFill, !visible && styles.hidden]}
+            pointerEvents={visible ? "box-none" : "none"}
+        >
             {/* Full-screen invisible tap area — dismisses when tapping outside */}
             <Pressable style={StyleSheet.absoluteFill} onPress={onDismiss} />
             {/* Sheet — positioned by the parent via sheetStyle */}
-            <View style={[styles.sheet, sheetStyle]}>
+            <View ref={ref} style={[styles.sheet, sheetStyle]}>
                 {/*
                  * value uses the ref (not prop directly) so it stays stable
                  * and doesn't reset the picker's thumb on re-renders.
@@ -97,7 +104,12 @@ export default function ColorPickerModal({
     );
 }
 
+export default ColorPickerModal;
+
 const styles = StyleSheet.create({
+    hidden: {
+        opacity: 0,
+    },
     sheet: {
         position: "absolute",
         left: 16,

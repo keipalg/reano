@@ -8,10 +8,12 @@ import RecolouringColorBar from "@/components/recolouring/RecolouringColorBar";
 import RecolouringToolbar from "@/components/recolouring/RecolouringToolbar";
 import { useEnhanceImage } from "@/hooks/recolouring/useEnhanceImage";
 import { useSaveRecolouredImage } from "@/hooks/recolouring/useSaveRecolouredImage";
+import { useSpotlightTarget } from "@/hooks/useSpotlightTarget";
 import { DEFAULT_COLOR, useRecolouringStore } from "@/store/recolouringStore";
+import { useOnboardingStore } from "@/store/onboardingStore";
 import GorhomBottomSheet from "@gorhom/bottom-sheet";
 import { useRouter } from "expo-router";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -22,6 +24,7 @@ export default function ApplyScreen() {
     const [isPreviewMode, setIsPreviewMode] = useState(false);
     const [pickerVisible, setPickerVisible] = useState(false);
     const [exitModalVisible, setExitModalVisible] = useState(false);
+    const [isOnboarding, setIsOnboarding] = useState(!hasSeenRecolouringTip);
 
     // TODO: use isError to show an error state when polishing fails.
     const { enhanceImage, isPending: isEnhancePending } = useEnhanceImage();
@@ -48,6 +51,88 @@ export default function ApplyScreen() {
         (state) => state.setRecentColors,
     );
     const addManualColor = useRecolouringStore((state) => state.addManualColor);
+
+    const hasSeenRecolouringTip = useOnboardingStore(
+        (s) => s.hasSeenRecolouringTip,
+    );
+    const markRecolouringTipSeen = useOnboardingStore(
+        (s) => s.markRecolouringTipSeen,
+    );
+
+    // Polish tip (4th and final step): button (primary) + label pill (secondary) spotlighted separately.
+    const {
+        ref: polishButtonRef,
+        secondaryRef: polishLabelRef,
+        trigger: showPolishTip,
+    } = useSpotlightTarget(
+        "Pick your colour, then tap Polish Image \nto transform your preview into a \nclearer visualization.",
+        {
+            tooltipPosition: "below",
+            tooltipWidth: 310,
+            borderRadius: 8,
+            spotlightPadding: 0,
+            afterHide: () => {
+                markRecolouringTipSeen();
+                setIsOnboarding(false);
+            },
+        },
+    );
+
+    // Palette tip (3rd step): just the palette button spotlighted.
+    const { ref: paletteButtonRef, trigger: showPaletteTip } =
+        useSpotlightTarget(
+            "Select the preferred palette\nfrom your style board",
+            {
+                tooltipPosition: "above",
+                tooltipWidth: 256,
+                borderRadius: 20,
+                spotlightPadding: 0,
+                tooltipOffset: 10,
+                afterHide: () => {
+                    showPolishTip();
+                },
+            },
+        );
+
+    // Picker tip (2nd step): primary ref on the color picker sheet (drives tooltip "above" position),
+    // secondary ref on the + button (adds a second cutout to the spotlight).
+    const {
+        ref: pickerSheetRef,
+        secondaryRef: addButtonRef,
+        trigger: showPickerTip,
+    } = useSpotlightTarget("Manually add colour\nusing the colour picker", {
+        tooltipPosition: "above",
+        tooltipWidth: 256,
+        borderRadius: 20,
+        spotlightPadding: 0,
+        afterHide: () => {
+            setPickerVisible(false);
+            showPaletteTip();
+        },
+    });
+
+    // Color bar tip (1st step).
+    const { ref: colorBarRef, trigger: showColorBarTip } = useSpotlightTarget(
+        "Select the colour suggested\nbased on your image/style",
+        {
+            tooltipPosition: "above",
+            tooltipWidth: 256,
+            borderRadius: 12,
+            spotlightPadding: 0,
+            afterHide: () => {
+                setPickerVisible(true);
+                showPickerTip();
+            },
+        },
+    );
+
+    useEffect(() => {
+        if (hasSeenRecolouringTip) return;
+        const timer = setTimeout(() => {
+            showColorBarTip();
+        }, 500);
+        return () => clearTimeout(timer);
+    }, [hasSeenRecolouringTip, showColorBarTip]);
 
     const paletteSheetRef = useRef<GorhomBottomSheet>(null);
 
@@ -149,6 +234,9 @@ export default function ApplyScreen() {
                           }
                         : undefined
                 }
+                showLabels={isOnboarding}
+                polishButtonRef={polishButtonRef}
+                polishLabelRef={polishLabelRef}
             />
 
             {!isPreviewMode && (
@@ -158,6 +246,7 @@ export default function ApplyScreen() {
                      * (rendered after) appears on top of the picker's backdrop.
                      */}
                     <ColorPickerModal
+                        ref={pickerSheetRef}
                         visible={pickerVisible}
                         initialColor={colorBeforePickerRef.current}
                         sheetStyle={{ bottom: colorBarHeight }}
@@ -178,6 +267,9 @@ export default function ApplyScreen() {
 
                     {/* Floating color bar — bottom, rendered last so it's always on top */}
                     <RecolouringColorBar
+                        ref={colorBarRef}
+                        addButtonRef={addButtonRef}
+                        paletteButtonRef={paletteButtonRef}
                         isPending={isSuggestColorsPending}
                         bottomInset={bottom}
                         onOpenPicker={() => {
