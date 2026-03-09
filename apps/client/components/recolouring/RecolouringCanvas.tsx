@@ -2,6 +2,9 @@ import {
     Canvas,
     ColorMatrix,
     Group,
+    ImageShader,
+    Rect,
+    Shader,
     Skia,
     Image as SkiaImage,
     useImage,
@@ -10,14 +13,19 @@ import { useEffect, useMemo } from "react";
 import { StyleSheet, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import {
+    Easing,
     useDerivedValue,
     useSharedValue,
+    withRepeat,
     withTiming,
 } from "react-native-reanimated";
 import { DEFAULT_COLOR } from "@/store/recolouringStore";
 
 // Maximum zoom relative to the cover scale (e.g. 5× means 5× the cover-fit zoom).
 const MAX_SCALE_FACTOR = 3;
+
+// Marching-dots outline: period in image pixels (dot width + gap width).
+const DOTS_PERIOD = 28;
 
 type Props = {
     imageUri: string;
@@ -39,6 +47,32 @@ type Props = {
     enableGestures?: boolean;
 };
 
+// Marching-dots outline: detects the mask boundary via neighbour sampling and
+// draws alternating white/black dots that march along it.
+const DOTS_SKSL = `
+uniform shader mask;
+uniform float time;
+
+half4 main(vec2 pos) {
+    float c  = mask.eval(pos).r;
+    float n0 = mask.eval(pos + vec2( 4,  0)).r;
+    float n1 = mask.eval(pos + vec2(-4,  0)).r;
+    float n2 = mask.eval(pos + vec2( 0,  4)).r;
+    float n3 = mask.eval(pos + vec2( 0, -4)).r;
+    float n4 = mask.eval(pos + vec2( 4,  4)).r;
+    float n5 = mask.eval(pos + vec2(-4,  4)).r;
+    float n6 = mask.eval(pos + vec2( 4, -4)).r;
+    float n7 = mask.eval(pos + vec2(-4, -4)).r;
+    float mx = max(max(max(c, max(n0, n1)), max(n2, n3)), max(max(n4, n5), max(n6, n7)));
+    float mn = min(min(min(c, min(n0, n1)), min(n2, n3)), min(min(n4, n5), min(n6, n7)));
+    float edge = step(0.3, mx) * (1.0 - step(0.3, mn)) * step(0.3, c);
+    float phase = mod(pos.x + pos.y - time, 28.0);
+    float isWhite = 1.0 - step(14.0, phase);
+    float a = edge;
+    float v = isWhite * a;
+    return half4(v, v, v, a);
+}`;
+
 function hexToRgb(hex: string): [number, number, number] {
     const h = hex.replace("#", "");
     const r = parseInt(h.slice(0, 2), 16) / 255;
@@ -53,7 +87,7 @@ export default function RecolouringCanvas({
     color,
     width,
     height,
-    maskOpacity = 0.5,
+    maskOpacity = 0.7,
     enhancedImageUri,
     initialFit = "cover",
     enableGestures = true,
@@ -70,15 +104,31 @@ export default function RecolouringCanvas({
     // prettier-ignore
     const colorMatrix = useMemo(() => {
         const [r, g, b] = hexToRgb(color ?? DEFAULT_COLOR);
-        // Alpha row: A_out = maskOpacity × R_in. The mask is greyscale so R
-        // encodes the mask shape; multiplying by maskOpacity controls transparency.
         return [
             r,           0, 0, 0, 0,
             g,           0, 0, 0, 0,
             b,           0, 0, 0, 0,
             maskOpacity, 0, 0, 0, 0,
         ];
-    }, [color, maskOpacity]); // color null → falls back to DEFAULT_COLOR
+    }, [color, maskOpacity]);
+
+    // Compile the dots RuntimeEffect once.
+    const dotsEffect = useMemo(() => Skia.RuntimeEffect.Make(DOTS_SKSL), []);
+
+    // Animate dot offset: 0 → DOTS_PERIOD looping linearly.
+    const dotsOffset = useSharedValue(0);
+    useEffect(() => {
+        dotsOffset.value = withRepeat(
+            withTiming(DOTS_PERIOD, { duration: 400, easing: Easing.linear }),
+            -1,
+            false,
+        );
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+    const dotsUniforms = useDerivedValue(() => ({
+        time: dotsOffset.value,
+    }));
 
     // ------------ Zoom & pan state ------------------------------------------------
     const scale = useSharedValue(1);
@@ -255,17 +305,34 @@ export default function RecolouringCanvas({
                             height={bgImage.height()}
                         />
                     )}
-                    {/* Mask overlay is only shown when viewing the original image, not the enhanced one. */}
+                    {/* Mask overlay: solid fill always; marching dots on top when no color chosen. */}
                     {maskImage && !enhancedImageUri && bgImage && (
-                        <SkiaImage
-                            image={maskImage}
-                            x={0}
-                            y={0}
-                            width={bgImage.width()}
-                            height={bgImage.height()}
-                        >
-                            <ColorMatrix matrix={colorMatrix} />
-                        </SkiaImage>
+                        <>
+                            <SkiaImage
+                                image={maskImage}
+                                x={0}
+                                y={0}
+                                width={bgImage.width()}
+                                height={bgImage.height()}
+                            >
+                                <ColorMatrix matrix={colorMatrix} />
+                            </SkiaImage>
+                            {color === null && dotsEffect && (
+                                <Rect
+                                    x={0}
+                                    y={0}
+                                    width={bgImage.width()}
+                                    height={bgImage.height()}
+                                >
+                                    <Shader
+                                        source={dotsEffect}
+                                        uniforms={dotsUniforms}
+                                    >
+                                        <ImageShader image={maskImage} />
+                                    </Shader>
+                                </Rect>
+                            )}
+                        </>
                     )}
                 </Group>
             </Canvas>

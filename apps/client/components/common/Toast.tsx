@@ -21,7 +21,7 @@ const VARIANT_CONFIG: Record<
     ToastVariant,
     {
         containerClass: string;
-        iconName: "check" | "caution";
+        iconName: "check" | "caution" | "info";
         iconColor: string;
         textClass: string;
     }
@@ -37,6 +37,12 @@ const VARIANT_CONFIG: Record<
         iconName: "caution",
         iconColor: "#ff9500",
         textClass: "text-reano-yellow-100",
+    },
+    neutral: {
+        containerClass: "bg-reano-blue-0 border-l-reano-blue-100",
+        iconName: "info",
+        iconColor: "#334eac",
+        textClass: "text-reano-blue-100",
     },
 };
 

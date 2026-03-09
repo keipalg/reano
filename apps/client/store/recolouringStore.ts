@@ -1,6 +1,6 @@
 import { create } from "zustand";
 
-export const DEFAULT_COLOR = "#FFC1C1";
+export const DEFAULT_COLOR = "#FF0000";
 
 type Masks = {
     wall: string | null;
