@@ -165,7 +165,7 @@ const StyleBoardGenerateBottomSheet = forwardRef<GorhomBottomSheet, StyleBoardGe
                 <GorhomBottomSheet
                     ref={generateSheetRef}
                     animatedIndex={animatedIndex}
-                    snapPoints={["40%"]}
+                    snapPoints={["50%"]}
                     index={isGenerateBottomSheetOpen ? 0 : -1}
                     handleComponent={BottomSheetDragIndicator}
                     enableDynamicSizing={false}
@@ -179,7 +179,8 @@ const StyleBoardGenerateBottomSheet = forwardRef<GorhomBottomSheet, StyleBoardGe
                     }}
                 >
 
-                    <View className="p-10 flex-col justify-between gap-3" ref={targetRef}>
+                    <View className="p-10 flex-col justify-start gap-3 flex-1" ref={targetRef}>
+                        <Text className="text-center text-xl font-bold mb-5">Fill Your Board with AI</Text>
                         <IconButtonWithText
                             text="Suggest Style Board Name"
                             textSize='base'

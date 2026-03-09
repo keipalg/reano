@@ -42,6 +42,8 @@ import ProfileSolidSvg from "@/assets/icons/profile-solid.svg";
 import MenuSvg from "@/assets/icons/menu.svg";
 import MenuActiveSvg from "@/assets/icons/menu-active.svg";
 import ARViewSvg from "@/assets/icons/ar-view.svg";
+import GenerateSvg from "@/assets/icons/generate.svg";
+import GenerateActiveSvg from "@/assets/icons/generate-active.svg";
 
 // ----- Registry -----------------------------------------------------------------
 // To add a new icon:
@@ -94,6 +96,8 @@ const REANO_ICONS = {
     menu: MenuSvg,
     "menu-active": MenuActiveSvg,
     "ar-view": ARViewSvg,
+    generate: GenerateSvg,
+    "generate-active": GenerateActiveSvg,
 } as const;
 
 // ----- Types & Component ----------------------------------------------
