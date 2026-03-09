@@ -18,6 +18,13 @@ import ColorPickerModal from "@/components/common/colorpicker/ColorPickerModal";
 import ColorSwatch from "@/components/styleBoard/ColorSwatch";
 import useUpdateStyleBoard from "@/hooks/styleBoard/useUpdateStyleBoard";
 import { useSpotlightTarget } from "@/hooks/useSpotlightTarget";
+import BackButton from "@/components/common/button/BackButton";
+import InfoIcon from "@/components/common/InfoIcon";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { ReanoIcon } from "@/components/common/icons/ReanoIcon";
+import IconButton from "@/components/common/button/IconButton";
+import { useOnboardingStore } from "@/store/onboardingStore";
+import SkiaProgressOverlay from "@/components/common/SkiaProgressOverlay";
 
 type ConfirmAction = "download" | "saveBoardChanges";
 type ConfirmActionConfig = {
@@ -43,9 +50,6 @@ const StyleBoardEditorScreen = () => {
     const currentStyleBoardIndex = useStyleBoardStore(
         (state) => state.currentStyleBoardIndex
     );
-    useEffect(() => {
-        console.log("Draft Style Boards Updated:", JSON.stringify(draftStyleBoards), "Current Index:", currentStyleBoardIndex);
-    }, [draftStyleBoards, currentStyleBoardIndex]);
 
     const [showAddTextModal, setShowAddTextModal] = useState(false);
     const [newTextInput, setNewTextInput] = useState("");
@@ -147,18 +151,19 @@ const StyleBoardEditorScreen = () => {
     /**
      * Tool Tip
      */
-    const [currentTip, setCurrentTip] = useState<"menu" | "color" | "generate" | "bottomSheet" | null>("menu");
+    const { currentStyleBoardTip, setCurrentStyleBoardTip } = useOnboardingStore();
     const menuTarget = useSpotlightTarget(
         { text: "Add keywords, photos, or save your board" },
         {
             borderRadius: 8,
+            tooltipPosition: "above",
             beforeShow: async () => {
                 setShowSubMenu(true);
                 await new Promise((resolve) => setTimeout(resolve, 100));
             },
             afterHide: () => {
                 setShowSubMenu(false);
-                setCurrentTip("color")
+                setCurrentStyleBoardTip("color");
             },
         }
     );
@@ -168,7 +173,19 @@ const StyleBoardEditorScreen = () => {
         {
             borderRadius: 8,
             afterHide: () => {
-                setCurrentTip("generate");
+                setCurrentStyleBoardTip("gesture");
+            }
+        }
+    );
+
+    const gestureTarget = useSpotlightTarget(
+        { text: "Drag images and keywords to rearrange your board" },
+        {
+            borderRadius: 8,
+            afterHide: () => {
+                setTimeout(() => {
+                    setCurrentStyleBoardTip("generate");
+                }, 5000);
             }
         }
     );
@@ -178,7 +195,7 @@ const StyleBoardEditorScreen = () => {
         {
             borderRadius: 8,
             afterHide: async () => {
-                setCurrentTip("bottomSheet");
+                setCurrentStyleBoardTip("bottomSheet");
             }
         }
     );
@@ -187,26 +204,38 @@ const StyleBoardEditorScreen = () => {
         { text: "Generate style suggestions based on your photos" },
         {
             borderRadius: 8,
-            offsetY: -400,
+            tooltipPosition: "above",
             beforeShow: async () => {
                 openGenerateBottomSheet();
                 await new Promise((resolve) => setTimeout(resolve, 400));
             },
             afterHide: () => {
-                setCurrentTip(null);
-                closeGenerateBottomSheet();
+                setCurrentStyleBoardTip(null);
             }
         }
     );
 
+    const ARViewTarget = useSpotlightTarget(
+        { text: "Place furniture from this style in your space using AR" },
+        {
+            borderRadius: 8,
+            tooltipPosition: "above",
+        }
+    );
+
     useEffect(() => {
+        console.log("Current Style Board Tip:", currentStyleBoardTip);
+        console.log("Is Board Ready:", isBoardReady);
         if (currentDraft && isBoardReady) {
-            switch (currentTip) {
+            switch (currentStyleBoardTip) {
                 case "menu":
                     menuTarget.trigger();
                     break;
                 case "color":
                     colorTarget.trigger();
+                    break;
+                case "gesture":
+                    gestureTarget.trigger();
                     break;
                 case "generate":
                     generateTarget.trigger();
@@ -214,16 +243,19 @@ const StyleBoardEditorScreen = () => {
                 case "bottomSheet":
                     bottomSheetTarget.trigger();
                     break;
+                case "ARView":
+                    ARViewTarget.trigger();
+                    break;
                 default:
                     break;
             }
         }
-    }, [currentDraft, currentTip, isBoardReady]);
+    }, [currentStyleBoardTip, isBoardReady]);
 
 
     if (currentDraft) {
         return (
-            <>
+            <View className="flex-1">
                 {/* Confirmation Modal */}
                 <ConfirmationModal {...confirmActionConfig[confirmAction ?? "download"]} />
 
@@ -234,55 +266,52 @@ const StyleBoardEditorScreen = () => {
                     }}
                 />
                 {/* Custmize Top Bar */}
-                <View className="bg-gray-100 pt-14 pb-3 px-4 flex-row gap-3 items-center justify-between">
-                    {/* Left: Back button */}
-                    <Pressable
-                        onPress={() => {
-                            setShowConfirmationModal(true);
-                            setConfirmAction("saveBoardChanges");
-                        }}
-                    >
-                        <View className="rounded-full bg-white w-12 h-12 flex items-center justify-center">
-                            <Entypo name="chevron-left" size={24} color="black" />
-                        </View>
-                    </Pressable>
-
-                    {/* Center: Editable Title */}
-                    <View className="flex-1">
-                        <TextInput
-                            value={localTitle}
-                            onChangeText={setLocalTitle}
-                            onBlur={() => {
-                                if (localTitle !== currentDraft?.title) {
-                                    updateDraftTitle(localTitle);
-                                }
+                <SafeAreaView edges={["top"]} className="bg-gray-100 pb-2 gap-1">
+                    {/* Back Button & Tool Tip */}
+                    <View className="flex-row items-center justify-between px-6">
+                        <Pressable
+                            className="bg-white p-2 rounded-full"
+                            onPress={() => {
+                                setShowConfirmationModal(true);
+                                setConfirmAction("saveBoardChanges");
                             }}
-                            className={`font-bold text-lg rounded-xl bg-white px-2 pb-3 text-center h-12`}
-                            style={{ textAlignVertical: 'center' }} />
+                        >
+                            {({ pressed }) => (
+                                <ReanoIcon name={pressed ? "back-active" : "back"} size={24} />
+                            )}
+                        </Pressable>
+                        <Pressable hitSlop={8}>
+                            <InfoIcon />
+                        </Pressable>
                     </View>
-
-                    {/* Right: Generate button */}
-                    <Pressable onPress={openGenerateBottomSheet} ref={generateTarget.ref}>
-                        <View className="rounded-full bg-white w-12 h-12 flex items-center justify-center">
-                            <MaterialCommunityIcons name="creation-outline" size={24} color="black" />
+                    {/* Title & Generate Button */}
+                    <View className="flex-row items-center gap-4 px-3">
+                        <View className="flex-1">
+                            <TextInput
+                                value={localTitle}
+                                onChangeText={setLocalTitle}
+                                onBlur={() => {
+                                    if (localTitle !== currentDraft?.title) {
+                                        updateDraftTitle(localTitle);
+                                    }
+                                }}
+                                className={`font-bold text-lg rounded-xl bg-white px-2 pb-3 text-center h-12`}
+                                style={{ textAlignVertical: 'center' }} />
                         </View>
-                        <Text className="text-xs">Generate</Text>
-                    </Pressable>
-                </View>
+                        <Pressable onPress={openGenerateBottomSheet} ref={generateTarget.ref}>
+                            <View className="rounded-full bg-white w-12 h-12 flex items-center justify-center">
+                                <MaterialCommunityIcons name="creation-outline" size={24} color="black" />
+                            </View>
+                            <Text className="text-xs">Generate</Text>
+                        </Pressable>
+                    </View>
+                </SafeAreaView>
 
-                {/* Overlay For AI Generating */}
-                {
-                    (isCreatePending || isUpdatePending) && (
-                        <View className="absolute inset-0 bg-black/50 items-center justify-center z-10">
-                            <Spinner size="large" color="#fff" />
-                        </View>
-                    )
-                }
 
                 <View className="flex-1 bg-white relative">
                     {/* Style Board Editor */}
                     <GestureHandlerRootView className="flex-1">
-                        <View className="flex-1 items-center p-3">
+                        <View className="flex-1 items-center p-3" ref={gestureTarget.ref}>
                             <View
                                 ref={editorRef}
                                 collapsable={false}
@@ -394,11 +423,10 @@ const StyleBoardEditorScreen = () => {
                     {/* Bottom Menu */}
                     <View className="flex-row gap-5 justify-between items-center pb-6 pt-5 px-10 bg-gray-100">
                         <Pressable
+                            ref={ARViewTarget.ref}
                             className="items-center gap-1"
                             onPress={() => { router.push("/ar") }}>
-                            <View className="rounded-full bg-white p-3">
-                                <MaterialCommunityIcons name="augmented-reality" size={24} color="black" />
-                            </View>
+                            <ReanoIcon name="ar-view" size={44} />
                             <Text className="text-sm">AR View</Text>
                         </Pressable>
                         <View className="flex-row px-2 rounded-lg bg-white">
@@ -411,12 +439,15 @@ const StyleBoardEditorScreen = () => {
                                 <Text className="text-sm text-center">Redo</Text>
                             </Pressable>
                         </View>
-                        <Pressable className="items-center gap-1" onPress={() => setShowSubMenu(true)}>
-                            <View className="rounded-full bg-white p-3">
-                                <Entypo name="dots-three-vertical" size={24} color="black" />
-                            </View>
-                            <Text className="text-sm">Menu</Text>
-                        </Pressable>
+                        <View className="flex-col gap-1">
+                            <IconButton
+                                name="menu"
+                                nameActive="menu-active"
+                                active={showSubMenu}
+                                onPress={() => setShowSubMenu(true)}
+                            />
+                            <Text className="text-sm text-center">Menu</Text>
+                        </View>
                     </View>
                 </View>
 
@@ -546,8 +577,11 @@ const StyleBoardEditorScreen = () => {
                     </Pressable>
                 </Modal>
 
-                <ConfirmationModal {...confirmActionConfig[confirmAction ?? "download"]} />
-            </>
+                {/* Overlay For AI Generating */}
+                <SkiaProgressOverlay
+                    visible={isCreatePending || isUpdatePending}
+                    label={isCreatePending ? "Generating StyleBoard..." : "Saving Changes..."} />
+            </View>
         );
     } else {
         return (

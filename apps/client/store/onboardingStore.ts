@@ -2,16 +2,29 @@ import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
+type CurrentStyleBoardTip =
+    | "menu"
+    | "color"
+    | "gestureTarget"
+    | "generate"
+    | "bottomSheet"
+    | "ARView"
+    | null;
+
 type OnboardingStore = {
     hasSeenOnboarding: boolean;
     hasSeenHomeTip: boolean;
     hasSeenRecolouringTip: boolean;
+    hasSeenStyleBoardTip: boolean;
+    currentStyleBoardTip: CurrentStyleBoardTip;
     _hydrated: boolean;
     completeOnboarding: () => void;
     resetOnboarding: () => void;
     markHomeTipSeen: () => void;
     resetHomeTip: () => void;
     markRecolouringTipSeen: () => void;
+    markStyleBoardTipSeen: () => void;
+    setCurrentStyleBoardTip: (tip: CurrentStyleBoardTip) => void;
     _setHydrated: () => void;
 };
 
@@ -21,6 +34,8 @@ export const useOnboardingStore = create<OnboardingStore>()(
             hasSeenOnboarding: false,
             hasSeenHomeTip: false,
             hasSeenRecolouringTip: false,
+            hasSeenStyleBoardTip: false,
+            currentStyleBoardTip: "menu",
             _hydrated: false,
             completeOnboarding: () => set({ hasSeenOnboarding: true }),
             resetOnboarding: () =>
@@ -28,10 +43,15 @@ export const useOnboardingStore = create<OnboardingStore>()(
                     hasSeenOnboarding: false,
                     hasSeenHomeTip: false,
                     hasSeenRecolouringTip: false,
+                    hasSeenStyleBoardTip: false,
+                    currentStyleBoardTip: "menu",
                 }),
             markHomeTipSeen: () => set({ hasSeenHomeTip: true }),
             resetHomeTip: () => set({ hasSeenHomeTip: false }),
             markRecolouringTipSeen: () => set({ hasSeenRecolouringTip: true }),
+            markStyleBoardTipSeen: () => set({ hasSeenStyleBoardTip: true }),
+            setCurrentStyleBoardTip: (tip) =>
+                set({ currentStyleBoardTip: tip }),
             _setHydrated: () => set({ _hydrated: true }),
         }),
         {

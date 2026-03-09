@@ -10,6 +10,8 @@ import { AnalysisType } from '../../../server/src/features/visionboard/vbValidat
 import useRegenerateStyleBoard from '@/hooks/styleBoard/useGenerateStyleBoard';
 import useStyleBoardCapture from '@/hooks/styleBoard/useStyleBoardCapture';
 import { Spinner } from '../ui/spinner';
+import { useOnboardingStore } from '@/store/onboardingStore';
+import SkiaProgressOverlay from '../common/SkiaProgressOverlay';
 
 type StyleBoardGenerateBottomSheetProps = {
     editorRef: React.RefObject<View | null>;
@@ -20,6 +22,7 @@ const StyleBoardGenerateBottomSheet = forwardRef<GorhomBottomSheet, StyleBoardGe
     ({ editorRef, targetRef }, ref) => {
 
         const { captureStyleBoard } = useStyleBoardCapture();
+        const { hasSeenStyleBoardTip, currentStyleBoardTip, setCurrentStyleBoardTip } = useOnboardingStore();
         const { draftStyleBoards, currentStyleBoardIndex, addDraftStyleBoard } = useStyleBoardStore();
         const currentDraft =
             draftStyleBoards && currentStyleBoardIndex >= 0
@@ -128,7 +131,13 @@ const StyleBoardGenerateBottomSheet = forwardRef<GorhomBottomSheet, StyleBoardGe
                                 </Pressable>
                                 <Pressable
                                     className='flex-col items-center gap-1'
-                                    onPress={() => setConfirmAction(false)}>
+                                    onPress={() => {
+                                        setConfirmAction(false);
+                                        if (currentStyleBoardTip == null && !hasSeenStyleBoardTip) {
+                                            console.log("Setting current style board tip to ARView");
+                                            setCurrentStyleBoardTip("ARView");
+                                        }
+                                    }}>
                                     <AntDesign name="check" size={24} color="black" />
                                     <Text>Keep</Text>
                                 </Pressable>
@@ -137,14 +146,10 @@ const StyleBoardGenerateBottomSheet = forwardRef<GorhomBottomSheet, StyleBoardGe
                     </View>
                 </Modal>
 
-                {
-                    regeneratePending && (
-                        <View className="absolute inset-0 z-50 flex-col items-center justify-center gap-4 bg-black/50">
-                            <Spinner size="large" color="white" />
-                            <Text className="text-white text-lg">Generating...</Text>
-                        </View>
-                    )
-                }
+                <SkiaProgressOverlay
+                    visible={regeneratePending}
+                    label={"Regenerating Style Board"} />
+
                 {/* Overlay */}
                 {isGenerateBottomSheetOpen && (<AnimatedPressable
                     pointerEvents="auto"
