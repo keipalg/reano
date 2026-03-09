@@ -24,6 +24,9 @@ import RecolourSvg from "@/assets/icons/recolour.svg";
 import RecolourActiveSvg from "@/assets/icons/recolour-active.svg";
 import AddListSvg from "@/assets/icons/add-list.svg";
 import CautionSvg from "@/assets/icons/caution-16px.svg";
+import SeeDetailsSvg from "@/assets/icons/seedetails.svg";
+import PlusSvg from "@/assets/icons/plus.svg";
+import MinusSvg from "@/assets/icons/minus.svg";
 import HomeSolidSvg from "@/assets/icons/home-solid.svg";
 import HomeLinedSvg from "@/assets/icons/home-lined.svg";
 import StylesSolidSvg from "@/assets/icons/styles-solid.svg";
@@ -66,6 +69,9 @@ const REANO_ICONS = {
     "recolour-active": RecolourActiveSvg,
     "add-list": AddListSvg,
     caution: CautionSvg,
+    "see-details": SeeDetailsSvg,
+    plus: PlusSvg,
+    minus: MinusSvg,
     "home-solid": HomeSolidSvg,
     "home-lined": HomeLinedSvg,
     "styles-solid": StylesSolidSvg,

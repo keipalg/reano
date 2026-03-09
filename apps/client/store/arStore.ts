@@ -5,6 +5,7 @@ type ARFurnitureState = {
     placedItems: FurnitureModel[];
     selectedPlane: { position: [number, number, number] } | null;
     addFurniture: (item: FurnitureModel) => void;
+    replaceFurniture: (oldSkuId: string, newItem: FurnitureModel) => void;
     removeFurniture: (skuId: string) => void;
     clearAll: () => void;
     setSelectedPlane: (plane: { position: [number, number, number] } | null) => void;
@@ -23,6 +24,14 @@ export const useARFurnitureStore = create<ARFurnitureState>()((set) => ({
                     rotation: [0, 0, 0],
                 },
             ],
+        })),
+    replaceFurniture: (oldSkuId, newItem) =>
+        set((state) => ({
+            placedItems: state.placedItems.map((furniture) =>
+                furniture.skuId === oldSkuId
+                    ? { ...newItem, position: furniture.position, rotation: furniture.rotation }
+                    : furniture,
+            ),
         })),
     removeFurniture: (skuId) =>
         set((state) => ({

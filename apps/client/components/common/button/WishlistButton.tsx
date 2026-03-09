@@ -11,7 +11,7 @@ export function WishlistButton({ isInWishList, onPress }: WishlistButtonProps) {
         <Pressable
             onPress={onPress}
             className={`items-center justify-center rounded-lg p-[10px] border-2 border-solid ${
-                isInWishList ? "bg-reano-neutral-100" : "bg-reano-neutral-20"
+                isInWishList ? "bg-reano-neutral-100" : "bg-white"
             }`}
         >
             <ReanoIcon
