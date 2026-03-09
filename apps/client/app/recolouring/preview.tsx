@@ -53,12 +53,9 @@ export default function PreviewScreen() {
     return (
         <View className="flex-1 bg-white">
             <BackButton />
-            <SafeAreaView
-                edges={["top", "left", "right"]}
-                className="flex-1 px-4"
-            >
+            <SafeAreaView edges={["top"]} className="flex-1">
                 <VStack className="flex-1 gap-4 pt-20 pb-4">
-                    <Box className="flex-1 rounded-2xl overflow-hidden bg-gray-100">
+                    <Box className="flex-1 rounded-s12 overflow-hidden bg-gray-100">
                         <Image
                             source={{ uri: imageUri ?? undefined }}
                             style={{ flex: 1 }}
@@ -74,7 +71,7 @@ export default function PreviewScreen() {
             </SafeAreaView>
 
             <View
-                className="px-4"
+                className="px-8"
                 style={{ paddingBottom: insets.bottom + 16 }}
             >
                 <PrimaryButton onPress={handleContinue} className="h-14">

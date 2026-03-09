@@ -1,6 +1,6 @@
 import { create } from "zustand";
 
-export type ToastVariant = "success" | "warning";
+export type ToastVariant = "success" | "warning" | "neutral";
 
 type ToastStore = {
     message: string | null;

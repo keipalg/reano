@@ -22,14 +22,14 @@ export default function SecondaryButton({
             action="default"
             className={`rounded-xl ${
                 selected
-                    ? "bg-reano-main-0 border-transparent shadow-reano-default"
+                    ? "bg-reano-main-100 border-transparent shadow-reano-default"
                     : disabled
                       ? "bg-reano-neutral-0 border-2 border-reano-neutral-40 shadow-reano-default"
                       : "bg-reano-neutral-0 border-reano-neutral-50"
             } ${className ?? ""}`}
         >
             <ButtonText
-                className="text-neutral-800 text-sm font-semibold leading-5 tracking-[0.1px] break-words"
+                className={`text-sm font-semibold leading-5 tracking-[0.1px] break-words ${selected ? "text-reano-neutral-0" : "text-neutral-800"}`}
                 style={{ fontFamily: "RethinkSans_600SemiBold" }}
             >
                 {children}

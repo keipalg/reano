@@ -8,6 +8,7 @@ import { Box } from "@/components/ui/box";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
 import { Surface, useRecolouringStore } from "@/store/recolouringStore";
+import { useToastStore } from "@/store/toastStore";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
@@ -35,6 +36,7 @@ export default function SelectSurfaceScreen() {
     );
     const [canvasSize, setCanvasSize] = useState({ width: 0, height: 0 });
     const [reselectModalVisible, setReselectModalVisible] = useState(false);
+    const showToast = useToastStore((state) => state.show);
 
     useEffect(() => {
         if (isMaskPending || !masks) return;
@@ -45,6 +47,14 @@ export default function SelectSurfaceScreen() {
             setSelectedSurface("floor");
         } else {
             setSelectedSurface(null);
+        }
+
+        if (!masks.wall && !masks.floor) {
+            showToast("Neither wall nor floor surfaces detected", "warning");
+        } else if (!masks.wall) {
+            showToast("Wall surface is not detected", "warning");
+        } else if (!masks.floor) {
+            showToast("Floor surface is not detected", "warning");
         }
     }, [masks, isMaskPending]);
 
@@ -58,13 +68,10 @@ export default function SelectSurfaceScreen() {
     return (
         <View className="flex-1 bg-white">
             <BackButton onPress={() => setReselectModalVisible(true)} />
-            <SafeAreaView
-                edges={["top", "left", "right"]}
-                className="flex-1 px-4"
-            >
+            <SafeAreaView edges={["top"]} className="flex-1">
                 <VStack className="flex-1 gap-4 pt-20 pb-4">
                     <Box
-                        className="flex-1 rounded-2xl overflow-hidden bg-gray-100"
+                        className="flex-1 overflow-hidden bg-gray-100 rounded-s12"
                         onLayout={(e) => {
                             const { width, height } = e.nativeEvent.layout;
                             setCanvasSize({ width, height });
@@ -84,12 +91,12 @@ export default function SelectSurfaceScreen() {
                     </Box>
 
                     {bothMasksNull ? (
-                        <Text className="text-red-500 text-center text-sm">
+                        <Text className="text-red-500 text-center text-sm px-8">
                             Unable to detect wall or floor. Please select
                             another photo.
                         </Text>
                     ) : (
-                        <VStack space="sm" className="pt-4">
+                        <VStack space="sm" className="pt-4 px-8">
                             <Text className="text-center text-reano-h2">
                                 Select the surface to recolor
                             </Text>
@@ -118,7 +125,7 @@ export default function SelectSurfaceScreen() {
             </SafeAreaView>
 
             <View
-                className="px-4 pt-2"
+                className="px-8 pt-2"
                 style={{ paddingBottom: insets.bottom + 16 }}
             >
                 <PrimaryButton

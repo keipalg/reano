@@ -98,7 +98,7 @@ export const downloadAndCacheRecolouredImage = async (
     path: string,
     signedUrl: string,
 ): Promise<string | null> => {
-    const rawUri = `${RECOLOURED_IMAGE_CACHE_DIR}${id}_raw.jpg`;
+    const rawUri = `${RECOLOURED_IMAGE_CACHE_DIR}${id}_raw_${Date.now()}.jpg`;
     let manipulatedUri: string | null = null;
 
     try {
