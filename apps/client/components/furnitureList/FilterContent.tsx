@@ -120,8 +120,13 @@ export default function FilterContent({ onClose }: { onClose: () => void }) {
     }
 
     function handleReset() {
-        activeFilters.resetFilters();
-        onClose();
+        setDraft({
+            categoryIds: [],
+            brandIds: [],
+            colors: [],
+            minPrice: null,
+            maxPrice: null,
+        });
     }
 
     const minPrice = draft.minPrice ?? 0;
@@ -130,12 +135,12 @@ export default function FilterContent({ onClose }: { onClose: () => void }) {
     const brandIds = options?.brands.map((b) => b.id) ?? [];
 
     return (
-        <View className="flex-1 bg-white">
+        <View className="flex-1 px-6 bg-white">
             <BackButton onPress={onClose} />
             <SafeAreaView className="flex-1 bg-white">
                 {/* Header */}
                 <View className="px-4 mt-4 pt-2 pb-3">
-                    <Heading className="text-center" size="xl">
+                    <Heading className="text-center" size="md">
                         Filter
                     </Heading>
                 </View>
@@ -376,11 +381,11 @@ export default function FilterContent({ onClose }: { onClose: () => void }) {
                 )}
 
                 {/* Bottom action bar */}
-                <View className="flex-row gap-3 px-4 py-3 border-t border-gray-100">
-                    <SecondaryButton onPress={handleReset} className="flex-1">
-                        Reset
+                <View className="flex-row gap-3 px-4 py-3 ">
+                    <SecondaryButton onPress={handleReset} className="flex-1 h-12">
+                        Clear
                     </SecondaryButton>
-                    <PrimaryButton onPress={handleApply} className="flex-1">
+                    <PrimaryButton onPress={handleApply} className="flex-1 h-12">
                         Apply
                     </PrimaryButton>
                 </View>

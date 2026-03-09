@@ -29,10 +29,16 @@ export default function AccordionRow({
                 className="flex-row items-center justify-between"
             >
                 <View className="flex-row items-center gap-2">
-                    <Text bold>{label}</Text>
+                    <Text bold size="md">{label}</Text>
                     {count !== undefined && count > 0 && (
-                        <View className="bg-gray-900 rounded-full px-1.5 py-0.5 items-center justify-center">
-                            <Text className="text-white text-xs leading-none">
+                        <View
+                            className="bg-gray-900 rounded-full items-center justify-center"
+                            style={{ width: 16, height: 16 }}
+                        >
+                            <Text
+                                className="text-white font-bold"
+                                style={{ fontSize: 9, lineHeight: 16, textAlign: "center" }}
+                            >
                                 {count}
                             </Text>
                         </View>

@@ -1,5 +1,5 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { View } from "react-native";
+import { ReanoIcon } from "@/components/common/icons/ReanoIcon";
 
 export default function FilterCheckbox({
     checked,
@@ -8,20 +8,23 @@ export default function FilterCheckbox({
     checked: boolean;
     variant?: "orange" | "gray";
 }) {
-    const checkedBg =
-        variant === "orange"
-            ? "bg-orange-600 border-orange-600"
-            : "bg-gray-400 border-gray-400";
+    const checkedBg = variant === "orange" ? "#CC5D28" : "#9CA3AF";
 
     return (
         <View
-            className={`w-5 h-5 rounded border items-center justify-center ${
-                checked ? checkedBg : "bg-white border-gray-300"
-            }`}
+            style={{
+                width: 21,
+                height: 21,
+                flexShrink: 0,
+                borderRadius: 4,
+                borderWidth: 2,
+                borderColor: checked ? checkedBg : "#DEDEDE",
+                backgroundColor: checked ? checkedBg : "#F4F4F4",
+                alignItems: "center",
+                justifyContent: "center",
+            }}
         >
-            {checked ? (
-                <Ionicons name="checkmark" size={13} color="#fff" />
-            ) : null}
+            {checked ? <ReanoIcon name="check" size={13} color="#fff" /> : null}
         </View>
     );
 }

@@ -4,16 +4,19 @@ import { create } from "zustand";
 type ARFurnitureState = {
     placedItems: FurnitureModel[];
     selectedPlane: { position: [number, number, number] } | null;
+    isFurnitureSheetOpen: boolean;
     addFurniture: (item: FurnitureModel) => void;
     replaceFurniture: (oldSkuId: string, newItem: FurnitureModel) => void;
     removeFurniture: (skuId: string) => void;
     clearAll: () => void;
     setSelectedPlane: (plane: { position: [number, number, number] } | null) => void;
+    setFurnitureSheetOpen: (open: boolean) => void;
 };
 
 export const useARFurnitureStore = create<ARFurnitureState>()((set) => ({
     placedItems: [],
     selectedPlane: null,
+    isFurnitureSheetOpen: false,
     addFurniture: (item) =>
         set((state) => ({
             placedItems: [
@@ -41,4 +44,5 @@ export const useARFurnitureStore = create<ARFurnitureState>()((set) => ({
         })),
     clearAll: () => set({ placedItems: [], selectedPlane: null }),
     setSelectedPlane: (plane) => set({ selectedPlane: plane }),
+    setFurnitureSheetOpen: (open) => set({ isFurnitureSheetOpen: open }),
 }));

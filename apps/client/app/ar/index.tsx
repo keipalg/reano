@@ -46,6 +46,7 @@ export default function ARScreen() {
     const clearAll = useARFurnitureStore((state) => state.clearAll);
     const placedItems = useARFurnitureStore((state) => state.placedItems);
     const replaceFurniture = useARFurnitureStore((state) => state.replaceFurniture);
+    const isFurnitureSheetOpen = useARFurnitureStore((state) => state.isFurnitureSheetOpen);
     const hasInitialized = useRef(false);
     const router = useRouter();
 
@@ -406,7 +407,7 @@ export default function ARScreen() {
                         </Text>
                     </Box>
                 )}
-                <BackButton />
+                {!isFurnitureSheetOpen && <BackButton />}
                 {capturedImageUri ? (
                     <Box className="absolute inset-0 bg-gray-100">
                         <Image

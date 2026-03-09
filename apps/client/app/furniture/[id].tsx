@@ -24,6 +24,7 @@ export default function FurnitureDetailScreen() {
     const addFurniture = useARFurnitureStore((state) => state.addFurniture);
     const removeFurniture = useARFurnitureStore((state) => state.removeFurniture);
     const placedItems = useARFurnitureStore((state) => state.placedItems);
+    const setFurnitureSheetOpen = useARFurnitureStore((state) => state.setFurnitureSheetOpen);
 
     const isInAR = placedItems.some((p) => p.skuId === item?.sku.id);
 
@@ -64,6 +65,8 @@ export default function FurnitureDetailScreen() {
         };
 
         addFurniture(modelInfo);
+        setFurnitureSheetOpen(false);
+        router.back();
     }
 
     return (
