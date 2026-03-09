@@ -35,15 +35,15 @@ const ROOM_ORDER_MAP: Record<string, number> = {
 };
 
 const ROOM_IMAGES: Record<string, ImageSourcePropType> = {
-    [normalize("Bedroom")]: require("@/assets/images/bedroom.png"),
-    [normalize("Living Room")]: require("@/assets/images/living.png"),
-    [normalize("Dining Room")]: require("@/assets/images/dining.png"),
-    [normalize("Kitchen")]: require("@/assets/images/kitchen.png"),
-    [normalize("Bathroom")]: require("@/assets/images/bathroom.png"),
-    [normalize("Home Office")]: require("@/assets/images/home-office.png"),
-    [normalize("Entry way")]: require("@/assets/images/entryway.png"),
-    [normalize("Baby & Kids")]: require("@/assets/images/baby-kids.png"),
-    [normalize("Home Decor")]: require("@/assets/images/home-decor.png"),
+    [normalize("Bedroom")]: require("@/assets/images/bedroom.webp"),
+    [normalize("Living Room")]: require("@/assets/images/living.webp"),
+    [normalize("Dining Room")]: require("@/assets/images/dining.webp"),
+    [normalize("Kitchen")]: require("@/assets/images/kitchen.webp"),
+    [normalize("Bathroom")]: require("@/assets/images/bathroom.webp"),
+    [normalize("Home Office")]: require("@/assets/images/home-office.webp"),
+    [normalize("Entry way")]: require("@/assets/images/entryway.webp"),
+    [normalize("Baby & Kids")]: require("@/assets/images/baby-kids.webp"),
+    [normalize("Home Decor")]: require("@/assets/images/home-decor.webp"),
 };
 
 export default function RoomTypeGrid() {
