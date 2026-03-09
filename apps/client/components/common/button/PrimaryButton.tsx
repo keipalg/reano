@@ -14,7 +14,7 @@ export default function PrimaryButton({
     disabled?: boolean;
 }) {
     return (
-        <Button
+        <Pressable
             disabled={disabled}
             onPress={onPress}
             className={`bg-black rounded-xl px-6 py-3.5 flex-row items-center justify-center ${className ?? ""}`}
