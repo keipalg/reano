@@ -1,27 +1,37 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
-import type { ComponentProps } from "react";
-import { Pressable } from "react-native";
+import { useState } from "react";
+import { View, Pressable, Text } from "react-native";
+import { ReanoIcon } from "../icons/ReanoIcon";
 
 type IconButtonProps = {
-    name: ComponentProps<typeof Ionicons>["name"];
-    onPress?: () => void;
+    name: React.ComponentProps<typeof ReanoIcon>["name"];
+    nameActive?: React.ComponentProps<typeof ReanoIcon>["name"];
+    active?: boolean;
     size?: number;
-    color?: string;
+    onPress?: () => void;
     className?: string;
     hitSlop?: number;
 };
 
 export default function IconButton({
     name,
+    nameActive,
+    active = false,
+    size = 44,
     onPress,
-    size = 24,
-    color = "#000",
     className,
     hitSlop = 8,
 }: IconButtonProps) {
+
+    const iconName = active && nameActive ? nameActive : name;
+
+
     return (
-        <Pressable onPress={onPress} hitSlop={hitSlop} className={className}>
-            <Ionicons name={name} size={size} color={color} />
+        <Pressable
+            onPress={onPress}
+            hitSlop={hitSlop}
+            className={`flex-col items-center gap-1 ${className}`}
+        >
+            <ReanoIcon name={iconName} size={size} />
         </Pressable>
     );
 }

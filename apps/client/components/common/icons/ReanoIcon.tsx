@@ -39,6 +39,9 @@ import GallerySolidSvg from "@/assets/icons/gallery-solid.svg";
 import GalleryLinedSvg from "@/assets/icons/gallery-lined.svg";
 import WhishlistLinedSvg from "@/assets/icons/whishlist-lined.svg";
 import ProfileSolidSvg from "@/assets/icons/profile-solid.svg";
+import MenuSvg from "@/assets/icons/menu.svg";
+import MenuActiveSvg from "@/assets/icons/menu-active.svg";
+import ARViewSvg from "@/assets/icons/ar-view.svg";
 
 // ----- Registry -----------------------------------------------------------------
 // To add a new icon:
@@ -88,6 +91,9 @@ const REANO_ICONS = {
     "gallery-lined": GalleryLinedSvg,
     "whishlist-lined": WhishlistLinedSvg,
     "profile-solid": ProfileSolidSvg,
+    menu: MenuSvg,
+    "menu-active": MenuActiveSvg,
+    "ar-view": ARViewSvg,
 } as const;
 
 // ----- Types & Component ----------------------------------------------

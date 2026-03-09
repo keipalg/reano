@@ -69,7 +69,6 @@ const DraggableText = ({ keyword, containerWidth, containerHeight }: DraggableTe
     const [editing, setEditing] = useState(false);
     const editingShared = useSharedValue(false);
 
-    console.log("Rendering DraggableText with keyword:", keyword);
     const translateX = useSharedValue(keyword.x);
     const translateY = useSharedValue(keyword.y);
     const startX = useSharedValue(keyword.x);
@@ -83,7 +82,6 @@ const DraggableText = ({ keyword, containerWidth, containerHeight }: DraggableTe
     const [localText, setLocalText] = useState(keyword.keyword);
 
     useEffect(() => {
-        console.log("Keyword Updated:", keyword);
         if (keyword) {
             translateX.value = keyword.x;
             translateY.value = keyword.y;
