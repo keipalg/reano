@@ -76,11 +76,6 @@ const StyleBoardNewBottomSheet = () => {
                             <View className="flex-1 justify-center items-center">
                                 <Text className="text-red-500">Failed to load room types</Text>
                             </View>
-                        ) : isPicking ? (
-                            <View className='justify-center items-center'>
-                                <Spinner size="large" color="grey" />
-                                <Text className="text-center mt-2">Loading images...</Text>
-                            </View>
                         ) : roomTypes && (
                             <ScrollView className="h-full px-8">
                                 <View className='flex-row flex-wrap gap-3 mb-5'>
@@ -106,39 +101,50 @@ const StyleBoardNewBottomSheet = () => {
                                 </View>
                                 <View>
                                     <Text className="mb-2 w-full font-semibold">Add Images</Text>
-                                    <Grid className="gap-4" _extra={{ className: 'grid-cols-3' }}>
+                                    <Grid className="gap-4" _extra={{ className: 'grid-cols-3 aspect-square' }}>
                                         <GridItem _extra={{ className: 'col-span-1' }}>
                                             <Pressable
                                                 onPress={async () => {
+                                                    setIsPicking(true);
                                                     const pickedImages = await pickImageHandler(3 - images.length);
                                                     if (pickedImages) {
                                                         setImages([...images, ...pickedImages]);
                                                     }
+                                                    setIsPicking(false);
                                                 }}
                                                 className="w-full aspect-square border-2 border-gray-300 border-dashed rounded-lg flex items-center justify-center"
                                             >
                                                 <AntDesign name="plus" size={24} color="#d1d5db" />
                                             </Pressable>
                                         </GridItem>
-                                        {images.map((imageItem, index) => (
-                                            <GridItem key={index} _extra={{ className: 'col-span-1' }}>
-                                                <View className="relative w-full aspect-square rounded-lg">
-                                                    <Pressable
-                                                        className='rounded-full bg-black absolute -top-3 -right-3 z-10'
-                                                        onPress={() => removeImage(imageItem.id)} >
-                                                        <Entypo name="cross" size={25} color="white" />
-                                                    </Pressable>
-                                                    <Image
-                                                        source={{ uri: imageItem.file.uri }}
-                                                        style={{ width: '100%', height: '100%' }}
-                                                    />
-                                                </View>
-                                            </GridItem>
-                                        ))}
+                                        {isPicking ? (
+                                            <View className='justify-center items-center'>
+                                                <Spinner size="large" color="grey" />
+                                                <Text className="text-center mt-2">Loading images...</Text>
+                                            </View>
+                                        ) : (
+                                            images.map((imageItem, index) => (
+                                                <GridItem key={index} _extra={{ className: 'col-span-1 aspect-square' }}>
+                                                    <View className="relative w-full aspect-square rounded-lg ">
+                                                        <Pressable
+                                                            className='rounded-full bg-black absolute -top-3 -right-3 z-10'
+                                                            onPress={() => removeImage(imageItem.id)} >
+                                                            <Entypo name="cross" size={25} color="white" />
+                                                        </Pressable>
+                                                        <Image
+                                                            source={{ uri: imageItem.file.uri }}
+                                                            style={{ width: '100%', height: '100%' }}
+                                                            resizeMode="cover"
+                                                        />
+                                                    </View>
+                                                </GridItem>
+                                            ))
+                                        )}
                                     </Grid>
                                 </View>
                                 <PrimaryButton
-                                    className="mt-5 mb-20"
+                                    className={`mt-10 mb-20 ${(roomTypeIds.length > 0 && images.length > 0 && !isPicking) ? '' : 'bg-gray-300'}`}
+                                    disabled={(roomTypeIds.length > 0 && images.length > 0 && !isPicking) ? false : true}
                                     onPress={() => {
                                         sheetRef.current?.close();
                                         addDraftStyleBoard(

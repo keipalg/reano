@@ -5,7 +5,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 type CurrentStyleBoardTip =
     | "menu"
     | "color"
-    | "gestureTarget"
+    | "gesture"
     | "generate"
     | "bottomSheet"
     | "ARView"
@@ -25,6 +25,7 @@ type OnboardingStore = {
     markRecolouringTipSeen: () => void;
     markStyleBoardTipSeen: () => void;
     setCurrentStyleBoardTip: (tip: CurrentStyleBoardTip) => void;
+    resetStyleBoardTip: () => void;
     _setHydrated: () => void;
 };
 
@@ -35,7 +36,7 @@ export const useOnboardingStore = create<OnboardingStore>()(
             hasSeenHomeTip: false,
             hasSeenRecolouringTip: false,
             hasSeenStyleBoardTip: false,
-            currentStyleBoardTip: "menu",
+            currentStyleBoardTip: null,
             _hydrated: false,
             completeOnboarding: () => set({ hasSeenOnboarding: true }),
             resetOnboarding: () =>
@@ -44,7 +45,7 @@ export const useOnboardingStore = create<OnboardingStore>()(
                     hasSeenHomeTip: false,
                     hasSeenRecolouringTip: false,
                     hasSeenStyleBoardTip: false,
-                    currentStyleBoardTip: "menu",
+                    currentStyleBoardTip: null,
                 }),
             markHomeTipSeen: () => set({ hasSeenHomeTip: true }),
             resetHomeTip: () => set({ hasSeenHomeTip: false }),
@@ -52,6 +53,7 @@ export const useOnboardingStore = create<OnboardingStore>()(
             markStyleBoardTipSeen: () => set({ hasSeenStyleBoardTip: true }),
             setCurrentStyleBoardTip: (tip) =>
                 set({ currentStyleBoardTip: tip }),
+            resetStyleBoardTip: () => set({ currentStyleBoardTip: null }),
             _setHydrated: () => set({ _hydrated: true }),
         }),
         {
@@ -61,6 +63,8 @@ export const useOnboardingStore = create<OnboardingStore>()(
                 hasSeenOnboarding: state.hasSeenOnboarding,
                 hasSeenHomeTip: state.hasSeenHomeTip,
                 hasSeenRecolouringTip: state.hasSeenRecolouringTip,
+                hasSeenStyleBoardTip: state.hasSeenStyleBoardTip,
+                currentStyleBoardTip: state.currentStyleBoardTip,
             }),
             onRehydrateStorage: () => (state) => {
                 state?._setHydrated();
