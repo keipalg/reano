@@ -1,34 +1,46 @@
-import { Heading } from "@/components/ui/heading";
+import ButtonSmall from "@/components/common/button/ButtonSmall";
 import { Text } from "@/components/ui/text";
-import { ImageBackground, ImageSourcePropType, Pressable } from "react-native";
+import { Image, ImageSourcePropType, Pressable } from "react-native";
+import { HStack } from "@/components/ui/hstack";
+import { VStack } from "@/components/ui/vstack";
 
 type FeatureCardProps = {
-    heading?: string;
+    description?: string;
     subtext?: string;
+    buttonLabel?: string;
     onPress?: () => void;
     image?: ImageSourcePropType;
 };
 
 export default function FeatureCard({
-    heading,
+    description,
     subtext,
+    buttonLabel = "START",
     onPress,
     image,
 }: FeatureCardProps) {
     return (
         <Pressable onPress={onPress}>
-            <ImageBackground
-                source={image}
-                resizeMode="cover"
-                className="bg-gray-200 rounded-2xl overflow-hidden p-6 justify-end min-h-48"
-            >
-                {heading && <Heading size="xl">{heading}</Heading>}
-                {subtext && (
-                    <Text size="sm" className="text-gray-600 mt-1">
-                        {subtext}
-                    </Text>
-                )}
-            </ImageBackground>
+            {image && (
+                <Image
+                    source={image}
+                    resizeMode="cover"
+                    className="w-full rounded-2xl h-48"
+                />
+            )}
+            <HStack className="items-center justify-between py-3">
+                <VStack space="xs">
+                    {description && (
+                        <Text className="text-base font-medium text-reano-neutral-100">
+                            {description}
+                        </Text>
+                    )}
+                    {subtext && (
+                        <Text className="text-xs text-gray-500">{subtext}</Text>
+                    )}
+                </VStack>
+                <ButtonSmall onPress={onPress}>{buttonLabel}</ButtonSmall>
+            </HStack>
         </Pressable>
     );
 }

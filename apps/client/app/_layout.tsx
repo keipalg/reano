@@ -75,7 +75,12 @@ export default function RootLayout() {
                         >
                             <Stack.Screen
                                 name="(tabs)"
-                                options={{ headerShown: false }}
+                                options={{
+                                    headerShown: false,
+                                    contentStyle: {
+                                        backgroundColor: "transparent",
+                                    },
+                                }}
                             />
                             <Stack.Screen
                                 name="ar/index"
