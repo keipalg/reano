@@ -67,7 +67,7 @@ export default function FurnitureDetailLayout({
     const name = item.sku.name;
     const category = item.furniture_category?.name ?? "";
     const price = item.sku.price
-        ? `C$${parseFloat(item.sku.price).toFixed(2)}`
+        ? `C$${parseFloat(item.sku.price).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
         : "";
     const brandName = item.brand?.name ?? null;
     const brandUrl = item.brand?.websiteUrl ?? null;
@@ -267,34 +267,34 @@ export default function FurnitureDetailLayout({
 
                     {/* Measurements accordion */}
                     <View ref={measurementsRowRef}>
-                    <AccordionRow
-                        label="Measurements"
-                        open={measurementsOpen}
-                        onToggle={() => {
-                            const opening = !measurementsOpen;
-                            setMeasurementsOpen(opening);
-                            if (opening) scrollToRow(measurementsRowRef);
-                        }}
-                        isLast
-                    >
-                        <View className="mt-3 gap-1">
-                            {item.sku.width ? (
-                                <Text size="sm" className="text-black">
-                                    Width: {item.sku.width}
-                                </Text>
-                            ) : null}
-                            {item.sku.height ? (
-                                <Text size="sm" className="text-black">
-                                    Height: {item.sku.height}
-                                </Text>
-                            ) : null}
-                            {item.sku.depth ? (
-                                <Text size="sm" className="text-black">
-                                    Depth: {item.sku.depth}
-                                </Text>
-                            ) : null}
-                        </View>
-                    </AccordionRow>
+                        <AccordionRow
+                            label="Measurements"
+                            open={measurementsOpen}
+                            onToggle={() => {
+                                const opening = !measurementsOpen;
+                                setMeasurementsOpen(opening);
+                                if (opening) scrollToRow(measurementsRowRef);
+                            }}
+                            isLast
+                        >
+                            <View className="mt-3 gap-1">
+                                {item.sku.width ? (
+                                    <Text size="sm" className="text-black">
+                                        Width: {item.sku.width}"
+                                    </Text>
+                                ) : null}
+                                {item.sku.height ? (
+                                    <Text size="sm" className="text-black">
+                                        Height: {item.sku.height}"
+                                    </Text>
+                                ) : null}
+                                {item.sku.depth ? (
+                                    <Text size="sm" className="text-black">
+                                        Depth: {item.sku.depth}"
+                                    </Text>
+                                ) : null}
+                            </View>
+                        </AccordionRow>
                     </View>
                 </View>
             </ScrollView>

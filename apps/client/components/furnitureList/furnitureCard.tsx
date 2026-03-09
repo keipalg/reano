@@ -1,7 +1,8 @@
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { Alert, Pressable, View } from "react-native";
-import Svg, { Path } from "react-native-svg";
+
+import { ReanoIcon } from "@/components/common/icons/ReanoIcon";
 
 import { Text } from "@/components/ui/text";
 import { useFurnitureStore } from "@/store/furnitureStore";
@@ -10,7 +11,13 @@ import { useARFurnitureStore } from "@/store/arStore";
 import { FurnitureModel } from "../ar/atTypes";
 import { getArModelTypes } from "../ar/arModelTypes";
 
-export default function FurnitureCard({ item }: { item: FurnitureItem }) {
+export default function FurnitureCard({
+    item,
+    onAddedToAR,
+}: {
+    item: FurnitureItem;
+    onAddedToAR?: () => void;
+}) {
     const addFurniture = useARFurnitureStore((state) => state.addFurniture);
     const removeFurniture = useARFurnitureStore(
         (state) => state.removeFurniture,
@@ -24,7 +31,7 @@ export default function FurnitureCard({ item }: { item: FurnitureItem }) {
     const name = item.sku.name;
     const category = item.furniture_category?.name ?? "";
     const price = item.sku.price
-        ? `$${parseFloat(item.sku.price).toFixed(2)}`
+        ? `$${parseFloat(item.sku.price).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
         : "";
 
     function handlePress() {
@@ -57,58 +64,87 @@ export default function FurnitureCard({ item }: { item: FurnitureItem }) {
         };
 
         addFurniture(modelInfo);
+        onAddedToAR?.();
     }
 
     return (
-        <View style={{ flex: 1, margin: 8 }}>
+        <View style={{ flex: 1, marginBottom: 8 }}>
             {/* Image area */}
             <Pressable onPress={handleLoadModelInAr}>
                 <View
                     style={{
-                        aspectRatio: 1,
-                        backgroundColor: "#f3f4f6",
+                        width: "100%",
+                        aspectRatio: 152 / 172,
                         borderRadius: 8,
                         marginBottom: 8,
-                        overflow: "hidden",
-                        borderWidth: isInAR ? 3 : 0,
-                        borderColor: "#f97316",
+                        borderWidth: 2,
+                        borderColor: isInAR ? "#CC5D28" : "transparent",
                     }}
                 >
-                    {item.images[0]?.path ? (
-                        <Image
-                            source={item.images[0].path}
-                            style={{ width: "100%", height: "100%" }}
-                            contentFit="cover"
-                            transition={150}
-                        />
-                    ) : null}
-                    <Pressable
-                        onPress={handlePress}
-                        hitSlop={8}
-                        className="absolute top-2 right-2"
+                    <View
+                        style={{
+                            flex: 1,
+                            backgroundColor: "#f3f4f6",
+                            borderRadius: 6,
+                            overflow: "hidden",
+                        }}
                     >
-                        <Svg
-                            width={24}
-                            height={24}
-                            viewBox="0 0 24 24"
-                            fill="none"
-                        >
-                            <Path
-                                d="M8.79289 5.29289C9.18342 4.90237 9.81643 4.90237 10.207 5.29289L16.207 11.2929C16.5975 11.6834 16.5975 12.3164 16.207 12.707L10.207 18.707C9.81643 19.0975 9.18342 19.0975 8.79289 18.707C8.40237 18.3164 8.40237 17.6834 8.79289 17.2929L14.0859 11.9999L8.79289 6.70696C8.40237 6.31643 8.40237 5.68342 8.79289 5.29289Z"
-                                fill="#262626"
+                        {item.images[0]?.path ? (
+                            <Image
+                                source={item.images[0].path}
+                                style={{ width: "100%", height: "100%" }}
+                                contentFit="cover"
+                                transition={150}
                             />
-                        </Svg>
-                    </Pressable>
+                        ) : null}
+                    </View>
+                    {isInAR ? (
+                        <View
+                            style={{
+                                position: "absolute",
+                                top: 8,
+                                right: 8,
+                                width: 21,
+                                height: 21,
+                                borderRadius: 10.5,
+                                backgroundColor: "#CC5D28",
+                                alignItems: "center",
+                                justifyContent: "center",
+                            }}
+                        >
+                            <ReanoIcon name="check" size={12} color="#fff" />
+                        </View>
+                    ) : null}
+                    <View
+                        style={{
+                            position: "absolute",
+                            bottom: 8,
+                            right: 8,
+                            width: 36,
+                            height: 36,
+                            borderRadius: 18,
+                            backgroundColor: "rgba(233, 233, 233, 0.80)",
+                            alignItems: "center",
+                            justifyContent: "center",
+                        }}
+                    >
+                        <ReanoIcon name="ar" size={24} />
+                    </View>
                 </View>
             </Pressable>
             {/* Info */}
-            <Text size="xs" className="text-orange-500">
-                {category}
-            </Text>
-            <Text size="sm" bold>
-                {name}
-            </Text>
-            <Text size="sm">{price}</Text>
+            <Pressable onPress={handlePress}>
+                <Text size="2xs" className="text-orange-500">
+                    {category}
+                </Text>
+                <View style={{ flexDirection: "row", alignItems: "center" }}>
+                    <Text size="md" bold style={{ flex: 1 }} numberOfLines={1}>
+                        {name}
+                    </Text>
+                    <ReanoIcon name="right" size={20} />
+                </View>
+                <Text size="sm">{price}</Text>
+            </Pressable>
         </View>
     );
 }

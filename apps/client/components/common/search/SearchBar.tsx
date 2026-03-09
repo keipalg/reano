@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { Pressable, TextInput, View } from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
+
+import { ReanoIcon } from "@/components/common/icons/ReanoIcon";
 
 type Props = {
     value: string;
@@ -20,8 +21,20 @@ export default function SearchBar({
     }, []);
 
     return (
-        <View className="flex-row items-center border border-gray-200 rounded-full bg-gray-50 px-3 h-10 flex-1">
-            <Ionicons name="search-outline" size={18} color="#9CA3AF" />
+        <View
+            style={{
+                flexDirection: "row",
+                alignItems: "center",
+                width: 285,
+                height: 40,
+                paddingHorizontal: 16,
+                borderRadius: 8,
+                borderWidth: 1,
+                borderColor: "#DEDEDE",
+                backgroundColor: "#FFF",
+            }}
+        >
+            <ReanoIcon name="search" size={18} color="#9CA3AF" />
             <TextInput
                 ref={inputRef}
                 value={value}
@@ -35,7 +48,7 @@ export default function SearchBar({
             />
             {value.length > 0 && (
                 <Pressable onPress={() => onChangeText("")} hitSlop={8}>
-                    <Ionicons name="close-circle" size={18} color="#9CA3AF" />
+                    <ReanoIcon name="close" size={18} color="#9CA3AF" />
                 </Pressable>
             )}
         </View>
