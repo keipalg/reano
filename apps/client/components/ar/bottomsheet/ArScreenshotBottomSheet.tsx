@@ -13,6 +13,7 @@ type ArScreenshotBottomSheetProps = {
     handleSaveToGallery: () => void;
     handleClosePreview: () => void;
     setHeight: (height: number) => void;
+    isVideoPreview?: boolean;
 };
 
 export const ArScreenshotBottomSheet = ({
@@ -23,6 +24,7 @@ export const ArScreenshotBottomSheet = ({
     handleSaveToGallery,
     handleClosePreview,
     setHeight,
+    isVideoPreview = false,
 }: ArScreenshotBottomSheetProps) => {
     const handleOnLayoutChange = (event: any) => {
         const { height } = event.nativeEvent.layout;
@@ -46,24 +48,26 @@ export const ArScreenshotBottomSheet = ({
                 </Heading>
 
                 <Box className="gap-3 mb-6">
-                    {/* Recolour Button */}
-                    <IconButtonWithText
-                        text="Recolour Your Room"
-                        icon={
-                            <Ionicons
-                                name="color-palette-outline"
-                                size={24}
-                                color="#374151"
-                            />
-                        }
-                        onPress={handleRecolourRoom}
-                        disabled={isUploading}
-                        isArrow={false}
-                    ></IconButtonWithText>
+                    {/* Recolour Button - hidden for video previews */}
+                    {!isVideoPreview && (
+                        <IconButtonWithText
+                            text="Recolour Your Room"
+                            icon={
+                                <Ionicons
+                                    name="color-palette-outline"
+                                    size={24}
+                                    color="#374151"
+                                />
+                            }
+                            onPress={handleRecolourRoom}
+                            disabled={isUploading}
+                            isArrow={false}
+                        />
+                    )}
 
                     {/* Retake Button */}
                     <IconButtonWithText
-                        text="Retake Photo"
+                        text={isVideoPreview ? "Retake Video" : "Retake Photo"}
                         icon={
                             <Ionicons
                                 name="camera-outline"
