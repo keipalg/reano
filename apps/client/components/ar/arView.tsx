@@ -12,12 +12,17 @@ interface LoadedModel {
     error: string | null;
 }
 
-const ARArea = () => {
+type ARAreaProps = {
+    onModelClick: (skuId: string) => void;
+};
+
+const ARArea = ({ onModelClick }: ARAreaProps) => {
     const {
         ViroARScene,
         ViroAmbientLight,
         ViroARPlaneSelector,
         ViroNode,
+        ViroSpotLight,
         ViroText,
         Viro3DObject,
     } = require("@reactvision/react-viro");
@@ -38,6 +43,15 @@ const ARArea = () => {
     const [modelRotations, setModelRotations] = useState<
         Map<string, [number, number, number]>
     >(new Map());
+
+    type CameraTransform = {
+        position: [number, number, number];
+        rotation: [number, number, number];
+        forward: [number, number, number];
+        up: [number, number, number];
+    };
+    const [cameraTransform, setCameraTransform] =
+        useState<CameraTransform | null>(null);
 
     const startRotations = useRef<Map<string, number>>(new Map());
 
@@ -177,28 +191,49 @@ const ARArea = () => {
     }, [placedItems, loadModel]);
 
     useEffect(() => {
-        if (selectedPlane) {
-            placedItems.forEach((item) => {
-                if (!modelPositions.has(item.modelId)) {
-                    const offset = placedItems.indexOf(item) * 0.3;
-                    setModelPositions((prev) => {
-                        const next = new Map(prev);
-                        next.set(item.modelId, [
-                            selectedPlane.position[0] + offset,
-                            selectedPlane.position[1],
-                            selectedPlane.position[2],
-                        ]);
-                        return next;
-                    });
-                    setModelRotations((prev) => {
-                        const next = new Map(prev);
-                        next.set(item.modelId, [0, 0, 0]);
-                        return next;
-                    });
+        placedItems.forEach((item) => {
+            if (!modelPositions.has(item.modelId)) {
+                let position: [number, number, number];
+                let rotation: [number, number, number];
+
+                if (cameraTransform) {
+                    const distance = 1.5; // 1.5 m in front of camera
+                    position = [
+                        cameraTransform.position[0] +
+                            cameraTransform.forward[0] * distance,
+                        selectedPlane
+                            ? selectedPlane.position[1]
+                            : cameraTransform.position[1] - 1.5,
+                        cameraTransform.position[2] +
+                            cameraTransform.forward[2] * distance,
+                    ];
+
+                    // Calculate rotation to face camera
+                    const dx = cameraTransform.position[0] - position[0];
+                    const dz = cameraTransform.position[2] - position[2];
+                    const angleY = Math.atan2(dx, dz) * (180 / Math.PI);
+                    rotation = [0, angleY, 0];
+                } else {
+                    return;
                 }
-            });
-        }
-    }, [selectedPlane, placedItems]);
+
+                setModelPositions((prev) => {
+                    const next = new Map(prev);
+                    next.set(item.modelId, position);
+                    return next;
+                });
+                setModelRotations((prev) => {
+                    const next = new Map(prev);
+                    next.set(item.modelId, rotation);
+                    return next;
+                });
+            }
+        });
+    }, [selectedPlane, placedItems, cameraTransform]);
+
+    const onCameraTransformUpdate = (transform: CameraTransform) => {
+        setCameraTransform(transform);
+    };
 
     const onPlaneSelected = (anchor: any) => {
         const planePos: [number, number, number] = [
@@ -253,8 +288,17 @@ const ARArea = () => {
     const showPlaneSelector = placedItems.length === 0;
 
     return (
-        <ViroARScene>
+        <ViroARScene onCameraTransformUpdate={onCameraTransformUpdate}>
             <ViroAmbientLight color="#FFFFFF" />
+            <ViroSpotLight
+                position={[2, 4, 3]}
+                direction={[-0.5, -1, -1]}
+                color="#ffffff"
+                castsShadow={true}
+                shadowOpacity={0.6}
+                innerAngle={30}
+                outerAngle={60}
+            />
             {showPlaneSelector ? (
                 <ViroARPlaneSelector
                     minHeight={0.1}
@@ -282,6 +326,9 @@ const ARArea = () => {
                             _source: number,
                         ) => {
                             onRotate(item.modelId, rotateState, rotationFactor);
+                        }}
+                        onClick={() => {
+                            onModelClick(item.skuId);
                         }}
                     >
                         {loaded?.isLoading ? (
@@ -320,13 +367,19 @@ const ARArea = () => {
     );
 };
 
-const ARView = forwardRef((_props, ref) => {
+type ARViewProps = {
+    onModelClick: (skuId: string) => void;
+};
+
+const ARView = forwardRef(({ onModelClick }: ARViewProps, ref) => {
     const { ViroARSceneNavigator } = require("@reactvision/react-viro");
 
     return (
         <ViroARSceneNavigator
             ref={ref}
-            initialScene={{ scene: () => <ARArea /> }}
+            initialScene={{
+                scene: () => <ARArea onModelClick={onModelClick} />,
+            }}
             autofocus={true}
             videoQuality="high"
             shadowsEnabled={true}
