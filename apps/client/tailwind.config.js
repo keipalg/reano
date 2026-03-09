@@ -1,4 +1,17 @@
 /** @type {import('tailwindcss').Config} */
+
+// Shared pixel scale — available as gap-*, m-*, p-*, w-*, h-*, and rounded-*
+const reanoScale = {
+    s2: "2px",
+    s4: "4px",
+    s8: "8px",
+    s12: "12px",
+    s16: "16px",
+    s18: "18px",
+    s24: "24px",
+    s32: "32px",
+};
+
 module.exports = {
     darkMode: process.env.DARK_MODE ? process.env.DARK_MODE : "class",
     content: [
@@ -240,6 +253,19 @@ module.exports = {
                 "reano-helper": ["11px", { fontWeight: "400" }],
                 "reano-price": ["16px", { fontWeight: "600" }],
                 "reano-button": ["14px", { fontWeight: "700" }],
+            },
+            lineHeight: {
+                lh16: "16px",
+                lh20: "20px",
+                lh22: "22px",
+                lh24: "24px",
+                lh32: "32px",
+                lh44: "44px",
+            },
+            spacing: reanoScale,
+            borderRadius: {
+                ...reanoScale,
+                rcircle: "9999px",
             },
             boxShadow: {
                 "hard-1": "-2px 2px 8px 0px rgba(38, 38, 38, 0.20)",

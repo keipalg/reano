@@ -1,7 +1,9 @@
 import { useRecolouringStore } from "@/store/recolouringStore";
 import { Ionicons } from "@expo/vector-icons";
+import { forwardRef } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { ReanoIcon } from "@/components/common/icons/ReanoIcon";
+import type { RefObject } from "react";
 
 type Props = {
     // Opens the color picker modal in the parent screen.
@@ -10,81 +12,98 @@ type Props = {
     onOpenPalette: () => void;
     isPending: boolean;
     bottomInset?: number;
+    // Optional ref to the + button, used to spotlight it during onboarding.
+    addButtonRef?: RefObject<View>;
+    // Optional ref to the palette button, used to spotlight it during onboarding.
+    paletteButtonRef?: RefObject<View>;
 };
 
-export default function RecolouringColorBar({
-    onOpenPicker,
-    onOpenPalette,
-    isPending,
-    bottomInset = 0,
-}: Props) {
-    const selectedColor = useRecolouringStore((state) => state.selectedColor);
-    const setSelectedColor = useRecolouringStore(
-        (state) => state.setSelectedColor,
-    );
-    const recentColors = useRecolouringStore((state) => state.recentColors);
+const RecolouringColorBar = forwardRef<View, Props>(
+    function RecolouringColorBar(
+        {
+            onOpenPicker,
+            onOpenPalette,
+            isPending,
+            bottomInset = 0,
+            addButtonRef,
+            paletteButtonRef,
+        },
+        ref,
+    ) {
+        const selectedColor = useRecolouringStore(
+            (state) => state.selectedColor,
+        );
+        const setSelectedColor = useRecolouringStore(
+            (state) => state.setSelectedColor,
+        );
+        const recentColors = useRecolouringStore((state) => state.recentColors);
 
-    return (
-        <View style={[styles.wrapper, { bottom: bottomInset }]}>
-            {/* Visual container — owns the background, borderRadius, and margins */}
-            <View style={styles.bar}>
-                <View style={styles.barContent}>
-                    {/* + button opens color picker modal */}
-                    <TouchableOpacity
-                        style={[styles.swatch, styles.swatchAdd]}
-                        onPress={onOpenPicker}
-                    >
-                        <Ionicons name="add" size={22} color="#555" />
-                    </TouchableOpacity>
+        return (
+            <View style={[styles.wrapper, { bottom: bottomInset }]}>
+                {/* Visual container — owns the background, borderRadius, and margins */}
+                <View ref={ref} style={styles.bar}>
+                    <View style={styles.barContent}>
+                        {/* + button opens color picker modal */}
+                        <TouchableOpacity
+                            ref={addButtonRef}
+                            style={[styles.swatch, styles.swatchAdd]}
+                            onPress={onOpenPicker}
+                        >
+                            <Ionicons name="add" size={22} color="#555" />
+                        </TouchableOpacity>
 
-                    {/* Colour swatches — placeholder circles if no colors yet */}
-                    {recentColors.length === 0 ? (
-                        <View style={styles.placeholderRow}>
-                            {Array.from({ length: 5 }).map((_, i) => (
-                                <View
-                                    key={i}
+                        {/* Colour swatches — placeholder circles if no colors yet */}
+                        {recentColors.length === 0 ? (
+                            <View style={styles.placeholderRow}>
+                                {Array.from({ length: 5 }).map((_, i) => (
+                                    <View
+                                        key={i}
+                                        style={[
+                                            styles.swatch,
+                                            styles.swatchPlaceholder,
+                                        ]}
+                                    />
+                                ))}
+                            </View>
+                        ) : (
+                            recentColors.map((hex) => (
+                                <TouchableOpacity
+                                    key={hex}
                                     style={[
                                         styles.swatch,
-                                        styles.swatchPlaceholder,
+                                        { backgroundColor: hex },
+                                        selectedColor === hex &&
+                                            styles.swatchSelected,
                                     ]}
+                                    onPress={() => setSelectedColor(hex)}
                                 />
-                            ))}
-                        </View>
-                    ) : (
-                        recentColors.map((hex) => (
-                            <TouchableOpacity
-                                key={hex}
-                                style={[
-                                    styles.swatch,
-                                    { backgroundColor: hex },
-                                    selectedColor === hex &&
-                                        styles.swatchSelected,
-                                ]}
-                                onPress={() => setSelectedColor(hex)}
-                            />
-                        ))
-                    )}
+                            ))
+                        )}
 
-                    <TouchableOpacity
-                        style={[styles.swatch, styles.swatchPalette]}
-                        onPress={onOpenPalette}
-                    >
-                        <ReanoIcon name="ir-palette" size={30} />
-                    </TouchableOpacity>
-                </View>
-
-                {/* Loading overlay — covers the whole bar (border radius handled by overflow:hidden on bar) */}
-                {isPending && (
-                    <View style={styles.loadingOverlay}>
-                        <Text style={styles.loadingText}>
-                            Getting color suggestions...
-                        </Text>
+                        <TouchableOpacity
+                            ref={paletteButtonRef}
+                            style={[styles.swatch, styles.swatchPalette]}
+                            onPress={onOpenPalette}
+                        >
+                            <ReanoIcon name="ir-palette" size={30} />
+                        </TouchableOpacity>
                     </View>
-                )}
+
+                    {/* Loading overlay — covers the whole bar (border radius handled by overflow:hidden on bar) */}
+                    {isPending && (
+                        <View style={styles.loadingOverlay}>
+                            <Text style={styles.loadingText}>
+                                Getting color suggestions...
+                            </Text>
+                        </View>
+                    )}
+                </View>
             </View>
-        </View>
-    );
-}
+        );
+    },
+);
+
+export default RecolouringColorBar;
 
 const styles = StyleSheet.create({
     wrapper: {

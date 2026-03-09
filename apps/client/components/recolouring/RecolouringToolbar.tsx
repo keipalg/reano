@@ -5,7 +5,11 @@ import {
     View,
 } from "react-native";
 import { ReanoIcon } from "@/components/common/icons/ReanoIcon";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import {
+    TopBarControlsContainer,
+    ToolbarRow,
+} from "@/components/common/toolbars/TopBarControls";
+import type { RefObject } from "react";
 
 type Props = {
     isPreviewMode: boolean;
@@ -14,6 +18,11 @@ type Props = {
     isSavePending?: boolean;
     onPolish?: () => void;
     isEnhancePending?: boolean;
+    // When true (during onboarding), shows a text label pill to the left of each button.
+    showLabels?: boolean;
+    // Refs for the polish row elements, used to spotlight them separately during onboarding.
+    polishButtonRef?: RefObject<View>;
+    polishLabelRef?: RefObject<View>;
 };
 
 export default function RecolouringToolbar({
@@ -23,47 +32,66 @@ export default function RecolouringToolbar({
     isSavePending = false,
     onPolish,
     isEnhancePending = false,
+    showLabels = false,
+    polishButtonRef,
+    polishLabelRef,
 }: Props) {
-    const { top } = useSafeAreaInsets();
-
     return (
-        <View className="absolute right-8 gap-2 z-10" style={{ top: top + 16 }}>
-            <TouchableOpacity
-                className="w-12 h-12 rounded-full bg-reano-neutral-30 items-center justify-center"
-                onPress={onTogglePreview}
-            >
-                <ReanoIcon name={isPreviewMode ? "eye-close" : "eye-open"} />
-            </TouchableOpacity>
+        <TopBarControlsContainer>
+            <ToolbarRow label="Hide Menus" showLabel={showLabels}>
+                <TouchableOpacity
+                    className="w-12 h-12 rounded-full bg-reano-neutral-30 items-center justify-center"
+                    onPress={onTogglePreview}
+                >
+                    <ReanoIcon
+                        name={isPreviewMode ? "eye-close" : "eye-open"}
+                    />
+                </TouchableOpacity>
+            </ToolbarRow>
             {!isPreviewMode && (
                 <>
-                    <Pressable
-                        className={`w-12 h-12 rounded-full bg-reano-neutral-30 items-center justify-center${!onSave || isEnhancePending ? " opacity-35" : ""}`}
-                        onPress={onSave}
-                        disabled={isSavePending || isEnhancePending || !onSave}
+                    <ToolbarRow label="Save Image" showLabel={showLabels}>
+                        <Pressable
+                            className={`w-12 h-12 rounded-full bg-reano-neutral-30 items-center justify-center${!onSave || isEnhancePending ? " opacity-35" : ""}`}
+                            onPress={onSave}
+                            disabled={
+                                isSavePending || isEnhancePending || !onSave
+                            }
+                        >
+                            {({ pressed }) =>
+                                isSavePending ? (
+                                    <ActivityIndicator
+                                        size="small"
+                                        color="#fff"
+                                    />
+                                ) : (
+                                    <ReanoIcon
+                                        name={pressed ? "save-active" : "save"}
+                                    />
+                                )
+                            }
+                        </Pressable>
+                    </ToolbarRow>
+                    <ToolbarRow
+                        label="Polish Image"
+                        showLabel={showLabels}
+                        labelRef={polishLabelRef}
                     >
-                        {({ pressed }) =>
-                            isSavePending ? (
+                        <TouchableOpacity
+                            ref={polishButtonRef}
+                            className={`w-12 h-12 rounded-full bg-reano-neutral-30 items-center justify-center${!onPolish ? " opacity-35" : ""}`}
+                            onPress={onPolish}
+                            disabled={isEnhancePending || !onPolish}
+                        >
+                            {isEnhancePending ? (
                                 <ActivityIndicator size="small" color="#fff" />
                             ) : (
-                                <ReanoIcon
-                                    name={pressed ? "save-active" : "save"}
-                                />
-                            )
-                        }
-                    </Pressable>
-                    <TouchableOpacity
-                        className={`w-12 h-12 rounded-full bg-reano-neutral-30 items-center justify-center${!onPolish ? " opacity-35" : ""}`}
-                        onPress={onPolish}
-                        disabled={isEnhancePending || !onPolish}
-                    >
-                        {isEnhancePending ? (
-                            <ActivityIndicator size="small" color="#fff" />
-                        ) : (
-                            <ReanoIcon name="polish" />
-                        )}
-                    </TouchableOpacity>
+                                <ReanoIcon name="polish" />
+                            )}
+                        </TouchableOpacity>
+                    </ToolbarRow>
                 </>
             )}
-        </View>
+        </TopBarControlsContainer>
     );
 }
