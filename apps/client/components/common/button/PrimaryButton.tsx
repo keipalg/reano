@@ -1,4 +1,6 @@
-import { Button, ButtonText } from "@/components/ui/button";
+import { Pressable } from "react-native";
+
+import { Text } from "@/components/ui/text";
 
 export default function PrimaryButton({
     onPress,
@@ -10,19 +12,16 @@ export default function PrimaryButton({
     className?: string;
 }) {
     return (
-        <Button
+        <Pressable
             onPress={onPress}
-            size="lg"
-            variant="solid"
-            action="primary"
-            className={`bg-black rounded-xl px-6 py-3.5 ${className ?? ""}`}
+            className={`bg-black rounded-xl px-6 py-3.5 flex-row items-center justify-center ${className ?? ""}`}
         >
-            <ButtonText
+            <Text
                 className="text-white text-sm font-semibold leading-5 tracking-[0.1px]"
                 style={{ fontFamily: "RethinkSans_600SemiBold" }}
             >
                 {children}
-            </ButtonText>
-        </Button>
+            </Text>
+        </Pressable>
     );
 }

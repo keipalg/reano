@@ -23,7 +23,13 @@ import BackButton from "@/components/common/button/BackButton";
 import { useARFurnitureStore } from "@/store/arStore";
 import { useRecolouringStore } from "@/store/recolouringStore";
 import { ArScreenshotBottomSheet } from "@/components/ar/bottomsheet/ArScreenshotBottomSheet";
+import { ArObjectSelectedBottomSheet } from "@/components/ar/bottomsheet/ArObjectSelectedBottomSheet";
+import { FurnitureModel } from "@/components/ar/atTypes";
+import { getArModelTypes } from "@/components/ar/arModelTypes";
 import BottomSheet from "@gorhom/bottom-sheet";
+import type { FurnitureItem } from "@/components/furnitureList/types";
+// TODO: Remove this import when AR object tapping is implemented
+import { useFurnitureList } from "@/hooks/furniture/useFurnitureList";
 
 export default function ARScreen() {
     const { vbId, sceneId } = useLocalSearchParams<{
@@ -38,8 +44,39 @@ export default function ARScreen() {
     const [scene, setScene] = useState<SceneItem | null>(null);
     const isFocused = useIsFocused();
     const clearAll = useARFurnitureStore((state) => state.clearAll);
+    const placedItems = useARFurnitureStore((state) => state.placedItems);
+    const replaceFurniture = useARFurnitureStore((state) => state.replaceFurniture);
     const hasInitialized = useRef(false);
     const router = useRouter();
+
+    // Object selected bottom sheet state
+    const objectSelectedSheetRef = useRef<BottomSheet>(null);
+    const [selectedARItem, setSelectedARItem] = useState<FurnitureItem | null>(null);
+    // TODO: Remove testItemIndexRef and furnitureItems when AR object tapping is implemented
+    const testItemIndexRef = useRef(0);
+    const { items: furnitureItems } = useFurnitureList();
+
+    function handleARVariantSelect(variant: FurnitureItem) {
+        // Swap the 3D model in AR if the current item is placed, preserving position/rotation
+        if (selectedARItem && variant.object_3d?.path) {
+            const isPlaced = placedItems.some(
+                (p) => p.skuId === selectedARItem.sku.id,
+            );
+            if (isPlaced) {
+                const newModel: FurnitureModel = {
+                    modelId: variant.object_3d.id,
+                    modelType: getArModelTypes(variant.object_3d.path),
+                    skuId: variant.sku.id,
+                    scale: variant.object_3d.scale,
+                    path: variant.object_3d.path,
+                    position: [0, 0, 0],
+                    rotation: [0, 0, 0],
+                };
+                replaceFurniture(selectedARItem.sku.id, newModel);
+            }
+        }
+        setSelectedARItem(variant);
+    }
 
     // Screenshot preview state
     const previewSheetRef = useRef<BottomSheet>(null);
@@ -401,6 +438,28 @@ export default function ARScreen() {
                         )}
                     </TouchableOpacity>
                 )}
+
+                {/* TODO: Remove this test button when AR object tapping is implemented */}
+                {furnitureItems.length > 0 && (
+                    <TouchableOpacity
+                        className="absolute top-16 right-4 bg-black/70 px-3 py-1.5 rounded-full"
+                        onPress={() => {
+                            if (selectedARItem) {
+                                objectSelectedSheetRef.current?.close();
+                                setSelectedARItem(null);
+                            } else {
+                                const index = testItemIndexRef.current % furnitureItems.length;
+                                testItemIndexRef.current = index + 1;
+                                setSelectedARItem(furnitureItems[index]);
+                                objectSelectedSheetRef.current?.expand();
+                            }
+                        }}
+                    >
+                        <Text className="text-white text-xs font-semibold">
+                            {selectedARItem ? "Close" : "Test Select"}
+                        </Text>
+                    </TouchableOpacity>
+                )}
             </Box>
 
             {/* Furniture list bottom sheet */}
@@ -414,6 +473,17 @@ export default function ARScreen() {
                 handleSaveToGallery={handleSaveToGallery}
                 handleClosePreview={handleClosePreview}
                 setHeight={setPreviewSheetHeight}
+            />
+
+            <ArObjectSelectedBottomSheet
+                sheetRef={objectSelectedSheetRef}
+                item={selectedARItem}
+                allItems={furnitureItems}
+                onVariantSelect={handleARVariantSelect}
+                onClose={() => {
+                    objectSelectedSheetRef.current?.close();
+                    setSelectedARItem(null);
+                }}
             />
         </Box>
     );

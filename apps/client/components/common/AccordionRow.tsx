@@ -1,6 +1,6 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { Pressable, View } from "react-native";
 
+import { ReanoIcon } from "@/components/common/icons/ReanoIcon";
 import { Text } from "@/components/ui/text";
 
 export default function AccordionRow({
@@ -8,6 +8,7 @@ export default function AccordionRow({
     open,
     onToggle,
     children,
+    isFirst = false,
     isLast = false,
     count,
 }: {
@@ -15,12 +16,13 @@ export default function AccordionRow({
     open: boolean;
     onToggle: () => void;
     children?: React.ReactNode;
+    isFirst?: boolean;
     isLast?: boolean;
     count?: number;
 }) {
     return (
         <View
-            className={`border-t border-gray-100 pt-4 mt-4 ${isLast ? "pb-8" : ""}`}
+            className={`${isFirst ? "" : "border-t border-black"} pt-4 mt-4 ${isLast ? "border-b border-black pb-4 mb-8" : ""}`}
         >
             <Pressable
                 onPress={onToggle}
@@ -36,10 +38,9 @@ export default function AccordionRow({
                         </View>
                     )}
                 </View>
-                <Ionicons
-                    name={open ? "remove-outline" : "add-outline"}
+                <ReanoIcon
+                    name={open ? "minus" : "plus"}
                     size={20}
-                    color="#000"
                 />
             </Pressable>
             {open ? children : null}

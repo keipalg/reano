@@ -87,6 +87,10 @@ export default function RootLayout() {
                                 options={{ headerShown: false }}
                             />
                             <Stack.Screen
+                                name="ar/furniture-detail"
+                                options={{ headerShown: false }}
+                            />
+                            <Stack.Screen
                                 name="recolouring/preview"
                                 options={{ headerShown: false }}
                             />

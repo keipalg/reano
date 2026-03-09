@@ -1,36 +1,20 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { useQuery } from "@tanstack/react-query";
-import { Image } from "expo-image";
 import { useRouter } from "expo-router";
-import { useEffect, useMemo, useRef, useState } from "react";
-import {
-    Alert,
-    Linking,
-    Pressable,
-    ScrollView,
-    View,
-    useWindowDimensions,
-} from "react-native";
+import { Alert, View } from "react-native";
 
-import AccordionRow from "@/components/common/AccordionRow";
-import PaginationDots from "@/components/common/PaginationDots";
-import BackButton from "@/components/common/button/BackButton";
 import PrimaryButton from "@/components/common/button/PrimaryButton";
 import { WishlistButton } from "@/components/common/button/WishlistButton";
-import ColorSwatch from "@/components/furnitureDetail/ColorSwatch";
-import type { FurnitureItem } from "@/components/furnitureList/types";
-import { Text } from "@/components/ui/text";
-import { useAuthStore } from "@/store/authStore";
-import { useFurnitureStore } from "@/store/furnitureStore";
-import { useARFurnitureStore } from "@/store/arStore";
 import { FurnitureModel } from "@/components/ar/atTypes";
+import FurnitureDetailLayout from "@/components/furnitureDetail/FurnitureDetailLayout";
+import { useAuthStore } from "@/store/authStore";
+import { useARFurnitureStore } from "@/store/arStore";
+import { useFurnitureStore } from "@/store/furnitureStore";
 import { fetchFurnitureList } from "@/utils/furnitureApi";
 import { useFurnitureWishlist } from "@/hooks/wishlist/useFurnitureWishlist";
 import { getArModelTypes } from "@/components/ar/arModelTypes";
 
 export default function FurnitureDetailScreen() {
     const router = useRouter();
-    const { width: screenWidth, height: screenHeight } = useWindowDimensions();
     const item = useFurnitureStore((state) => state.selectedItem);
     const setSelectedItem = useFurnitureStore((state) => state.setSelectedItem);
     const token = useAuthStore((state) => state.token);
@@ -38,14 +22,8 @@ export default function FurnitureDetailScreen() {
         item?.sku.id ?? "",
     );
     const addFurniture = useARFurnitureStore((state) => state.addFurniture);
-    const removeFurniture = useARFurnitureStore(
-        (state) => state.removeFurniture,
-    );
+    const removeFurniture = useARFurnitureStore((state) => state.removeFurniture);
     const placedItems = useARFurnitureStore((state) => state.placedItems);
-    const carouselRef = useRef<ScrollView>(null);
-    const [activeImageIndex, setActiveImageIndex] = useState(0);
-    const [descriptionOpen, setDescriptionOpen] = useState(false);
-    const [measurementsOpen, setMeasurementsOpen] = useState(false);
 
     const isInAR = placedItems.some((p) => p.skuId === item?.sku.id);
 
@@ -56,24 +34,6 @@ export default function FurnitureDetailScreen() {
         enabled: !!token,
     });
 
-    const images = useMemo(
-        () => item?.images.map((img) => img.path) ?? [],
-        [item?.images],
-    );
-
-    // Prefetch all images as soon as the list is known so swipes are instant.
-    useEffect(() => {
-        if (images.length > 1) {
-            Image.prefetch(images);
-        }
-    }, [images]);
-
-    // Reset dot indicator when SKU changes (carousel itself resets via key prop).
-    useEffect(() => {
-        setActiveImageIndex(0);
-    }, [item?.sku.id]);
-
-    // Early exit after all hooks — guards the render below from a null item.
     if (!item) {
         router.back();
         return null;
@@ -106,231 +66,19 @@ export default function FurnitureDetailScreen() {
         addFurniture(modelInfo);
     }
 
-    const name = item.sku.name;
-    const category = item.furniture_category?.name ?? "";
-    const price = item.sku.price
-        ? `C$${parseFloat(item.sku.price).toFixed(2)}`
-        : "";
-    const brandName = item.brand?.name ?? null;
-    const brandUrl = item.brand?.websiteUrl ?? null;
-    const retailerName = item.retailer?.name ?? null;
-    const retailerUrl = item.sku.retailerPageUrl ?? null;
-    const description = item.furniture?.description ?? "";
-    const color = item.sku.color;
-
-    // Other SKUs for the same furniture
-    const colorVariants = (allItems ?? []).filter(
-        (i) =>
-            i.furniture?.id != null &&
-            i.furniture.id === item.furniture?.id &&
-            i.sku.id !== item.sku.id &&
-            i.sku.color != null,
-    );
-
-    function handleVariantPress(variant: FurnitureItem) {
-        setSelectedItem(variant);
-    }
-
-    const showColourSection = color || colorVariants.length > 0;
-
     return (
-        <View className="flex-1 bg-white">
-            <BackButton />
-            <ScrollView showsVerticalScrollIndicator={false}>
-                {/* Image carousel */}
-                <View
-                    style={{ width: screenWidth, height: screenHeight * 0.55 }}
-                    className="bg-gray-100"
-                >
-                    {images.length > 0 ? (
-                        <ScrollView
-                            key={item.sku.id}
-                            ref={carouselRef}
-                            horizontal
-                            pagingEnabled
-                            showsHorizontalScrollIndicator={false}
-                            onMomentumScrollEnd={(e) => {
-                                const index = Math.round(
-                                    e.nativeEvent.contentOffset.x / screenWidth,
-                                );
-                                setActiveImageIndex(index);
-                            }}
-                        >
-                            {images.map((uri, idx) => (
-                                <Image
-                                    key={idx}
-                                    source={uri}
-                                    style={{
-                                        width: screenWidth,
-                                        height: screenHeight * 0.55,
-                                    }}
-                                    contentFit="cover"
-                                    transition={200}
-                                    priority={idx === 0 ? "high" : "low"}
-                                />
-                            ))}
-                        </ScrollView>
-                    ) : (
-                        <View className="flex-1 items-center justify-center">
-                            <Ionicons
-                                name="image-outline"
-                                size={48}
-                                color="#ccc"
-                            />
-                        </View>
-                    )}
+        <FurnitureDetailLayout
+            item={item}
+            allItems={allItems}
+            onVariantSelect={setSelectedItem}
+            actions={
+                <View className="flex-row gap-3">
+                    <PrimaryButton onPress={handleTryInRoom} className="flex-1">
+                        {isInAR ? "Remove from AR" : "Try in your room"}
+                    </PrimaryButton>
+                    <WishlistButton isInWishList={isInWishList} onPress={toggleWishlist} />
                 </View>
-
-                {/* Dot indicators */}
-                <PaginationDots
-                    count={images.length}
-                    activeIndex={activeImageIndex}
-                />
-
-                {/* Info block */}
-                <View className="px-4 mt-4">
-                    {/* Category / Name / Price */}
-                    <Text size="xs" className="text-orange-500 uppercase">
-                        {category}
-                    </Text>
-                    <View className="flex-row items-start justify-between mt-1">
-                        <Text bold size="lg" className="flex-1 pr-4">
-                            {name}
-                        </Text>
-                        <Text bold size="lg">
-                            {price}
-                        </Text>
-                    </View>
-
-                    {/* Brand & Retailer links */}
-                    <View className="mt-2 gap-1">
-                        {brandName ? (
-                            <View className="flex-row items-center gap-2">
-                                <Text size="sm" className="text-gray-400 w-16">
-                                    Brand
-                                </Text>
-                                {brandUrl ? (
-                                    <Pressable
-                                        onPress={() =>
-                                            Linking.openURL(brandUrl)
-                                        }
-                                        hitSlop={8}
-                                    >
-                                        <Text
-                                            size="sm"
-                                            className="text-orange-500"
-                                        >
-                                            {brandName}
-                                        </Text>
-                                    </Pressable>
-                                ) : (
-                                    <Text size="sm">{brandName}</Text>
-                                )}
-                            </View>
-                        ) : null}
-                        {retailerName ? (
-                            <View className="flex-row items-center gap-2">
-                                <Text size="sm" className="text-gray-400 w-16">
-                                    Shop at
-                                </Text>
-                                {retailerUrl ? (
-                                    <Pressable
-                                        onPress={() =>
-                                            Linking.openURL(retailerUrl)
-                                        }
-                                        hitSlop={8}
-                                    >
-                                        <Text
-                                            size="sm"
-                                            className="text-orange-500"
-                                        >
-                                            {retailerName}
-                                        </Text>
-                                    </Pressable>
-                                ) : (
-                                    <Text size="sm">{retailerName}</Text>
-                                )}
-                            </View>
-                        ) : null}
-                    </View>
-
-                    {/* Colour swatches */}
-                    {showColourSection ? (
-                        <View className="mt-5">
-                            <Text size="sm" className="text-gray-500 mb-2">
-                                Colour
-                            </Text>
-                            <View className="flex-row gap-3">
-                                {color ? (
-                                    <ColorSwatch color={color} selected />
-                                ) : null}
-                                {colorVariants.map((variant) => (
-                                    <ColorSwatch
-                                        key={variant.sku.id}
-                                        color={variant.sku.color!}
-                                        onPress={() =>
-                                            handleVariantPress(variant)
-                                        }
-                                    />
-                                ))}
-                            </View>
-                        </View>
-                    ) : null}
-
-                    {/* Try in your room + Wishlist */}
-                    <View className="flex-row gap-3 mt-6">
-                        <PrimaryButton
-                            onPress={handleTryInRoom}
-                            className="flex-1"
-                        >
-                            {isInAR ? "Remove from AR" : "Try in your room"}
-                        </PrimaryButton>
-                        <WishlistButton
-                            isInWishList={isInWishList}
-                            onPress={toggleWishlist}
-                        />
-                    </View>
-
-                    {/* Description accordion */}
-                    <AccordionRow
-                        label="Description"
-                        open={descriptionOpen}
-                        onToggle={() => setDescriptionOpen(!descriptionOpen)}
-                    >
-                        {description ? (
-                            <Text size="sm" className="text-gray-600 mt-3">
-                                {description}
-                            </Text>
-                        ) : null}
-                    </AccordionRow>
-
-                    {/* Measurements accordion */}
-                    <AccordionRow
-                        label="Measurements"
-                        open={measurementsOpen}
-                        onToggle={() => setMeasurementsOpen(!measurementsOpen)}
-                        isLast
-                    >
-                        <View className="mt-3 gap-1">
-                            {item.sku.width ? (
-                                <Text size="sm" className="text-gray-600">
-                                    Width: {item.sku.width}
-                                </Text>
-                            ) : null}
-                            {item.sku.height ? (
-                                <Text size="sm" className="text-gray-600">
-                                    Height: {item.sku.height}
-                                </Text>
-                            ) : null}
-                            {item.sku.depth ? (
-                                <Text size="sm" className="text-gray-600">
-                                    Depth: {item.sku.depth}
-                                </Text>
-                            ) : null}
-                        </View>
-                    </AccordionRow>
-                </View>
-            </ScrollView>
-        </View>
+            }
+        />
     );
 }
