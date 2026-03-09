@@ -96,7 +96,9 @@ function SheetContent({
                                 <ColorSwatch
                                     key={variant.sku.id}
                                     color={variant.sku.color!}
-                                    onPress={() => onVariantSelect(variant)}
+                                    onPress={() => {
+                                        onVariantSelect(variant);
+                                    }}
                                 />
                             ))}
                         </View>

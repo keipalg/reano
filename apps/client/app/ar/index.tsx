@@ -45,17 +45,25 @@ export default function ARScreen() {
     const isFocused = useIsFocused();
     const clearAll = useARFurnitureStore((state) => state.clearAll);
     const placedItems = useARFurnitureStore((state) => state.placedItems);
-    const replaceFurniture = useARFurnitureStore((state) => state.replaceFurniture);
-    const isFurnitureSheetOpen = useARFurnitureStore((state) => state.isFurnitureSheetOpen);
+    const replaceFurniture = useARFurnitureStore(
+        (state) => state.replaceFurniture,
+    );
+    const isFurnitureSheetOpen = useARFurnitureStore(
+        (state) => state.isFurnitureSheetOpen,
+    );
     const hasInitialized = useRef(false);
     const router = useRouter();
 
     // Object selected bottom sheet state
     const objectSelectedSheetRef = useRef<BottomSheet>(null);
-    const [selectedARItem, setSelectedARItem] = useState<FurnitureItem | null>(null);
-    // TODO: Remove testItemIndexRef and furnitureItems when AR object tapping is implemented
-    const testItemIndexRef = useRef(0);
+    const [selectedARItem, setSelectedARItem] = useState<FurnitureItem | null>(
+        null,
+    );
     const { items: furnitureItems } = useFurnitureList();
+    const furnitureItemsRef = useRef(furnitureItems);
+    useEffect(() => {
+        furnitureItemsRef.current = furnitureItems;
+    }, [furnitureItems]);
 
     function handleARVariantSelect(variant: FurnitureItem) {
         // Swap the 3D model in AR if the current item is placed, preserving position/rotation
@@ -119,6 +127,16 @@ export default function ARScreen() {
         };
         loadScene();
     }, [sceneId, token]);
+
+    const handleModelClick = (skuId: string) => {
+        const clickedItem = furnitureItemsRef.current.find(
+            (item) => item.sku.id === skuId,
+        );
+        if (clickedItem) {
+            setSelectedARItem(clickedItem);
+            objectSelectedSheetRef.current?.expand();
+        }
+    };
 
     const handleTakeScreenshot = async () => {
         if (!navigatorRef.current) return;
@@ -399,7 +417,10 @@ export default function ARScreen() {
         <Box className="flex-1 bg-gray-100">
             <Box className="flex-1 bg-black relative">
                 {arEnabled && Device.isDevice ? (
-                    <ARView ref={navigatorRef} />
+                    <ARView
+                        ref={navigatorRef}
+                        onModelClick={handleModelClick}
+                    />
                 ) : (
                     <Box className="flex-1 justify-center items-center">
                         <Text className="text-white text-center mt-4">
@@ -437,28 +458,6 @@ export default function ARScreen() {
                         ) : (
                             <Ionicons name="camera" size={32} color="white" />
                         )}
-                    </TouchableOpacity>
-                )}
-
-                {/* TODO: Remove this test button when AR object tapping is implemented */}
-                {furnitureItems.length > 0 && (
-                    <TouchableOpacity
-                        className="absolute top-16 right-4 bg-black/70 px-3 py-1.5 rounded-full"
-                        onPress={() => {
-                            if (selectedARItem) {
-                                objectSelectedSheetRef.current?.close();
-                                setSelectedARItem(null);
-                            } else {
-                                const index = testItemIndexRef.current % furnitureItems.length;
-                                testItemIndexRef.current = index + 1;
-                                setSelectedARItem(furnitureItems[index]);
-                                objectSelectedSheetRef.current?.expand();
-                            }
-                        }}
-                    >
-                        <Text className="text-white text-xs font-semibold">
-                            {selectedARItem ? "Close" : "Test Select"}
-                        </Text>
                     </TouchableOpacity>
                 )}
             </Box>

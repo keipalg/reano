@@ -28,8 +28,12 @@ export default function FurnitureListBottomSheet() {
     const selectedRoomType = useRoomTypeStore(
         (state) => state.selectedRoomType,
     );
-    const isFurnitureSheetOpen = useARFurnitureStore((state) => state.isFurnitureSheetOpen);
-    const setFurnitureSheetOpen = useARFurnitureStore((state) => state.setFurnitureSheetOpen);
+    const isFurnitureSheetOpen = useARFurnitureStore(
+        (state) => state.isFurnitureSheetOpen,
+    );
+    const setFurnitureSheetOpen = useARFurnitureStore(
+        (state) => state.setFurnitureSheetOpen,
+    );
     const [isSearchOpen, setIsSearchOpen] = useState(false);
     const [searchQuery, setSearchQuery] = useState("");
 
@@ -54,7 +58,7 @@ export default function FurnitureListBottomSheet() {
     const items = searchQuery
         ? allItems.filter((item) =>
               item.sku.name.toLowerCase().includes(searchQuery.toLowerCase()),
-        )
+          )
         : allItems;
 
     return (
@@ -142,7 +146,11 @@ export default function FurnitureListBottomSheet() {
                                                 >
                                                     <Text
                                                         className="text-white font-bold"
-                                                        style={{ fontSize: 9, lineHeight: 16, textAlign: "center" }}
+                                                        style={{
+                                                            fontSize: 9,
+                                                            lineHeight: 16,
+                                                            textAlign: "center",
+                                                        }}
                                                     >
                                                         {filters.activeCount}
                                                     </Text>
