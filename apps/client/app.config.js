@@ -68,6 +68,7 @@ module.exports = ({ config }) => {
                     },
                 ],
                 "expo-secure-store",
+                "expo-video",
                 "@reactvision/react-viro",
                 [
                     "./plugins/withDepthModel",
