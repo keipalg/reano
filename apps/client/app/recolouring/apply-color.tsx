@@ -11,6 +11,7 @@ import { useSaveRecolouredImage } from "@/hooks/recolouring/useSaveRecolouredIma
 import { useSpotlightTarget } from "@/hooks/useSpotlightTarget";
 import { DEFAULT_COLOR, useRecolouringStore } from "@/store/recolouringStore";
 import { useOnboardingStore } from "@/store/onboardingStore";
+import { useToastStore } from "@/store/toastStore";
 import GorhomBottomSheet from "@gorhom/bottom-sheet";
 import { useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
@@ -24,7 +25,18 @@ export default function ApplyScreen() {
     const [isPreviewMode, setIsPreviewMode] = useState(false);
     const [pickerVisible, setPickerVisible] = useState(false);
     const [exitModalVisible, setExitModalVisible] = useState(false);
+    const [pendingExit, setPendingExit] = useState(false);
+    const [saveModalVisible, setSaveModalVisible] = useState(false);
+    const [polishSaveModalVisible, setPolishSaveModalVisible] = useState(false);
+    const hasSeenRecolouringTip = useOnboardingStore(
+        (s) => s.hasSeenRecolouringTip,
+    );
+    const markRecolouringTipSeen = useOnboardingStore(
+        (s) => s.markRecolouringTipSeen,
+    );
     const [isOnboarding, setIsOnboarding] = useState(!hasSeenRecolouringTip);
+
+    const showToast = useToastStore((state) => state.show);
 
     // TODO: use isError to show an error state when polishing fails.
     const { enhanceImage, isPending: isEnhancePending } = useEnhanceImage();
@@ -51,13 +63,6 @@ export default function ApplyScreen() {
         (state) => state.setRecentColors,
     );
     const addManualColor = useRecolouringStore((state) => state.addManualColor);
-
-    const hasSeenRecolouringTip = useOnboardingStore(
-        (s) => s.hasSeenRecolouringTip,
-    );
-    const markRecolouringTipSeen = useOnboardingStore(
-        (s) => s.markRecolouringTipSeen,
-    );
 
     // Polish tip (4th and final step): button (primary) + label pill (secondary) spotlighted separately.
     const {
@@ -179,14 +184,28 @@ export default function ApplyScreen() {
                 <BackButton onPress={() => setExitModalVisible(true)} />
             )}
 
-            <ConfirmationModal
-                showModal={exitModalVisible}
-                setShowModal={setExitModalVisible}
-                title="Reselect your image?"
-                cancelLabel="Cancel"
-                confirmLabel="Confirm"
-                onConfirm={() => router.navigate("/recolouring")}
-            />
+            {color && color !== DEFAULT_COLOR ? (
+                <ConfirmationModal
+                    showModal={exitModalVisible}
+                    setShowModal={setExitModalVisible}
+                    title="Leave this screen?"
+                    text="Your current changes will not be saved."
+                    cancelLabel="Keep Editing"
+                    confirmLabel="Save and Exit"
+                    onConfirm={() => {
+                        setPendingExit(true);
+                        setPolishSaveModalVisible(true);
+                    }}
+                />
+            ) : (
+                <ConfirmationModal
+                    showModal={exitModalVisible}
+                    setShowModal={setExitModalVisible}
+                    title="Reselect your image?"
+                    confirmLabel="Confirm"
+                    onConfirm={() => router.navigate("/recolouring")}
+                />
+            )}
 
             {/* Icon buttons — top right */}
             <RecolouringToolbar
@@ -202,38 +221,9 @@ export default function ApplyScreen() {
                 isEnhancePending={isEnhancePending}
                 isSavePending={isSavePending}
                 onPolish={
-                    color
-                        ? () => {
-                              if (
-                                  !imageUri ||
-                                  !imageMimeType ||
-                                  !selectedSurface
-                              )
-                                  return;
-                              enhanceImage({
-                                  uri: imageUri,
-                                  mimeType: imageMimeType,
-                                  colorHex: color,
-                                  area: selectedSurface,
-                              });
-                          }
-                        : undefined
+                    color ? () => setPolishSaveModalVisible(true) : undefined
                 }
-                onSave={
-                    color
-                        ? () => {
-                              if (!imageUri || !selectedSurface) return;
-                              saveRecolouredImage({
-                                  enhancedTempPath,
-                                  imageUri,
-                                  maskBase64: activeMask,
-                                  colorHex: color,
-                                  area: selectedSurface,
-                                  maskOpacity: 0.85,
-                              });
-                          }
-                        : undefined
-                }
+                onSave={color ? () => setSaveModalVisible(true) : undefined}
                 showLabels={isOnboarding}
                 polishButtonRef={polishButtonRef}
                 polishLabelRef={polishLabelRef}
@@ -285,6 +275,85 @@ export default function ApplyScreen() {
                     <PalettePickerSheet ref={paletteSheetRef} />
                 </>
             )}
+            <ConfirmationModal
+                showModal={saveModalVisible}
+                setShowModal={setSaveModalVisible}
+                title="Save Your Image?"
+                text="You'll be able to view this image from your gallery."
+                confirmLabel="Confirm"
+                onConfirm={() => setPolishSaveModalVisible(true)}
+            />
+
+            <ConfirmationModal
+                showModal={polishSaveModalVisible}
+                setShowModal={setPolishSaveModalVisible}
+                title="Polish and Save?"
+                text="Polishing enhances image quality and refines color details."
+                confirmLabel="Confirm"
+                onCancel={() => {
+                    if (!color || !imageUri || !selectedSurface) return;
+                    saveRecolouredImage(
+                        {
+                            enhancedTempPath,
+                            imageUri,
+                            maskBase64: activeMask,
+                            colorHex: color,
+                            area: selectedSurface,
+                            maskOpacity: 0.85,
+                        },
+                        {
+                            onSuccess: () => {
+                                showToast("Preview Image Saved");
+                                if (pendingExit) {
+                                    setPendingExit(false);
+                                    router.navigate("/recolouring");
+                                }
+                            },
+                        },
+                    );
+                }}
+                onConfirm={() => {
+                    if (
+                        !color ||
+                        !imageUri ||
+                        !imageMimeType ||
+                        !selectedSurface
+                    )
+                        return;
+                    enhanceImage(
+                        {
+                            uri: imageUri,
+                            mimeType: imageMimeType,
+                            colorHex: color,
+                            area: selectedSurface,
+                        },
+                        {
+                            onSuccess: (data) => {
+                                saveRecolouredImage(
+                                    {
+                                        enhancedTempPath: data.tempPath,
+                                        imageUri,
+                                        maskBase64: activeMask,
+                                        colorHex: color,
+                                        area: selectedSurface,
+                                        maskOpacity: 0.85,
+                                    },
+                                    {
+                                        onSuccess: () => {
+                                            showToast("Polished image saved.");
+                                            if (pendingExit) {
+                                                setPendingExit(false);
+                                                router.navigate("/recolouring");
+                                            }
+                                        },
+                                    },
+                                );
+                            },
+                        },
+                    );
+                }}
+            />
+
             <SkiaProgressOverlay
                 visible={isEnhancePending}
                 label="Regenerating image with enhanced colors..."

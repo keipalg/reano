@@ -252,7 +252,7 @@ module.exports = {
                 "reano-caption": ["12px", { fontWeight: "500" }],
                 "reano-helper": ["11px", { fontWeight: "400" }],
                 "reano-price": ["16px", { fontWeight: "600" }],
-                "reano-button": ["14px", { fontWeight: "700" }],
+                "reano-button": ["14px", { fontWeight: "600" }],
             },
             lineHeight: {
                 lh16: "16px",

@@ -144,8 +144,8 @@ export default function SelectSurfaceScreen() {
                 showModal={reselectModalVisible}
                 setShowModal={setReselectModalVisible}
                 title="Reselect your image?"
-                cancelLabel="No"
-                confirmLabel="Yes"
+                cancelLabel="Cancel"
+                confirmLabel="Confirm"
                 onConfirm={() => router.navigate("/recolouring")}
             />
             <SkiaProgressOverlay
