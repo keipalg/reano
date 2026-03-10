@@ -1,8 +1,6 @@
 import { Tabs } from "expo-router";
-import { Image, Text } from "react-native";
+import { Text } from "react-native";
 import { ReanoIcon } from "@/components/common/icons/ReanoIcon";
-
-const whishlistSolidPng = require("@/assets/icons/whishlist-solid.png");
 
 const ICON_SIZE = 24;
 
@@ -78,15 +76,12 @@ export default function TabLayout() {
                 name="wishlist"
                 options={{
                     title: "Wish List",
-                    tabBarIcon: ({ focused }) =>
-                        focused ? (
-                            <Image
-                                source={whishlistSolidPng}
-                                style={{ width: ICON_SIZE, height: ICON_SIZE }}
-                            />
-                        ) : (
-                            <ReanoIcon name="whishlist-lined" size={ICON_SIZE} />
-                        ),
+                    tabBarIcon: ({ focused }) => (
+                        <ReanoIcon
+                            name={focused ? "wishlist-solid" : "wishlist-lined"}
+                            size={ICON_SIZE}
+                        />
+                    ),
                 }}
             />
             <Tabs.Screen

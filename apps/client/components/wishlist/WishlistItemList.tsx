@@ -1,11 +1,14 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { useRouter } from "expo-router";
 import { useRef } from "react";
-import { FlatList, StyleSheet, Text, View } from "react-native";
+import { FlatList, StyleSheet, View } from "react-native";
 import ReanimatedSwipeable, {
     type SwipeableMethods,
 } from "react-native-gesture-handler/ReanimatedSwipeable";
 import EmptyState from "@/components/common/EmptyState";
+import {
+    ReanoIcon,
+    type ReanoIconName,
+} from "@/components/common/icons/ReanoIcon";
 import WishlistItemCard, { type WishlistItem } from "./WishlistItemCard";
 
 type Props = {
@@ -17,9 +20,9 @@ type Props = {
     emptyDescription: string;
     onSwipeRight?: (id: string) => void;
     onSwipeLeft?: (id: string) => void;
-    rightActionColor?: string;
-    rightActionIcon?: string;
-    rightActionLabel?: string;
+    swipeRightIcon?: ReanoIconName;
+    swipeRightIconColor?: string;
+    swipeRightBgColor?: string;
 };
 
 type SwipeableCardProps = {
@@ -29,9 +32,9 @@ type SwipeableCardProps = {
     showStepper?: boolean;
     onSwipeRight?: (id: string) => void;
     onSwipeLeft?: (id: string) => void;
-    rightActionColor: string;
-    rightActionIcon: string;
-    rightActionLabel: string;
+    swipeRightIcon: ReanoIconName;
+    swipeRightIconColor: string;
+    swipeRightBgColor: string;
 };
 
 function SwipeableWishlistCard({
@@ -41,9 +44,9 @@ function SwipeableWishlistCard({
     showStepper,
     onSwipeRight,
     onSwipeLeft,
-    rightActionColor,
-    rightActionIcon,
-    rightActionLabel,
+    swipeRightIcon,
+    swipeRightIconColor,
+    swipeRightBgColor,
 }: SwipeableCardProps) {
     const router = useRouter();
     const swipeableRef = useRef<SwipeableMethods>(null);
@@ -60,18 +63,15 @@ function SwipeableWishlistCard({
                     ? () => (
                           <View
                               style={[
-                                  styles.action,
-                                  { backgroundColor: rightActionColor },
+                                  styles.leftActionContainer,
+                                  { backgroundColor: swipeRightBgColor },
                               ]}
                           >
-                              <Ionicons
-                                  name={rightActionIcon as any}
-                                  size={28}
-                                  color="white"
+                              <ReanoIcon
+                                  name={swipeRightIcon}
+                                  size={24}
+                                  color={swipeRightIconColor}
                               />
-                              <Text style={styles.actionLabel}>
-                                  {rightActionLabel}
-                              </Text>
                           </View>
                       )
                     : undefined
@@ -79,14 +79,12 @@ function SwipeableWishlistCard({
             renderRightActions={
                 onSwipeLeft
                     ? () => (
-                          <View
-                              style={[
-                                  styles.action,
-                                  { backgroundColor: "#dc2626" },
-                              ]}
-                          >
-                              <Ionicons name="trash" size={28} color="white" />
-                              <Text style={styles.actionLabel}>Delete</Text>
+                          <View style={styles.rightActionContainer}>
+                              <ReanoIcon
+                                  name="delete"
+                                  size={24}
+                                  color="#C90016"
+                              />
                           </View>
                       )
                     : undefined
@@ -116,18 +114,26 @@ function SwipeableWishlistCard({
 }
 
 const styles = StyleSheet.create({
-    action: {
-        width: 80,
-        borderRadius: 16,
+    leftActionContainer: {
+        flex: 1,
+        flexDirection: "row",
         marginBottom: 12,
-        justifyContent: "center",
+        borderTopLeftRadius: 8,
+        borderBottomLeftRadius: 8,
+        justifyContent: "flex-start",
         alignItems: "center",
-        gap: 4,
+        paddingHorizontal: 28,
     },
-    actionLabel: {
-        color: "white",
-        fontSize: 11,
-        fontWeight: "600",
+    rightActionContainer: {
+        flex: 1,
+        flexDirection: "row",
+        backgroundColor: "#FAE6E8",
+        marginBottom: 12,
+        borderTopRightRadius: 8,
+        borderBottomRightRadius: 8,
+        justifyContent: "flex-end",
+        alignItems: "center",
+        paddingHorizontal: 28,
     },
 });
 
@@ -140,9 +146,9 @@ export default function WishlistItemList({
     emptyDescription,
     onSwipeRight,
     onSwipeLeft,
-    rightActionColor = "#16a34a",
-    rightActionIcon = "checkmark-circle",
-    rightActionLabel = "Bought",
+    swipeRightIcon = "check",
+    swipeRightIconColor = "#408F45",
+    swipeRightBgColor = "#ecf4ec",
 }: Props) {
     if (items.length === 0) {
         return (
@@ -157,7 +163,7 @@ export default function WishlistItemList({
             data={items}
             keyExtractor={(item) => item.id}
             contentContainerStyle={{
-                paddingTop: 24,
+                paddingTop: 18,
                 paddingHorizontal: 16,
             }}
             bounces={false}
@@ -170,9 +176,9 @@ export default function WishlistItemList({
                     showStepper={showStepper}
                     onSwipeRight={onSwipeRight}
                     onSwipeLeft={onSwipeLeft}
-                    rightActionColor={rightActionColor}
-                    rightActionIcon={rightActionIcon}
-                    rightActionLabel={rightActionLabel}
+                    swipeRightIcon={swipeRightIcon}
+                    swipeRightIconColor={swipeRightIconColor}
+                    swipeRightBgColor={swipeRightBgColor}
                 />
             )}
         />

@@ -14,8 +14,22 @@ export default function WishlistTotalBar({ items }: Props) {
 
     return (
         <View className="border-t border-gray-200 bg-white p-4 flex-row justify-between items-center">
-            <Text bold>Total Estimated Cost</Text>
-            <Text bold>C${total.toFixed(2)}</Text>
+            <Text
+                className="text-reano-body-primary text-reano-neutral-100"
+                style={{ fontFamily: "RethinkSans_500Medium" }}
+            >
+                Total Estimated Cost
+            </Text>
+            <Text
+                className="text-reano-body-primary text-reano-neutral-100"
+                style={{ fontFamily: "RethinkSans_500Medium" }}
+            >
+                C$
+                {total.toLocaleString("en-CA", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                })}
+            </Text>
         </View>
     );
 }
