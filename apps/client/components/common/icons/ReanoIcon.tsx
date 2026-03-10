@@ -19,6 +19,7 @@ import InfoSvg from "@/assets/icons/info.svg";
 import HeartSvg from "@/assets/icons/heart.svg";
 import HeartActiveSvg from "@/assets/icons/heart-active.svg";
 import DeleteSvg from "@/assets/icons/delete.svg";
+import UndoSvg from "@/assets/icons/undo.svg";
 import DownloadSvg from "@/assets/icons/download.svg";
 import RecolourSvg from "@/assets/icons/recolour.svg";
 import RecolourActiveSvg from "@/assets/icons/recolour-active.svg";
@@ -37,7 +38,8 @@ import StylesSolidSvg from "@/assets/icons/styles-solid.svg";
 import StylesLinedSvg from "@/assets/icons/styles-lined.svg";
 import GallerySolidSvg from "@/assets/icons/gallery-solid.svg";
 import GalleryLinedSvg from "@/assets/icons/gallery-lined.svg";
-import WhishlistLinedSvg from "@/assets/icons/whishlist-lined.svg";
+import WishlistLinedSvg from "@/assets/icons/wishlist-lined.svg";
+import WishlistSolidSvg from "@/assets/icons/wishlist-solid.svg";
 import ProfileSolidSvg from "@/assets/icons/profile-solid.svg";
 import MenuSvg from "@/assets/icons/menu.svg";
 import MenuActiveSvg from "@/assets/icons/menu-active.svg";
@@ -73,6 +75,7 @@ const REANO_ICONS = {
     heart: HeartSvg,
     "heart-active": HeartActiveSvg,
     delete: DeleteSvg,
+    undo: UndoSvg,
     download: DownloadSvg,
     recolour: RecolourSvg,
     "recolour-active": RecolourActiveSvg,
@@ -91,7 +94,8 @@ const REANO_ICONS = {
     "styles-lined": StylesLinedSvg,
     "gallery-solid": GallerySolidSvg,
     "gallery-lined": GalleryLinedSvg,
-    "whishlist-lined": WhishlistLinedSvg,
+    "wishlist-lined": WishlistLinedSvg,
+    "wishlist-solid": WishlistSolidSvg,
     "profile-solid": ProfileSolidSvg,
     menu: MenuSvg,
     "menu-active": MenuActiveSvg,

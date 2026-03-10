@@ -9,7 +9,6 @@ import BackButton from "@/components/common/button/BackButton";
 import StyleBoardTopTab from "@/components/styleBoard/StyleBoardTopTab";
 import WishlistTotalBar from "@/components/wishlist/WishlistTotalBar";
 import { Spinner } from "@/components/ui/spinner";
-import EmptyState from "@/components/common/EmptyState";
 import WishlistItemList from "@/components/wishlist/WishlistItemList";
 import { useWishlist } from "@/hooks/wishlist/useWishlist";
 
@@ -19,7 +18,6 @@ export default function WishList() {
     const { top } = useSafeAreaInsets();
     const {
         isPending,
-        isEmpty,
         pendingItems,
         boughtItems,
         updateQuantity,
@@ -29,22 +27,13 @@ export default function WishList() {
 
     return (
         <SafeAreaView
-            className="flex-1 bg-reano-neutral-0"
+            className="flex-1 px-4 bg-reano-neutral-0"
             edges={["left", "right"]}
         >
-            <BackButton />
-
-            <View style={{ paddingTop: top + 68 }} className="flex-1">
+            <View style={{ paddingTop: top + 5 }} className="flex-1">
                 {isPending ? (
                     <View className="flex-1 items-center justify-center px-4">
                         <Spinner size="large" />
-                    </View>
-                ) : isEmpty ? (
-                    <View className="px-5 pt-4">
-                        <EmptyState
-                            title="Make a Wishlist"
-                            description="Items will appear here after you select furniture for purchase in the AR screen."
-                        />
                     </View>
                 ) : (
                     <Tab.Navigator
@@ -83,9 +72,6 @@ export default function WishList() {
                                             })
                                         }
                                         onSwipeLeft={(id) => removeItem(id)}
-                                        rightActionColor="#16a34a"
-                                        rightActionIcon="checkmark-circle"
-                                        rightActionLabel="Bought"
                                         emptyTitle="Make a Wishlist"
                                         emptyDescription="Items will appear here after you select furniture for purchase in the AR screen."
                                     />
@@ -109,9 +95,9 @@ export default function WishList() {
                                         })
                                     }
                                     onSwipeLeft={(id) => removeItem(id)}
-                                    rightActionColor="#2563eb"
-                                    rightActionIcon="refresh"
-                                    rightActionLabel="To Buy"
+                                    swipeRightIcon="undo"
+                                    swipeRightIconColor="#334eac"
+                                    swipeRightBgColor="#f6f8fa"
                                     emptyTitle="Make a Purchased List"
                                     emptyDescription="Items marked as purchased will appear here."
                                 />

@@ -3,6 +3,7 @@ import { Image } from "expo-image";
 import { Linking, Pressable, View } from "react-native";
 import { Card } from "@/components/ui/card";
 import { Text } from "@/components/ui/text";
+import { ReanoIcon } from "@/components/common/icons/ReanoIcon";
 
 export type WishlistItem = {
     id: string;
@@ -33,15 +34,15 @@ export default function WishlistItemCard({
     showStepper = true,
 }: Props) {
     const price = item.skuPrice
-        ? `C$${parseFloat(item.skuPrice).toFixed(2)}`
+        ? `C$${parseFloat(item.skuPrice).toLocaleString("en-CA", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
         : null;
 
     return (
         <Pressable onPress={onPress} className="mb-3">
-            <Card size="md" variant="outline" className="rounded-2xl bg-white">
+            <Card size="sm" variant="outline" className="rounded-lg bg-white">
                 <View className="flex-row gap-3">
                     {/* Thumbnail */}
-                    <View className="w-32 aspect-square bg-gray-100 rounded-lg overflow-hidden items-center justify-center">
+                    <View className="w-24 aspect-square bg-gray-100 rounded-lg overflow-hidden items-center justify-center">
                         {item.imageUrl ? (
                             <Image
                                 source={item.imageUrl}
@@ -58,51 +59,50 @@ export default function WishlistItemCard({
                     </View>
 
                     {/* Product info */}
-                    <View className="flex-1 justify-center gap-1">
-                        {item.furnitureName ? (
-                            <Text bold numberOfLines={2}>
-                                {item.furnitureName}
-                            </Text>
-                        ) : null}
-                        {item.skuName ? (
-                            <Text
-                                size="sm"
-                                className="text-gray-500"
-                                numberOfLines={1}
-                            >
-                                {item.skuName}
-                            </Text>
-                        ) : null}
-                        {item.retailerName ? (
-                            item.retailerPageUrl ? (
-                                <Pressable
-                                    onPress={() =>
-                                        Linking.openURL(item.retailerPageUrl!)
-                                    }
-                                    hitSlop={8}
+                    <View className="flex-1 justify-between">
+                        <View className="gap-1">
+                            {item.skuName ? (
+                                <Text
+                                    className="text-reano-body-secondary-regular"
+                                    style={{ fontFamily: "RethinkSans_400Regular" }}
+                                    numberOfLines={2}
                                 >
+                                    {item.skuName}
+                                </Text>
+                            ) : null}
+                            {item.retailerName ? (
+                                item.retailerPageUrl ? (
+                                    <Pressable
+                                        onPress={() =>
+                                            Linking.openURL(
+                                                item.retailerPageUrl!,
+                                            )
+                                        }
+                                        hitSlop={8}
+                                    >
+                                        <Text
+                                            size="sm"
+                                            className="text-reano-main-100 underline"
+                                            numberOfLines={1}
+                                        >
+                                            Buy at {item.retailerName}
+                                        </Text>
+                                    </Pressable>
+                                ) : (
                                     <Text
                                         size="sm"
-                                        className="text-orange-500"
+                                        className="text-gray-500"
                                         numberOfLines={1}
                                     >
-                                        Buy at {item.retailerName}
+                                        {item.retailerName}
                                     </Text>
-                                </Pressable>
-                            ) : (
-                                <Text
-                                    size="sm"
-                                    className="text-gray-500"
-                                    numberOfLines={1}
-                                >
-                                    {item.retailerName}
-                                </Text>
-                            )
-                        ) : null}
+                                )
+                            ) : null}
+                        </View>
                         {price ? (
                             <Text
-                                size="xl"
-                                className="text-gray-700 font-semibold pt-6"
+                                className="text-reano-body-primary text-reano-neutral-100"
+                                style={{ fontFamily: "RethinkSans_500Medium" }}
                             >
                                 {price}
                             </Text>
@@ -111,27 +111,23 @@ export default function WishlistItemCard({
 
                     {showStepper ? (
                         /* Quantity stepper */
-                        <View className="items-center justify-between py-1">
+                        <View className="items-center justify-between self-stretch">
                             <Pressable
                                 onPress={onIncrement}
-                                className="w-8 h-8 bg-gray-100 items-center justify-center"
+                                className="w-8 h-8 bg-reano-neutral-30 rounded-s4 items-center justify-center"
                                 hitSlop={8}
                             >
-                                <Ionicons name="add" size={18} color="#000" />
+                                <ReanoIcon name="plus" size={10} />
                             </Pressable>
                             <Text className="font-medium text-base">
                                 {item.quantity ?? 1}
                             </Text>
                             <Pressable
                                 onPress={onDecrement}
-                                className="w-8 h-8 bg-gray-100 items-center justify-center"
+                                className="w-8 h-8 bg-reano-neutral-30 rounded-s4 items-center justify-center"
                                 hitSlop={8}
                             >
-                                <Ionicons
-                                    name="remove"
-                                    size={18}
-                                    color="#000"
-                                />
+                                <ReanoIcon name="minus" size={10} />
                             </Pressable>
                         </View>
                     ) : null}

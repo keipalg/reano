@@ -24,7 +24,7 @@ export default function Index() {
     const { ref: roomGridRef, trigger: showRoomTooltip } = useSpotlightTarget(
         {
             title: "Begin with Your Room",
-            text: "See how furniture looks and fits in your real space using Argumented Reality.",
+            text: "See how furniture looks and fits in your real space using Augmented Reality.",
         },
         { borderRadius: 8 },
     );
@@ -77,7 +77,7 @@ export default function Index() {
                         onPress={() => router.push("/recolouring")}
                         image={recolouringCard}
                         description="Try new colours"
-                        subtext="Change colors in your space instantly"
+                        subtext="Change colours in your space instantly"
                         buttonLabel="START"
                     />
                 </VStack>
