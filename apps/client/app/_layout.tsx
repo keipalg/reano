@@ -1,5 +1,6 @@
 import {
     RethinkSans_600SemiBold,
+    RethinkSans_700Bold,
     useFonts,
 } from "@expo-google-fonts/rethink-sans";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -23,7 +24,10 @@ export default function RootLayout() {
     const loadAuth = useAuthStore((state) => state.loadAuth);
     const hasSeenOnboarding = useOnboardingStore((s) => s.hasSeenOnboarding);
     const onboardingHydrated = useOnboardingStore((s) => s._hydrated);
-    const [fontsLoaded] = useFonts({ RethinkSans_600SemiBold });
+    const [fontsLoaded] = useFonts({
+        RethinkSans_600SemiBold,
+        RethinkSans_700Bold,
+    });
 
     useEffect(() => {
         loadAuth();

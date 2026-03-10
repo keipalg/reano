@@ -6,6 +6,7 @@ import {
     ModalBody,
     ModalFooter,
 } from "@/components/ui/modal";
+import DeleteButton from "@/components/common/button/DeleteButton";
 import PrimaryButton from "@/components/common/button/PrimaryButton";
 import SecondaryButton from "@/components/common/button/SecondaryButton";
 import { Heading } from "@/components/ui/heading";
@@ -21,6 +22,7 @@ export type ConfirmationModalProps = {
     cancelLabel?: string;
     onCancel?: () => void;
     children?: React.ReactNode;
+    variant?: "default" | "delete";
 };
 
 const ConfirmationModal = ({
@@ -33,6 +35,7 @@ const ConfirmationModal = ({
     cancelLabel = "Cancel",
     onCancel,
     children,
+    variant = "default",
 }: ConfirmationModalProps) => {
     return (
         <Modal
@@ -43,21 +46,23 @@ const ConfirmationModal = ({
             size="md"
         >
             <ModalBackdrop />
-            <ModalContent className="rounded-xl p-8">
+            <ModalContent className="rounded-xl p-7">
                 <ModalHeader>
-                    <Heading className="font-body text-reano-h2 text-center w-full">
+                    <Heading className="font-body text-reano-h2 text-center w-full leading-6 tracking-[0.1px]">
                         {title}
                     </Heading>
                 </ModalHeader>
-                <ModalBody>
-                    {text && (
-                        <Text className="font-body text-reano-body-secondary-regular text-center">
-                            {text}
-                        </Text>
-                    )}
-                    {children}
-                </ModalBody>
-                <ModalFooter className="flex-row gap-2">
+                {(text || children) && (
+                    <ModalBody className="pt-2">
+                        {text && (
+                            <Text className="text-reano-body-secondary-regular text-center leading-5 tracking-[0.1px]">
+                                {text}
+                            </Text>
+                        )}
+                        {children}
+                    </ModalBody>
+                )}
+                <ModalFooter className="flex-row gap-2 pt-5">
                     <SecondaryButton
                         className="flex-1 h-14"
                         onPress={() => {
@@ -67,15 +72,27 @@ const ConfirmationModal = ({
                     >
                         {cancelLabel}
                     </SecondaryButton>
-                    <PrimaryButton
-                        className="flex-1 h-14"
-                        onPress={() => {
-                            onConfirm();
-                            setShowModal(false);
-                        }}
-                    >
-                        {confirmLabel}
-                    </PrimaryButton>
+                    {variant === "delete" ? (
+                        <DeleteButton
+                            className="flex-1 h-14"
+                            onPress={() => {
+                                onConfirm();
+                                setShowModal(false);
+                            }}
+                        >
+                            {confirmLabel}
+                        </DeleteButton>
+                    ) : (
+                        <PrimaryButton
+                            className="flex-1 h-14"
+                            onPress={() => {
+                                onConfirm();
+                                setShowModal(false);
+                            }}
+                        >
+                            {confirmLabel}
+                        </PrimaryButton>
+                    )}
                 </ModalFooter>
             </ModalContent>
         </Modal>

@@ -19,6 +19,7 @@ import InfoSvg from "@/assets/icons/info.svg";
 import HeartSvg from "@/assets/icons/heart.svg";
 import HeartActiveSvg from "@/assets/icons/heart-active.svg";
 import DeleteSvg from "@/assets/icons/delete.svg";
+import DeleteColoredSvg from "@/assets/icons/delete-colored.svg";
 import DownloadSvg from "@/assets/icons/download.svg";
 import RecolourSvg from "@/assets/icons/recolour.svg";
 import RecolourActiveSvg from "@/assets/icons/recolour-active.svg";
@@ -73,6 +74,7 @@ const REANO_ICONS = {
     heart: HeartSvg,
     "heart-active": HeartActiveSvg,
     delete: DeleteSvg,
+    "delete-colored": DeleteColoredSvg,
     download: DownloadSvg,
     recolour: RecolourSvg,
     "recolour-active": RecolourActiveSvg,

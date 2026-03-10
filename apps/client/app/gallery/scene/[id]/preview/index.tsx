@@ -384,7 +384,7 @@ const Preview = () => {
                 showModal={showRecolourModal}
                 setShowModal={setShowRecolourModal}
                 title="Open in Recolour Mode?"
-                text="Preview different paint looks directly on the room"
+                text={"Preview different paint looks\ndirectly on the room"}
                 confirmLabel="Confirm"
                 onConfirm={handleConfirmRecolour}
             />

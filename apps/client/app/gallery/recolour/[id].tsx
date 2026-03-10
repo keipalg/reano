@@ -6,6 +6,7 @@ import { useGenerateMasks } from "@/hooks/recolouring/useGenerateMasks";
 import { useRecolouredImages } from "@/hooks/recolouring/useRecolouredImages";
 import { useSuggestColors } from "@/hooks/recolouring/useSuggestColors";
 import { useAuthStore } from "@/store/authStore";
+import { useToastStore } from "@/store/toastStore";
 import {
     StoredRecolouredImage,
     useRecolouredImageStore,
@@ -39,6 +40,7 @@ const RecolourImagePreview = () => {
     );
 
     const removeImage = useRecolouredImageStore((state) => state.removeImage);
+    const showToast = useToastStore((state) => state.show);
 
     const { generateMasks } = useGenerateMasks();
     const { suggestColors } = useSuggestColors();
@@ -91,6 +93,7 @@ const RecolourImagePreview = () => {
             invalidateRecolouredImageCache(currentItem.record.id).catch(
                 () => {},
             );
+            showToast("Successfully deleted image.", "success");
 
             const remaining = recolouredImages.filter(
                 ({ record }) => record.id !== currentItem.record.id,
@@ -103,6 +106,7 @@ const RecolourImagePreview = () => {
             }
         } catch (e) {
             console.error("Failed to delete:", e);
+            showToast("There was an issue deleting the image.", "warning");
         }
     };
 
@@ -235,6 +239,7 @@ const RecolourImagePreview = () => {
                 onSwipeRight={handlePrevious}
             />
             <ConfirmationModal
+                variant="delete"
                 showModal={showDeleteModal}
                 setShowModal={setShowDeleteModal}
                 title="Delete Image"
@@ -246,7 +251,7 @@ const RecolourImagePreview = () => {
                 showModal={showRecolourModal}
                 setShowModal={setShowRecolourModal}
                 title="Open in Recolour Mode?"
-                text="Preview different paint looks directly on the room"
+                text={"Preview different paint looks\ndirectly on the room"}
                 confirmLabel="Confirm"
                 onConfirm={handleConfirmRecolour}
             />
