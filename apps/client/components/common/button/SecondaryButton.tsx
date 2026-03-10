@@ -1,4 +1,8 @@
-import { Button, ButtonText } from "@/components/ui/button";
+import { Pressable, View } from "react-native";
+
+import { Text } from "@/components/ui/text";
+import { reanoColors } from "@/constants/colors";
+import { reanoShadows } from "@/constants/borders";
 
 export default function SecondaryButton({
     onPress,
@@ -14,26 +18,74 @@ export default function SecondaryButton({
     disabled?: boolean;
 }) {
     return (
-        <Button
+        <Pressable
+            disabled={disabled || selected}
             onPress={onPress}
-            isDisabled={disabled}
-            size="lg"
-            variant="outline"
-            action="default"
-            className={`rounded-xl ${
-                selected
-                    ? "bg-reano-main-100 border-transparent shadow-reano-default"
-                    : disabled
-                      ? "bg-reano-neutral-0 border-2 border-reano-neutral-40 shadow-reano-default"
-                      : "bg-reano-neutral-0 border-reano-neutral-50"
-            } ${className ?? ""}`}
+            className={`rounded-xl flex-row items-center justify-center px-6 py-3.5 ${className ?? ""}`}
         >
-            <ButtonText
-                className={`text-sm font-semibold leading-5 tracking-[0.1px] break-words ${selected ? "text-reano-neutral-0" : "text-neutral-800"}`}
-                style={{ fontFamily: "RethinkSans_600SemiBold" }}
-            >
-                {children}
-            </ButtonText>
-        </Button>
+            {({ pressed }) => {
+                const state = disabled
+                    ? "disabled"
+                    : pressed
+                      ? "pressed"
+                      : selected
+                        ? "selected"
+                        : "default";
+
+                const bgColor = {
+                    default: reanoColors.neutral[0],
+                    pressed: reanoColors.main[0],
+                    disabled: reanoColors.neutral[0],
+                    selected: reanoColors.main[100],
+                }[state];
+
+                const borderWidth =
+                    state === "pressed" || state === "selected" ? 0 : 2;
+
+                const borderColor = {
+                    default: reanoColors.neutral[100],
+                    pressed: "transparent",
+                    disabled: reanoColors.neutral[20],
+                    selected: "transparent",
+                }[state];
+
+                const textColor = {
+                    default: reanoColors.neutral[100],
+                    pressed: reanoColors.neutral[100],
+                    disabled: reanoColors.neutral[40],
+                    selected: reanoColors.neutral[0],
+                }[state];
+
+                const hasShadow = state === "pressed";
+
+                return (
+                    <>
+                        <View
+                            style={{
+                                position: "absolute",
+                                top: 0,
+                                left: 0,
+                                right: 0,
+                                bottom: 0,
+                                backgroundColor: bgColor,
+                                borderRadius: 12,
+                                borderWidth,
+                                borderColor,
+                                ...(hasShadow && reanoShadows.default),
+                            }}
+                        />
+                        <Text
+                            style={{
+                                color: textColor,
+                                fontFamily: "RethinkSans_600SemiBold",
+                            }}
+                            className="text-reano-button leading-5 tracking-[0.1px] break-words"
+                        >
+                            {children}
+                        </Text>
+                    </>
+                );
+            }}
+        </Pressable>
     );
 }

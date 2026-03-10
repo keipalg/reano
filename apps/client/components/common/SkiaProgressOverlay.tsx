@@ -146,7 +146,7 @@ export default function SkiaProgressOverlay({
     if (!isShowing) return null;
 
     return (
-        <View className="absolute inset-0 bg-black/75 items-center justify-center">
+        <View className="absolute inset-0 bg-black/75 items-center justify-center z-20">
             {/* Skia canvas: ghost fill + animated tracing stroke */}
             <Canvas style={{ width: CANVAS_W, height: CANVAS_H }}>
                 <Group

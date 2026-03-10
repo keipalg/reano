@@ -11,9 +11,9 @@ import { useEffect } from "react";
 import { Text } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 
-import { GluestackUIProvider } from "@/components/ui/gluestack-ui-provider";
 import { SpotlightOverlay } from "@/components/common/spotlight";
 import { Toast } from "@/components/common/Toast";
+import { GluestackUIProvider } from "@/components/ui/gluestack-ui-provider";
 import "@/global.css";
 import { useAuthStore } from "../store/authStore";
 import { useOnboardingStore } from "../store/onboardingStore";
@@ -26,7 +26,12 @@ export default function RootLayout() {
     const loadAuth = useAuthStore((state) => state.loadAuth);
     const hasSeenOnboarding = useOnboardingStore((s) => s.hasSeenOnboarding);
     const onboardingHydrated = useOnboardingStore((s) => s._hydrated);
-    const [fontsLoaded] = useFonts({ RethinkSans_400Regular, RethinkSans_500Medium, RethinkSans_600SemiBold, RethinkSans_700Bold });
+    const [fontsLoaded] = useFonts({
+        RethinkSans_400Regular,
+        RethinkSans_500Medium,
+        RethinkSans_600SemiBold,
+        RethinkSans_700Bold,
+    });
 
     useEffect(() => {
         loadAuth();
