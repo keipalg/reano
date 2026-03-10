@@ -1,20 +1,18 @@
 import { useState } from "react";
-import { Pressable, ScrollView, View } from "react-native";
+import { Pressable, ScrollView } from "react-native";
 import { useRouter } from "expo-router";
 import { useAuthStore } from "../../store/authStore";
 import { useOnboardingStore } from "../../store/onboardingStore";
 import { useMutation } from "@tanstack/react-query";
 import { SafeAreaView } from "react-native-safe-area-context";
 import createClient from "@/utils/honoClient";
-import { Button, ButtonText } from "@/components/ui/button";
-import { Input, InputField, InputSlot } from "@/components/ui/input";
 import { Text } from "@/components/ui/text";
 import { FormControl } from "@/components/ui/form-control";
 import { VStack } from "@/components/ui/vstack";
 import { HStack } from "@/components/ui/hstack";
-import { Heading } from "@/components/ui/heading";
-import { AlertCircleIcon, Icon } from "@/components/ui/icon";
 import ReanoLogoFull from "@/components/common/ReanoLogoFull";
+import PrimaryButton from "@/components/common/button/PrimaryButton";
+import AuthInput from "@/components/common/input/AuthInput";
 import {
     UserSvgIcon,
     MailSvgIcon,
@@ -22,6 +20,7 @@ import {
     EyeOpenSvgIcon,
     EyeCloseSvgIcon,
 } from "@/components/common/icons/AuthIcons";
+import { ReanoIcon } from "@/components/common/icons/ReanoIcon";
 
 export default function SignUp() {
     const setAuth = useAuthStore((state) => state.setAuth);
@@ -98,208 +97,123 @@ export default function SignUp() {
     const isVerifyInvalid =
         submitted && (!verifyPassword || passwordError !== null);
 
+    const errorMessage =
+        passwordError ?? (error && !passwordError ? error.message : null);
+
     return (
-        <SafeAreaView className="flex-1 bg-background-light">
+        <SafeAreaView className="flex-1 bg-white">
             <ScrollView
                 contentContainerStyle={{ flexGrow: 1 }}
                 keyboardShouldPersistTaps="handled"
             >
-                <VStack className="flex-1 px-6 pt-8 pb-8 gap-8">
-                    {/* Logo */}
-                    <ReanoLogoFull />
-
-                    {/* Header */}
-                    <VStack className="gap-1">
-                        <Heading size="2xl" className="text-typography-900">
-                            Get started
-                        </Heading>
-                        <Text className="text-typography-500 text-sm">
-                            Create an account to start{"\n"}designing your
-                            space.
-                        </Text>
-                    </VStack>
-
-                    {/* Form */}
-                    <FormControl className="w-full">
-                        <VStack className="gap-4">
-                            {/* Name */}
-                            <Input
-                                variant="outline"
-                                size="xl"
-                                className="rounded-xl h-14"
+                <FormControl className="flex-1 px-8 pt-9 pb-8">
+                    <VStack className="gap-8">
+                        <ReanoLogoFull width={80.789} height={18.385} />
+                        <VStack className="mt-3">
+                            <Text className="text-reano-h1 text-reano-neutral-100">
+                                Get started
+                            </Text>
+                            <Text className="text-sm text-reano-neutral-70 font-normal">
+                                Create an account to start{"\n"}designing your
+                                space.
+                            </Text>
+                        </VStack>
+                        <VStack className="gap-3">
+                            <AuthInput
+                                placeholder="Name"
+                                autoCapitalize="words"
+                                onChangeText={setName}
                                 isInvalid={isNameInvalid}
-                            >
-                                <InputSlot className="pl-3">
-                                    <UserSvgIcon />
-                                </InputSlot>
-                                <InputField
-                                    placeholder="Name"
-                                    autoCapitalize="words"
-                                    onChangeText={setName}
-                                />
-                            </Input>
-
-                            {/* Email */}
-                            <Input
-                                variant="outline"
-                                size="xl"
-                                className="rounded-xl h-14"
+                                leftIcon={<UserSvgIcon />}
+                            />
+                            <AuthInput
+                                placeholder="Email"
+                                autoCapitalize="none"
+                                keyboardType="email-address"
+                                onChangeText={setEmail}
                                 isInvalid={isEmailInvalid}
-                            >
-                                <InputSlot className="pl-3">
-                                    <MailSvgIcon />
-                                </InputSlot>
-                                <InputField
-                                    placeholder="Email"
-                                    autoCapitalize="none"
-                                    keyboardType="email-address"
-                                    onChangeText={setEmail}
-                                />
-                            </Input>
-
-                            {/* Password */}
-                            <Input
-                                variant="outline"
-                                size="xl"
-                                className="rounded-xl h-14"
+                                leftIcon={<MailSvgIcon />}
+                            />
+                            <AuthInput
+                                placeholder="Password"
+                                autoCapitalize="none"
+                                secureTextEntry={!showPassword}
+                                onChangeText={setPassword}
                                 isInvalid={isPasswordInvalid}
-                            >
-                                <InputSlot className="pl-3">
-                                    <LockSvgIcon />
-                                </InputSlot>
-                                <InputField
-                                    placeholder="Password"
-                                    secureTextEntry={!showPassword}
-                                    autoCapitalize="none"
-                                    onChangeText={setPassword}
-                                />
-                                <InputSlot
-                                    className="pr-3"
-                                    onPress={() => setShowPassword((v) => !v)}
-                                >
-                                    {showPassword ? (
-                                        <EyeOpenSvgIcon />
-                                    ) : (
-                                        <EyeCloseSvgIcon />
-                                    )}
-                                </InputSlot>
-                            </Input>
-
-                            {/* Verify Password */}
-                            <Input
-                                variant="outline"
-                                size="xl"
-                                className="rounded-xl h-14"
+                                leftIcon={<LockSvgIcon />}
+                                rightSlot={
+                                    <Pressable
+                                        onPress={() =>
+                                            setShowPassword((v) => !v)
+                                        }
+                                    >
+                                        {showPassword ? (
+                                            <EyeOpenSvgIcon />
+                                        ) : (
+                                            <EyeCloseSvgIcon />
+                                        )}
+                                    </Pressable>
+                                }
+                            />
+                            <AuthInput
+                                placeholder="Verify Password"
+                                autoCapitalize="none"
+                                secureTextEntry={!showVerify}
+                                onChangeText={setVerifyPassword}
                                 isInvalid={isVerifyInvalid}
-                            >
-                                <InputSlot className="pl-3">
-                                    <LockSvgIcon />
-                                </InputSlot>
-                                <InputField
-                                    placeholder="Verify Password"
-                                    secureTextEntry={!showVerify}
-                                    autoCapitalize="none"
-                                    onChangeText={setVerifyPassword}
-                                />
-                                <InputSlot
-                                    className="pr-3"
-                                    onPress={() => setShowVerify((v) => !v)}
-                                >
-                                    {showVerify ? (
-                                        <EyeOpenSvgIcon />
-                                    ) : (
-                                        <EyeCloseSvgIcon />
-                                    )}
-                                </InputSlot>
-                            </Input>
-
-                            {/* Validation error */}
-                            {passwordError && (
-                                <HStack className="gap-2 items-center">
-                                    <Icon
-                                        as={AlertCircleIcon}
-                                        size="sm"
-                                        className="text-error-600"
+                                leftIcon={<LockSvgIcon />}
+                                rightSlot={
+                                    <Pressable
+                                        onPress={() => setShowVerify((v) => !v)}
+                                    >
+                                        {showVerify ? (
+                                            <EyeOpenSvgIcon />
+                                        ) : (
+                                            <EyeCloseSvgIcon />
+                                        )}
+                                    </Pressable>
+                                }
+                            />
+                            {errorMessage && (
+                                <HStack className="items-center gap-1">
+                                    <ReanoIcon
+                                        name="caution"
+                                        size={14}
+                                        color="#cc5d28"
                                     />
-                                    <Text className="text-error-600 text-sm flex-1">
-                                        {passwordError}
+                                    <Text
+                                        className="text-xs flex-1"
+                                        style={{ color: "#cc5d28" }}
+                                    >
+                                        {errorMessage}
                                     </Text>
                                 </HStack>
                             )}
-
-                            {/* API error */}
-                            {error && !passwordError && (
-                                <Text className="text-error-600 text-sm">
-                                    {error.message}
-                                </Text>
-                            )}
-
-                            {/* Sign Up button */}
-                            <Button
-                                variant="solid"
-                                size="lg"
-                                action="primary"
-                                disabled={isPending}
+                            <PrimaryButton
                                 onPress={() => {
                                     setSubmitted(true);
                                     handleSignUp();
                                 }}
-                                className="bg-black rounded-xl"
+                                disabled={isPending}
+                                className="w-full mt-7"
                             >
-                                <ButtonText
-                                    className="text-white text-sm font-semibold"
-                                    style={{
-                                        fontFamily: "RethinkSans_600SemiBold",
-                                    }}
-                                >
-                                    {isPending ? "Signing up..." : "Sign Up"}
-                                </ButtonText>
-                            </Button>
-
-                            {/* Log In link */}
-                            <HStack className="justify-center gap-1">
-                                <Text className="text-typography-500 text-sm">
+                                {isPending ? "Signing up..." : "Sign Up"}
+                            </PrimaryButton>
+                            <HStack className="justify-center mt-4 gap-1">
+                                <Text className="font-normal text-reano-neutral-70 text-sm">
                                     Already have an account?
                                 </Text>
                                 <Pressable
                                     onPress={() => router.push("/auth/login")}
                                 >
-                                    <Text className="text-tertiary-600 text-sm">
+                                    <Text className="text-reano-main-100 text-sm font-semibold">
                                         Log In
                                     </Text>
                                 </Pressable>
                             </HStack>
                         </VStack>
-                    </FormControl>
-
-                    {/* OR divider */}
-                    <HStack className="items-center gap-3">
-                        <View
-                            className="flex-1 bg-outline-200"
-                            style={{ height: 1 }}
-                        />
-                        <Text className="text-typography-400 text-xs">OR</Text>
-                        <View
-                            className="flex-1 bg-outline-200"
-                            style={{ height: 1 }}
-                        />
-                    </HStack>
-
-                    {/* Third-party login placeholders */}
-                    <HStack className="gap-3">
-                        {(["Google", "Facebook", "Apple"] as const).map(
-                            (provider) => (
-                                <Pressable
-                                    key={provider}
-                                    className="flex-1 border border-outline-200 rounded-xl items-center justify-center"
-                                    style={{ height: 56 }}
-                                >
-                                    <View className="w-6 h-6 rounded-full bg-outline-200" />
-                                </Pressable>
-                            ),
-                        )}
-                    </HStack>
-                </VStack>
+                    </VStack>
+                </FormControl>
             </ScrollView>
         </SafeAreaView>
     );
