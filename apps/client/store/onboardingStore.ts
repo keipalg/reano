@@ -16,6 +16,7 @@ type OnboardingStore = {
     hasSeenHomeTip: boolean;
     hasSeenRecolouringTip: boolean;
     hasSeenStyleBoardTip: boolean;
+    hasSeenARGestureGuide: boolean;
     currentStyleBoardTip: CurrentStyleBoardTip;
     _hydrated: boolean;
     completeOnboarding: () => void;
@@ -24,6 +25,8 @@ type OnboardingStore = {
     resetHomeTip: () => void;
     markRecolouringTipSeen: () => void;
     markStyleBoardTipSeen: () => void;
+    markARGestureGuideSeen: () => void;
+    resetARGestureGuide: () => void;
     setCurrentStyleBoardTip: (tip: CurrentStyleBoardTip) => void;
     resetStyleBoardTip: () => void;
     _setHydrated: () => void;
@@ -36,6 +39,7 @@ export const useOnboardingStore = create<OnboardingStore>()(
             hasSeenHomeTip: false,
             hasSeenRecolouringTip: false,
             hasSeenStyleBoardTip: false,
+            hasSeenARGestureGuide: false,
             currentStyleBoardTip: null,
             _hydrated: false,
             completeOnboarding: () => set({ hasSeenOnboarding: true }),
@@ -45,12 +49,15 @@ export const useOnboardingStore = create<OnboardingStore>()(
                     hasSeenHomeTip: false,
                     hasSeenRecolouringTip: false,
                     hasSeenStyleBoardTip: false,
+                    hasSeenARGestureGuide: false,
                     currentStyleBoardTip: null,
                 }),
             markHomeTipSeen: () => set({ hasSeenHomeTip: true }),
             resetHomeTip: () => set({ hasSeenHomeTip: false }),
             markRecolouringTipSeen: () => set({ hasSeenRecolouringTip: true }),
             markStyleBoardTipSeen: () => set({ hasSeenStyleBoardTip: true }),
+            markARGestureGuideSeen: () => set({ hasSeenARGestureGuide: true }),
+            resetARGestureGuide: () => set({ hasSeenARGestureGuide: false }),
             setCurrentStyleBoardTip: (tip) =>
                 set({ currentStyleBoardTip: tip }),
             resetStyleBoardTip: () => set({ currentStyleBoardTip: null }),
@@ -64,6 +71,7 @@ export const useOnboardingStore = create<OnboardingStore>()(
                 hasSeenHomeTip: state.hasSeenHomeTip,
                 hasSeenRecolouringTip: state.hasSeenRecolouringTip,
                 hasSeenStyleBoardTip: state.hasSeenStyleBoardTip,
+                hasSeenARGestureGuide: state.hasSeenARGestureGuide,
                 currentStyleBoardTip: state.currentStyleBoardTip,
             }),
             onRehydrateStorage: () => (state) => {

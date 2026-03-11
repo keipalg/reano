@@ -9,7 +9,7 @@ import { useIsFocused } from "@react-navigation/native";
 import FurnitureListBottomSheet from "@/components/furnitureList/furnitureListBottomSheet";
 import { Text } from "@/components/ui/text";
 import { Box } from "@/components/ui/box";
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState, useEffect, useCallback } from "react";
 import ARView from "@/components/ar/arView";
 import createClient from "@/utils/honoClient";
 import { useAuthStore } from "@/store/authStore";
@@ -30,8 +30,9 @@ import { FurnitureModel } from "@/components/ar/atTypes";
 import { getArModelTypes } from "@/components/ar/arModelTypes";
 import BottomSheet from "@gorhom/bottom-sheet";
 import type { FurnitureItem } from "@/components/furnitureList/types";
-// TODO: Remove this import when AR object tapping is implemented
 import { useFurnitureList } from "@/hooks/furniture/useFurnitureList";
+import { ArGestureGuide } from "@/components/ar/ArGestureGuide";
+import { useOnboardingStore } from "@/store/onboardingStore";
 
 export default function ARScreen() {
     const { vbId, sceneId } = useLocalSearchParams<{
@@ -45,6 +46,8 @@ export default function ARScreen() {
     const [isRecording, setIsRecording] = useState(false);
     const [scene, setScene] = useState<SceneItem | null>(null);
     const isFocused = useIsFocused();
+    const hasSeenARGestureGuide = useOnboardingStore((state) => state.hasSeenARGestureGuide);
+    const markARGestureGuideSeen = useOnboardingStore((state) => state.markARGestureGuideSeen);
     const clearAll = useARFurnitureStore((state) => state.clearAll);
     const placedItems = useARFurnitureStore((state) => state.placedItems);
     const replaceFurniture = useARFurnitureStore(
@@ -95,7 +98,9 @@ export default function ARScreen() {
         null,
     );
     const [capturedFilename, setCapturedFilename] = useState<string>("");
-    const [capturedVideoUri, setCapturedVideoUri] = useState<string | null>(null);
+    const [capturedVideoUri, setCapturedVideoUri] = useState<string | null>(
+        null,
+    );
     const [isVideoPreview, setIsVideoPreview] = useState(false);
     const [isUploading, setIsUploading] = useState(false);
     const setImageUri = useRecolouringStore((state) => state.setImageUri);
@@ -452,8 +457,17 @@ export default function ARScreen() {
         }
     };
 
+    const handleGestureGuideEnd = useCallback(() => {
+        markARGestureGuideSeen();
+    }, [markARGestureGuideSeen]);
+
+    const handleObjectSelectedClose = useCallback(() => {
+        objectSelectedSheetRef.current?.close();
+        setSelectedARItem(null);
+    }, []);
+
     return (
-        <Box className="flex-1 bg-gray-100">
+        <Box className="flex-1 bg-gray-100 relative">
             <Box className="flex-1 bg-black relative">
                 {arEnabled && Device.isDevice && isFocused ? (
                     <ARView
@@ -468,6 +482,7 @@ export default function ARScreen() {
                     </Box>
                 )}
                 {!isFurnitureSheetOpen && <BackButton />}
+
                 {capturedImageUri ? (
                     <Box className="absolute inset-0 bg-gray-100">
                         <Image
@@ -483,48 +498,55 @@ export default function ARScreen() {
                         />
                     </Box>
                 ) : (
-                    <TouchableOpacity
-                        className="absolute bottom-28 self-center justify-center items-center w-16 h-16 rounded-full bg-black/40"
-                        onPress={
-                            isRecording
-                                ? handleStopVideoRecording
-                                : handleTakeScreenshot
-                        }
-                        onLongPress={handleStartVideoRecording}
-                    >
-                        {isRecording ? (
-                            <Ionicons name="stop" size={32} color="red" />
-                        ) : (
-                            <Ionicons name="camera" size={32} color="white" />
-                        )}
-                    </TouchableOpacity>
+                    hasSeenARGestureGuide && (
+                        <TouchableOpacity
+                            className="absolute bottom-28 self-center justify-center items-center w-16 h-16 rounded-full bg-black/40"
+                            onPress={
+                                isRecording
+                                    ? handleStopVideoRecording
+                                    : handleTakeScreenshot
+                            }
+                            onLongPress={handleStartVideoRecording}
+                        >
+                            {isRecording ? (
+                                <Ionicons name="stop" size={32} color="red" />
+                            ) : (
+                                <Ionicons name="camera" size={32} color="white" />
+                            )}
+                        </TouchableOpacity>
+                    )
                 )}
             </Box>
 
-            {/* Furniture list bottom sheet */}
-            <FurnitureListBottomSheet />
+            {!hasSeenARGestureGuide ? (
+                <ArGestureGuide
+                    handleEnd={handleGestureGuideEnd}
+                />
+            ) : (
+                <>
+                    {/* Furniture list bottom sheet */}
+                    <FurnitureListBottomSheet />
 
-            <ArScreenshotBottomSheet
-                previewSheetRef={previewSheetRef}
-                isUploading={isUploading}
-                handleRecolourRoom={handleRecolourRoom}
-                handleRetakePhoto={handleRetakePhoto}
-                handleSaveToGallery={handleSaveToGallery}
-                handleClosePreview={handleClosePreview}
-                setHeight={setPreviewSheetHeight}
-                isVideoPreview={isVideoPreview}
-            />
+                    <ArScreenshotBottomSheet
+                        previewSheetRef={previewSheetRef}
+                        isUploading={isUploading}
+                        handleRecolourRoom={handleRecolourRoom}
+                        handleRetakePhoto={handleRetakePhoto}
+                        handleSaveToGallery={handleSaveToGallery}
+                        handleClosePreview={handleClosePreview}
+                        setHeight={setPreviewSheetHeight}
+                        isVideoPreview={isVideoPreview}
+                    />
 
-            <ArObjectSelectedBottomSheet
-                sheetRef={objectSelectedSheetRef}
-                item={selectedARItem}
-                allItems={furnitureItems}
-                onVariantSelect={handleARVariantSelect}
-                onClose={() => {
-                    objectSelectedSheetRef.current?.close();
-                    setSelectedARItem(null);
-                }}
-            />
+                    <ArObjectSelectedBottomSheet
+                        sheetRef={objectSelectedSheetRef}
+                        item={selectedARItem}
+                        allItems={furnitureItems}
+                        onVariantSelect={handleARVariantSelect}
+                        onClose={handleObjectSelectedClose}
+                    />
+                </>
+            )}
         </Box>
     );
 }

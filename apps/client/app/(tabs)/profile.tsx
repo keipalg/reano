@@ -4,8 +4,8 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import GorhomBottomSheet from "@gorhom/bottom-sheet";
 import * as ImagePicker from "expo-image-picker";
 import Ionicons from "@expo/vector-icons/Ionicons";
+import { useRouter } from "expo-router";
 import { useAuthStore } from "../../store/authStore";
-import { useOnboardingStore } from "../../store/onboardingStore";
 import { Text } from "@/components/ui/text";
 import { Heading } from "@/components/ui/heading";
 import { Input, InputField, InputSlot } from "@/components/ui/input";
@@ -96,7 +96,7 @@ export default function Profile() {
     const user = useAuthStore((s) => s.user);
     const token = useAuthStore((s) => s.token);
     const updateUser = useAuthStore((s) => s.updateUser);
-    const resetOnboarding = useOnboardingStore((s) => s.resetOnboarding);
+    const router = useRouter();
 
     // Photo
     const sheetRef = useRef<GorhomBottomSheet>(null);
@@ -296,9 +296,9 @@ export default function Profile() {
                                 variant="outline"
                                 size="md"
                                 action="secondary"
-                                onPress={resetOnboarding}
+                                onPress={() => router.push("/dev/settings")}
                             >
-                                <ButtonText>Reset Onboarding</ButtonText>
+                                <ButtonText>Developer Settings</ButtonText>
                             </Button>
                         </View>
                     )}
