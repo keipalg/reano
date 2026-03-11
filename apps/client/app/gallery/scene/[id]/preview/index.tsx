@@ -321,7 +321,11 @@ const Preview = () => {
             case "visionboard":
                 return {
                     icon: "grid-outline",
-                    onPress: () => vbId && router.push(`/ar?vbId=${vbId}`),
+                    onPress: () =>
+                        vbId &&
+                        router.push(
+                            `/ar?vbId=${vbId}&roomType=${scene?.roomType}`,
+                        ),
                 };
         }
     };

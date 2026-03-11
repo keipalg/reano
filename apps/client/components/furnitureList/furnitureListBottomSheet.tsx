@@ -7,7 +7,6 @@ import { ReanoIcon } from "@/components/common/icons/ReanoIcon";
 import { Text } from "@/components/ui/text";
 import SearchBar from "@/components/common/search/SearchBar";
 import { useFilterStore } from "@/store/filterStore";
-import { useRoomTypeStore } from "@/store/roomTypeStore";
 import { useARFurnitureStore } from "@/store/arStore";
 import { useFurnitureList } from "@/hooks/furniture/useFurnitureList";
 import FurnitureCard from "./furnitureCard";
@@ -25,9 +24,6 @@ export default function FurnitureListBottomSheet() {
     const bottomSheetRef = useRef<GorhomBottomSheet>(null);
     const router = useRouter();
     const filters = useFilterStore();
-    const selectedRoomType = useRoomTypeStore(
-        (state) => state.selectedRoomType,
-    );
     const isFurnitureSheetOpen = useARFurnitureStore(
         (state) => state.isFurnitureSheetOpen,
     );

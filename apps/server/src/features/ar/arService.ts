@@ -1,6 +1,6 @@
 import { db } from "../../util/dbClient.js";
-import { arSceneTable, screenshotTable } from "@reano/db";
-import type { NewArScene } from "@reano/db";
+import { arSceneTable, screenshotTable, placedFurnitureTable } from "@reano/db";
+import type { NewArScene, NewPlacedFurniture } from "@reano/db";
 import { createStorage, type IStorageProvider } from "@reano/storage";
 import {
     SCREENSHOT_DIR,
@@ -406,5 +406,86 @@ export class ArService {
             expiresIn: 60 * 60,
         });
         return { path, url };
+    }
+
+    /**
+     * Upload a scene thumbnail before the scene is created.
+     * @param userId - The ID of the user uploading.
+     * @param buffer - The image buffer to upload.
+     * @param contentType - MIME type of the file.
+     * @param fileExtension - File extension (e.g., "png", "jpg").
+     * @returns An object with the S3 path and signed URL.
+     */
+    async uploadSceneThumbnailPreCreate(
+        userId: string,
+        buffer: Buffer,
+        contentType: string,
+        fileExtension: string,
+    ) {
+        const path = `${SCENE_THUMBNAILS_DIR}/${userId}/${Date.now()}.${fileExtension}`;
+        await this.storage.upload(path, buffer, { contentType });
+
+        const url = await this.storage.getSignedUrl?.(path, {
+            expiresIn: 60 * 60,
+        });
+        return { path, url };
+    }
+
+    /**
+     * Get all placed furniture for a scene.
+     * @param sceneId - The ID of the scene.
+     * @returns Array of placed furniture records.
+     */
+    async getPlacedFurnitureBySceneId(sceneId: string) {
+        const furniture = await db.query.placedFurnitureTable.findMany({
+            where: (table, { eq }) => eq(table.sceneId, sceneId),
+        });
+        return furniture;
+    }
+
+    /**
+     * Save placed furniture for a scene. Replaces all existing furniture for the scene.
+     * @param sceneId - The ID of the scene.
+     * @param items - Array of furniture items to save.
+     * @returns The saved furniture records.
+     */
+    async savePlacedFurniture(
+        sceneId: string,
+        items: Array<{
+            skuId: string;
+            positionX: number;
+            positionY: number;
+            positionZ: number;
+            rotationX: number;
+            rotationY: number;
+            rotationZ: number;
+            scale: number;
+        }>,
+    ) {
+        return await db.transaction(async (tx) => {
+            // Delete existing furniture for this scene
+            await tx
+                .delete(placedFurnitureTable)
+                .where(eq(placedFurnitureTable.sceneId, sceneId));
+
+            // Insert new furniture
+            if (items.length > 0) {
+                const toInsert: NewPlacedFurniture[] = items.map((item) => ({
+                    sceneId: sceneId as any,
+                    skuId: item.skuId as any,
+                    positionX: item.positionX,
+                    positionY: item.positionY,
+                    positionZ: item.positionZ,
+                    rotationX: item.rotationX,
+                    rotationY: item.rotationY,
+                    rotationZ: item.rotationZ,
+                    scale: item.scale,
+                }));
+
+                await tx.insert(placedFurnitureTable).values(toInsert);
+            }
+
+            return { success: true, count: items.length };
+        });
     }
 }

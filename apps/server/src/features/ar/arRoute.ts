@@ -10,6 +10,7 @@ import {
     postVideoSchema,
     postSceneThumbnailSchema,
     sceneSchema,
+    postPlacedFurnitureSchema,
 } from "./arValidation.js";
 import { getUserInfo } from "../../util/user.js";
 import { validateParams } from "../../util/validateParams.js";
@@ -320,6 +321,84 @@ const arRoute = new Hono()
                 return c.json({ error: e.message }, 500);
             }
         },
-    );
+    )
+    /**
+     * Get all placed furniture for a scene.
+     */
+    .get(
+        "/scene/:sceneId/placed-furniture",
+        validateParams(sceneParamsSchema),
+        async (c) => {
+            const { sceneId } = (c as any).get(
+                "validatedParams",
+            ) as v.InferOutput<typeof sceneParamsSchema>;
+            const userId = getUserInfo(c)!.id;
+
+            try {
+                // Verify scene belongs to user
+                const scene = await arService.getScene(sceneId, userId);
+                if (!scene) {
+                    return c.json({ error: "Scene not found" }, 404);
+                }
+
+                const furniture =
+                    await arService.getPlacedFurnitureBySceneId(sceneId);
+                return c.json({ furniture });
+            } catch (e: any) {
+                return c.json({ error: e.message }, 500);
+            }
+        },
+    )
+    /**
+     * Save placed furniture for a scene (replaces existing).
+     */
+    .post(
+        "/scene/:sceneId/placed-furniture",
+        validateParams(sceneParamsSchema),
+        sValidator("json", postPlacedFurnitureSchema),
+        async (c) => {
+            const { sceneId } = (c as any).get(
+                "validatedParams",
+            ) as v.InferOutput<typeof sceneParamsSchema>;
+            const { items } = c.req.valid("json");
+            const userId = getUserInfo(c)!.id;
+
+            try {
+                // Verify scene belongs to user
+                const scene = await arService.getScene(sceneId, userId);
+                if (!scene) {
+                    return c.json({ error: "Scene not found" }, 404);
+                }
+
+                const result = await arService.savePlacedFurniture(
+                    sceneId,
+                    items,
+                );
+                return c.json(result);
+            } catch (e: any) {
+                return c.json({ error: e.message }, 500);
+            }
+        },
+    )
+    /**
+     * Upload a scene thumbnail before scene creation.
+     */
+    .post("/scene-thumbnail", sValidator("form", postSceneThumbnailSchema), async (c) => {
+        const { file } = c.req.valid("form");
+        const userId = getUserInfo(c)!.sub;
+
+        try {
+            const buffer = Buffer.from(await file!.arrayBuffer());
+            const res = await arService.uploadSceneThumbnailPreCreate(
+                userId,
+                buffer,
+                file!.type,
+                file!.name.split(".").pop()!,
+            );
+            return c.json(res);
+        } catch (e: any) {
+            return c.json({ error: e.message }, 500);
+        }
+    });
 
 export default arRoute;

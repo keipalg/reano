@@ -352,7 +352,7 @@ const StyleBoardDetailBottomSheet = ({
                             }
                         }
                         setSelectedVisionBoardId(styleboard.id);
-                        router.push(`/ar?vbId=${styleboard.id}`);
+                        router.push(`/ar?vbId=${styleboard.id}&roomType=${selectedARRoomTypeId}`);
                     }
                 }}
             >
