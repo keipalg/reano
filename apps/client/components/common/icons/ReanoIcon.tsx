@@ -25,11 +25,13 @@ import HeartSvg from "@/assets/icons/heart.svg";
 import HomeLinedSvg from "@/assets/icons/home-lined.svg";
 import HomeSolidSvg from "@/assets/icons/home-solid.svg";
 import InfoSvg from "@/assets/icons/info.svg";
+import IrPaletteActiveSvg from "@/assets/icons/ir-pallete-active.svg";
 import IrPaletteSvg from "@/assets/icons/ir-pallete.svg";
 import LogoutSvg from "@/assets/icons/logout.svg";
 import MenuActiveSvg from "@/assets/icons/menu-active.svg";
 import MenuSvg from "@/assets/icons/menu.svg";
 import MinusSvg from "@/assets/icons/minus.svg";
+import PlusActiveSvg from "@/assets/icons/plus-active.svg";
 import PlusSvg from "@/assets/icons/plus.svg";
 import PolishSvg from "@/assets/icons/polish.svg";
 import ProfileSolidSvg from "@/assets/icons/profile-solid.svg";
@@ -83,11 +85,13 @@ const REANO_ICONS = {
     "home-solid": HomeSolidSvg,
     info: InfoSvg,
     "ir-palette": IrPaletteSvg,
+    "ir-palette-active": IrPaletteActiveSvg,
     logout: LogoutSvg,
     menu: MenuSvg,
     "menu-active": MenuActiveSvg,
     minus: MinusSvg,
     plus: PlusSvg,
+    "plus-active": PlusActiveSvg,
     polish: PolishSvg,
     "profile-solid": ProfileSolidSvg,
     recolour: RecolourSvg,
