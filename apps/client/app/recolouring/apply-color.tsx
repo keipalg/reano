@@ -13,8 +13,8 @@ import { DEFAULT_COLOR, useRecolouringStore } from "@/store/recolouringStore";
 import { useOnboardingStore } from "@/store/onboardingStore";
 import { useToastStore } from "@/store/toastStore";
 import GorhomBottomSheet from "@gorhom/bottom-sheet";
-import { useRouter } from "expo-router";
-import { useEffect, useRef, useState } from "react";
+import { useFocusEffect, useRouter } from "expo-router";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -63,6 +63,15 @@ export default function ApplyScreen() {
         (state) => state.setRecentColors,
     );
     const addManualColor = useRecolouringStore((state) => state.addManualColor);
+    const reset = useRecolouringStore((state) => state.reset);
+
+    useFocusEffect(
+        useCallback(() => {
+            return () => {
+                reset();
+            };
+        }, [reset]),
+    );
 
     // Polish tip (4th and final step): button (primary) + label pill (secondary) spotlighted separately.
     const {

@@ -31,6 +31,7 @@ export default function SelectSurfaceScreen() {
     const setSelectedColor = useRecolouringStore(
         (state) => state.setSelectedColor,
     );
+    const reset = useRecolouringStore((state) => state.reset);
     const [selectedSurface, setSelectedSurface] = useState<Surface | null>(
         null,
     );
@@ -146,7 +147,10 @@ export default function SelectSurfaceScreen() {
                 title="Reselect your image?"
                 cancelLabel="Cancel"
                 confirmLabel="Confirm"
-                onConfirm={() => router.navigate("/recolouring")}
+                onConfirm={() => {
+                        reset();
+                        router.navigate("/recolouring");
+                    }}
             />
             <SkiaProgressOverlay
                 visible={isMaskPending}

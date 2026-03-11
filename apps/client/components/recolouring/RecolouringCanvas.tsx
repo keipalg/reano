@@ -13,6 +13,7 @@ import { useEffect, useMemo } from "react";
 import { StyleSheet, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import {
+    cancelAnimation,
     Easing,
     useDerivedValue,
     useSharedValue,
@@ -119,16 +120,21 @@ export default function RecolouringCanvas({
     // Compile the dots RuntimeEffect once.
     const dotsEffect = useMemo(() => Skia.RuntimeEffect.Make(DOTS_SKSL), []);
 
-    // Animate dot offset: 0 → DOTS_PERIOD looping linearly.
+    // Animates the dot offset while color === null (dots are rendered).
+    // Cancelled when a color is selected so the canvas stops re-rendering at the display refresh rate.
     const dotsOffset = useSharedValue(0);
     useEffect(() => {
+        if (color !== null) {
+            cancelAnimation(dotsOffset);
+            return;
+        }
         dotsOffset.value = withRepeat(
             withTiming(DOTS_PERIOD, { duration: 400, easing: Easing.linear }),
             -1,
             false,
         );
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
+    }, [color]);
 
     // ------------ Zoom & pan state ------------------------------------------------
     const scale = useSharedValue(1);

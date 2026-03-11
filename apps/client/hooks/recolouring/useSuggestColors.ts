@@ -39,7 +39,11 @@ export function useSuggestColors() {
             return res.json();
         },
         onMutate: () => setIsSuggestColorsPending(true),
-        onSuccess: (data) => applyColorSuggestions(data.colors),
+        onSuccess: (data) => {
+            // imageUri is null when the session has been reset — skip stale results.
+            if (!useRecolouringStore.getState().imageUri) return;
+            applyColorSuggestions(data.colors);
+        },
         onError: () => setIsSuggestColorsPending(false),
     });
 

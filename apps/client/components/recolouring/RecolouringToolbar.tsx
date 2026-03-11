@@ -21,8 +21,8 @@ type Props = {
     // When true (during onboarding), shows a text label pill to the left of each button.
     showLabels?: boolean;
     // Refs for the polish row elements, used to spotlight them separately during onboarding.
-    polishButtonRef?: RefObject<View>;
-    polishLabelRef?: RefObject<View>;
+    polishButtonRef?: RefObject<View | null>;
+    polishLabelRef?: RefObject<View | null>;
 };
 
 export default function RecolouringToolbar({
