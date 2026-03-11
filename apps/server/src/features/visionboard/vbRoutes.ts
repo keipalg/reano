@@ -191,22 +191,43 @@ const vbRoutes = new Hono()
                 try {
                     // First pass: generate recommendations now (no description yet — fast)
                     await recService.getRecommendations(newVbDetail.id);
-                    console.log("[Background] First-pass recommendations saved for VB:", newVbDetail.id);
+                    console.log(
+                        "[Background] First-pass recommendations saved for VB:",
+                        newVbDetail.id,
+                    );
 
                     // Second pass: generate description then re-run recommendations
                     if (newVbDetail.url) {
-                        const descResult = await vbService.analyzeVb(newVbDetail.url, "description");
+                        const descResult = await vbService.analyzeVb(
+                            newVbDetail.url,
+                            "description",
+                        );
                         if (descResult.description) {
-                            await vbService.updateVisionBoard(payload.id, newVbDetail.id, {
-                                description: descResult.description,
-                            });
-                            console.log("[Background] Description saved for VB:", newVbDetail.id, "—", descResult.description);
+                            await vbService.updateVisionBoard(
+                                payload.id,
+                                newVbDetail.id,
+                                {
+                                    description: descResult.description,
+                                },
+                            );
+                            console.log(
+                                "[Background] Description saved for VB:",
+                                newVbDetail.id,
+                                "—",
+                                descResult.description,
+                            );
                             await recService.getRecommendations(newVbDetail.id);
-                            console.log("[Background] Second-pass recommendations saved for VB:", newVbDetail.id);
+                            console.log(
+                                "[Background] Second-pass recommendations saved for VB:",
+                                newVbDetail.id,
+                            );
                         }
                     }
                 } catch (err) {
-                    console.error("Failed background generation for new VB:", err);
+                    console.error(
+                        "Failed background generation for new VB:",
+                        err,
+                    );
                 }
             })();
 
@@ -365,9 +386,13 @@ const vbRoutes = new Hono()
             updateVbData.keywords = keywords;
         }
 
-        const selectedRoomTypeIdsStr = formData.get("selectedRoomTypeIds") as string | null;
+        const selectedRoomTypeIdsStr = formData.get("selectedRoomTypeIds") as
+            | string
+            | null;
         if (selectedRoomTypeIdsStr) {
-            updateVbData.selectedRoomTypeIds = JSON.parse(selectedRoomTypeIdsStr);
+            updateVbData.selectedRoomTypeIds = JSON.parse(
+                selectedRoomTypeIdsStr,
+            );
         }
 
         const vbService = new VbService(db);
@@ -400,20 +425,36 @@ const vbRoutes = new Hono()
             (async () => {
                 try {
                     if (screenshotPath) {
-                        const signedUrl = await vbService.getSignedUrl(screenshotPath);
+                        const signedUrl =
+                            await vbService.getSignedUrl(screenshotPath);
                         if (signedUrl) {
-                            const descResult = await vbService.analyzeVb(signedUrl, "description");
+                            const descResult = await vbService.analyzeVb(
+                                signedUrl,
+                                "description",
+                            );
                             if (descResult.description) {
-                                await vbService.updateVisionBoard(payload.id, vbId, {
-                                    description: descResult.description,
-                                });
-                                console.log("[Background] Description updated for VB:", vbId, "—", descResult.description);
+                                await vbService.updateVisionBoard(
+                                    payload.id,
+                                    vbId,
+                                    {
+                                        description: descResult.description,
+                                    },
+                                );
+                                console.log(
+                                    "[Background] Description updated for VB:",
+                                    vbId,
+                                    "—",
+                                    descResult.description,
+                                );
                             }
                         }
                     }
                     await recService.getRecommendations(vbId);
                 } catch (err) {
-                    console.error("Failed background generation for updated VB:", err);
+                    console.error(
+                        "Failed background generation for updated VB:",
+                        err,
+                    );
                 }
             })();
 
@@ -478,7 +519,12 @@ const vbRoutes = new Hono()
             if (!signedUrl) {
                 throw new Error("Failed to get signed URL for screenshot");
             }
-            const analysisResult = await vbService.analyzeVb(signedUrl, type);
+            const analysisResult = await vbService.analyzeVb(
+                signedUrl,
+                type,
+                vbId,
+                payload.id,
+            );
             if (analysisResult.description) {
                 await vbService.updateVisionBoard(payload.id, vbId, {
                     description: analysisResult.description,
