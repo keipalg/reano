@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useRef, useState } from "react";
 import { ScrollView, View, Dimensions, Pressable, NativeSyntheticEvent, NativeScrollEvent } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
@@ -7,7 +7,6 @@ import { Text } from "@/components/ui/text";
 import ReanoLogoColored from "@/components/common/ReanoLogoColored";
 import PrimaryButton from "@/components/common/button/PrimaryButton";
 import DotsIndicator from "@/components/onboarding/DotsIndicator";
-import SplashScreen from "@/components/onboarding/SplashScreen";
 import Step1 from "@/components/onboarding/Step1";
 import Step2 from "@/components/onboarding/Step2";
 import Step3 from "@/components/onboarding/Step3";
@@ -16,16 +15,10 @@ const TOTAL_STEPS = 3;
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 
 export default function Onboarding() {
-    const [showSplash, setShowSplash] = useState(true);
     const [slideIndex, setSlideIndex] = useState(0); // 0-indexed within steps
     const scrollRef = useRef<ScrollView>(null);
     const completeOnboarding = useOnboardingStore((s) => s.completeOnboarding);
     const router = useRouter();
-
-    useEffect(() => {
-        const timer = setTimeout(() => setShowSplash(false), 2000);
-        return () => clearTimeout(timer);
-    }, []);
 
     const handleComplete = () => {
         completeOnboarding();
@@ -42,8 +35,6 @@ export default function Onboarding() {
         const index = Math.round(e.nativeEvent.contentOffset.x / SCREEN_WIDTH);
         setSlideIndex(index);
     };
-
-    if (showSplash) return <SplashScreen />;
 
     const isLastStep = slideIndex === TOTAL_STEPS - 1;
 

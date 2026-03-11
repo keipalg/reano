@@ -29,7 +29,7 @@ export default function Step1() {
                     Your dream room{"\n"}starts here
                 </Heading>
                 <Text
-                    size="sm"
+                    size="md"
                     className="text-typography-500 text-center leading-relaxed"
                 >
                     Upload your inspiration photos and Reano will extract your

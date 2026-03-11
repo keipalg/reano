@@ -7,11 +7,11 @@ import {
 } from "@expo-google-fonts/rethink-sans";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
-import { useEffect } from "react";
-import { Text } from "react-native";
+import { useCallback, useEffect, useState } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 import { SpotlightOverlay } from "@/components/common/spotlight";
+import { SplashVideo } from "@/components/common/SplashVideo";
 import { Toast } from "@/components/common/Toast";
 import { GluestackUIProvider } from "@/components/ui/gluestack-ui-provider";
 import "@/global.css";
@@ -33,24 +33,17 @@ export default function RootLayout() {
         RethinkSans_700Bold,
     });
 
+    const [splashDone, setSplashDone] = useState(false);
+    const onSplashFinish = useCallback(() => setSplashDone(true), []);
+
     useEffect(() => {
         loadAuth();
     }, [loadAuth]);
 
-    if (isLoading || !fontsLoaded || !onboardingHydrated) {
+    if (!splashDone || isLoading || !fontsLoaded || !onboardingHydrated) {
         return (
             <GestureHandlerRootView style={{ flex: 1 }}>
-                <GluestackUIProvider mode="light">
-                    <Text
-                        style={{
-                            flex: 1,
-                            textAlign: "center",
-                            textAlignVertical: "center",
-                        }}
-                    >
-                        Loading...
-                    </Text>
-                </GluestackUIProvider>
+                <SplashVideo onFinish={onSplashFinish} />
             </GestureHandlerRootView>
         );
     }
