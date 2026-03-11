@@ -185,14 +185,30 @@ const vbRoutes = new Hono()
                 metaList,
             );
 
-            // Trigger recommendation generation in the background
+            // Background: first-pass recommendations immediately, then refine after description
             const recService = new RecommendationService(db);
-            recService.getRecommendations(newVbDetail.id).catch((err) => {
-                console.error(
-                    "Failed to generate recommendations for new VB:",
-                    err,
-                );
-            });
+            (async () => {
+                try {
+                    // First pass: generate recommendations now (no description yet — fast)
+                    await recService.getRecommendations(newVbDetail.id);
+                    console.log("[Background] First-pass recommendations saved for VB:", newVbDetail.id);
+
+                    // Second pass: generate description then re-run recommendations
+                    if (newVbDetail.url) {
+                        const descResult = await vbService.analyzeVb(newVbDetail.url, "description");
+                        if (descResult.description) {
+                            await vbService.updateVisionBoard(payload.id, newVbDetail.id, {
+                                description: descResult.description,
+                            });
+                            console.log("[Background] Description saved for VB:", newVbDetail.id, "—", descResult.description);
+                            await recService.getRecommendations(newVbDetail.id);
+                            console.log("[Background] Second-pass recommendations saved for VB:", newVbDetail.id);
+                        }
+                    }
+                } catch (err) {
+                    console.error("Failed background generation for new VB:", err);
+                }
+            })();
 
             return c.json(newVbDetail);
         } catch (error) {
@@ -349,6 +365,11 @@ const vbRoutes = new Hono()
             updateVbData.keywords = keywords;
         }
 
+        const selectedRoomTypeIdsStr = formData.get("selectedRoomTypeIds") as string | null;
+        if (selectedRoomTypeIdsStr) {
+            updateVbData.selectedRoomTypeIds = JSON.parse(selectedRoomTypeIdsStr);
+        }
+
         const vbService = new VbService(db);
         try {
             const [screenshotPath] = await vbService.uploadImages(
@@ -374,14 +395,27 @@ const vbRoutes = new Hono()
                 updateVbData,
             );
 
-            // Trigger recommendation generation in the background
+            // Generate description (if screenshot changed) then recommendations in the background
             const recService = new RecommendationService(db);
-            recService.getRecommendations(vbId).catch((err) => {
-                console.error(
-                    "Failed to generate recommendations for updated VB:",
-                    err,
-                );
-            });
+            (async () => {
+                try {
+                    if (screenshotPath) {
+                        const signedUrl = await vbService.getSignedUrl(screenshotPath);
+                        if (signedUrl) {
+                            const descResult = await vbService.analyzeVb(signedUrl, "description");
+                            if (descResult.description) {
+                                await vbService.updateVisionBoard(payload.id, vbId, {
+                                    description: descResult.description,
+                                });
+                                console.log("[Background] Description updated for VB:", vbId, "—", descResult.description);
+                            }
+                        }
+                    }
+                    await recService.getRecommendations(vbId);
+                } catch (err) {
+                    console.error("Failed background generation for updated VB:", err);
+                }
+            })();
 
             return c.json({ vbId: updatedVbId });
         } catch (error) {
@@ -445,6 +479,11 @@ const vbRoutes = new Hono()
                 throw new Error("Failed to get signed URL for screenshot");
             }
             const analysisResult = await vbService.analyzeVb(signedUrl, type);
+            if (analysisResult.description) {
+                await vbService.updateVisionBoard(payload.id, vbId, {
+                    description: analysisResult.description,
+                });
+            }
             return c.json(analysisResult);
         } catch (error) {
             if (error instanceof VisionBoardError) {

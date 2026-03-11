@@ -24,6 +24,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { ReanoIcon } from "@/components/common/icons/ReanoIcon";
 import IconButton from "@/components/common/button/IconButton";
 import { useOnboardingStore } from "@/store/onboardingStore";
+import { useVisionBoardStore } from "@/store/visionBoardStore";
 import SkiaProgressOverlay from "@/components/common/SkiaProgressOverlay";
 import usePresetStyleBoard from "@/hooks/styleBoard/usePresetStyleBoard";
 import { PresetStyleBoard, STYLEBOARD_TEMPLATE } from "@/constants/styleboardTemplate";
@@ -48,6 +49,7 @@ const StyleBoardEditorScreen = () => {
 
     const { captureStyleBoard } = useStyleBoardCapture();
     const [isBoardReady, setIsBoardReady] = useState(false);
+    const setSelectedVisionBoardId = useVisionBoardStore((state) => state.setSelectedVisionBoardId);
     const { images, setImages, resetCreateVb, roomTypeIds, resetRemoteVbDetail, addDraftStyleBoard, undo, redo, isGenerateBottomSheetOpen, openGenerateBottomSheet, resetDraftStyleBoards } = useStyleBoardStore();
     const draftStyleBoards = useStyleBoardStore((state) => state.draftStyleBoards);
     const currentStyleBoardIndex = useStyleBoardStore(
@@ -469,7 +471,14 @@ const StyleBoardEditorScreen = () => {
                                 ref={ARViewTarget.ref}
                                 name="ar-view"
                                 text="AR View"
-                                onPress={() => { router.push("/ar"); }}
+                                onPress={() => {
+                                    if (currentDraft?.id) {
+                                        setSelectedVisionBoardId(currentDraft.id);
+                                        router.push(`/ar?vbId=${currentDraft.id}`);
+                                    } else {
+                                        router.push("/ar");
+                                    }
+                                }}
                             />
                             <View className="flex-row px-2 rounded-lg bg-white">
                                 <Pressable className="rounded-full bg-white p-3 flex-col items-center gap-1" onPress={undo}>

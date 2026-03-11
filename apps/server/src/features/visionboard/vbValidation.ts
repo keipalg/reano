@@ -157,8 +157,9 @@ export const VBAnalysisTypeList = [
     "keywords",
     "title",
     "all",
+    "description",
 ] as const;
-export type AnalysisType = "colors" | "keywords" | "title" | "all";
+export type AnalysisType = "colors" | "keywords" | "title" | "all" | "description";
 export type ColorsResult = {
     colors: { dominant: boolean; hexCode: string }[];
 };

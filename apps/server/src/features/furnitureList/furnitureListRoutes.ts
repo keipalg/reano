@@ -72,7 +72,8 @@ const furnitureListRoutes = new Hono()
     .post("/embeddings/generate", async (c) => {
         const recommendationService = new RecommendationService(db);
         try {
-            const result = await recommendationService.generateSkuEmbeddings();
+            const force = c.req.query("force") === "true";
+            const result = await recommendationService.generateSkuEmbeddings(force);
             return c.json(result);
         } catch (e: any) {
             if (e instanceof RecommendationError) {
