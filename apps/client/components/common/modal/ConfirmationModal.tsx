@@ -43,7 +43,7 @@ const ConfirmationModal = ({
             onClose={() => {
                 setShowModal(false);
             }}
-            size="md"
+            size="lg"
         >
             <ModalBackdrop />
             <ModalContent className="rounded-xl p-7">

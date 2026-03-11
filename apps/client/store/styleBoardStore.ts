@@ -59,6 +59,7 @@ export type draftVb = {
     colors: Color[];
     images: (localImage | remoteImage)[];
     keywords: Keyword[];
+    roomTypes: remoteRoomType[];
 };
 
 export type Color = {
@@ -116,6 +117,7 @@ interface StyleBoardState {
     styleBoards: StyleBoard[] | null;
     setStyleBoards: (styleBoards: StyleBoard[]) => void;
     getSyleBoardById: (id: string) => StyleBoard | null;
+    updateStyleBoardScreenshot: (id: string, screenshotPath: string) => void;
 
     /* -------------------------- */
     // Operation Snapshots (for Undo/Redo)
@@ -186,6 +188,15 @@ export const useStyleBoardStore = create<StyleBoardState>((set) => ({
         if (!styleBoards) return null;
         return styleBoards.find((sb) => sb.id === id) || null;
     },
+    updateStyleBoardScreenshot: (id, screenshotPath) =>
+        set((state) => {
+            if (!state.styleBoards) return state;
+            return {
+                styleBoards: state.styleBoards.map((sb) =>
+                    sb.id === id ? { ...sb, screenshotPath } : sb,
+                ),
+            };
+        }),
 
     /* -------------------------- */
     // Operation Snapshots (for Undo/Redo)

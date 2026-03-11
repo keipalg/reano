@@ -656,7 +656,43 @@ export class VbService {
         return uploadedPaths;
     }
 
-    async analyzeVb(signedUrl: string, type: AnalysisType) {
+    async analyzeVb(
+        signedUrl: string,
+        type: AnalysisType,
+        vbId?: string,
+        userId?: string,
+    ) {
+        /* ---------------------- */
+        // Fetching VB data not to allow AI produce same content
+        /* ---------------------- */
+        let vb,
+            vbKeywords,
+            vbColors = null;
+
+        if (vbId && userId) {
+            const [fetchedVb, fetchedVbKeywords, fetchedVbColors] =
+                await Promise.all([
+                    this.db.query.vision_board.findFirst({
+                        where: and(
+                            eq(vision_board.userId, userId),
+                            eq(vision_board.id, vbId),
+                        ),
+                    }),
+                    this.db.query.vb_keyword.findMany({
+                        where: eq(vb_keyword.vbId, vbId),
+                    }),
+                    this.db.query.vb_color.findMany({
+                        where: eq(vb_color.vbId, vbId),
+                    }),
+                ]);
+            if (!fetchedVb) {
+                throw new Error("Vision board not found for analysis");
+            }
+            vb = fetchedVb;
+            vbKeywords = fetchedVbKeywords;
+            vbColors = fetchedVbColors;
+        }
+
         /* ---------------------- */
         // Analysis with OpenAI
         /* ---------------------- */
@@ -682,7 +718,9 @@ export class VbService {
                 jsonKeys = ["colors"];
                 prompt += `Extract the 4 colors from this image and provide their hex codes. 
 					The one of them should be the dominant color which is only one.
-					Return ONLY valid JSON. Do not include explanation. 
+                    ${vbColors ? vbColors.map((c) => ` - Do NOT use the color "${c.hexCode}"`).join("\n") : ""}
+
+                    Return ONLY valid JSON. Do not include explanation. 
 					{ 
 						colors: [
 							{ 
@@ -713,6 +751,7 @@ export class VbService {
                         - Do NOT use, copy, rephrase, or derive from any text visible in the image.
                         - The output must NOT contain any words that appear in the image or close variations of them.
                         - Ignore all typography in the image.
+                        ${vbKeywords ? vbKeywords.map((k) => ` - Do NOT use the word "${k.keyword}"`).join("\n") : ""}
 
                     Also suggest one matching font from @expo-google-fonts.
 
@@ -730,7 +769,9 @@ export class VbService {
                     Smaller accent images should be treated as supporting context only.
 
                     Suggest a short and creative title for a vision board based on the style and feeling of this image. Use home decoration styling terminology.
-						Return ONLY valid JSON in this format:
+                    ${vb ? ` DO NOT use the same words ${vb.title}.` : ""}
+
+                    Return ONLY valid JSON in this format:
 						{
 							"title": "Vision Board Title"
 						}
@@ -750,6 +791,7 @@ export class VbService {
                     - Provide hex codes.
                     - Exactly ONE must have "dominant": true.
                     - The other three must have "dominant": false.
+                    ${vbColors ? vbColors.map((c) => ` - Do NOT use the color "${c.hexCode}"`).join("\n") : ""}
 
                     2) Keywords:
                     Extract exactly 3 home decoration style related keyword in this strict order:
@@ -762,11 +804,13 @@ export class VbService {
                     - Each must belong to a different category.
                     - They must be semantically distinct.
                     - Do NOT use synonyms or closely related words.
+                    ${vbKeywords ? vbKeywords.map((k) => ` - Do NOT use the word "${k.keyword}"`).join("\n") : ""}
 
                     3) Title:
                     - Suggest a short and creative title (max 4 words). Use home decoration terminology.
                     - The title must NOT contain any words visible in the image.
                     - Do NOT reuse any of the 3 keywords in the title.
+                    ${vb ? ` - DO NOT use the same words as the existing title "${vb.title}" or any close variations.` : ""}
 
                     4) Font:
                     - Suggest one matching font from @expo-google-fonts.

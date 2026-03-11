@@ -70,8 +70,10 @@ const useUpdateStyleBoard = () => {
             console.log("[StyleBoard] Updated successfully — id:", data.id, "title:", data.title, "keywords:", data.keywords?.map((k: any) => k.keyword), "colors:", data.colors?.map((c: any) => c.hexCode));
             return data;
         },
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ["visionboard"] });
+        onSuccess: async () => {
+            await queryClient.refetchQueries({
+                queryKey: ["visionboard"],
+            });
         },
     });
 

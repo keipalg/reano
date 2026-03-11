@@ -18,7 +18,6 @@ import ColorPickerModal from "@/components/common/colorpicker/ColorPickerModal";
 import ColorSwatch from "@/components/styleBoard/ColorSwatch";
 import useUpdateStyleBoard from "@/hooks/styleBoard/useUpdateStyleBoard";
 import { useSpotlightTarget } from "@/hooks/useSpotlightTarget";
-import BackButton from "@/components/common/button/BackButton";
 import InfoIcon from "@/components/common/InfoIcon";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ReanoIcon } from "@/components/common/icons/ReanoIcon";
@@ -28,8 +27,12 @@ import { useVisionBoardStore } from "@/store/visionBoardStore";
 import SkiaProgressOverlay from "@/components/common/SkiaProgressOverlay";
 import usePresetStyleBoard from "@/hooks/styleBoard/usePresetStyleBoard";
 import { PresetStyleBoard, STYLEBOARD_TEMPLATE } from "@/constants/styleboardTemplate";
+import { useRoomTypeStore } from "@/store/roomTypeStore";
+import { useFilterStore } from "@/store/filterStore";
+import useRoomType from "@/hooks/styleBoard/useRoomType";
+import { useRoomTypes } from "@/hooks/useRoomTypes";
 
-type ConfirmAction = "download" | "saveBoardChanges";
+type ConfirmAction = "download" | "saveBoardChanges" | "moveToAR";
 type ConfirmActionConfig = {
     [key in ConfirmAction]: ConfirmationModalProps;
 }
@@ -49,13 +52,23 @@ const StyleBoardEditorScreen = () => {
 
     const { captureStyleBoard } = useStyleBoardCapture();
     const [isBoardReady, setIsBoardReady] = useState(false);
-    const setSelectedVisionBoardId = useVisionBoardStore((state) => state.setSelectedVisionBoardId);
-    const { images, setImages, resetCreateVb, roomTypeIds, resetRemoteVbDetail, addDraftStyleBoard, undo, redo, isGenerateBottomSheetOpen, openGenerateBottomSheet, resetDraftStyleBoards } = useStyleBoardStore();
+    const [isRoomTypeSheetOpen, setIsRoomTypeSheetOpen] = useState(false);
+    const { images, updateStyleBoardScreenshot, resetCreateVb, roomTypeIds, resetRemoteVbDetail, addDraftStyleBoard, undo, redo, isGenerateBottomSheetOpen, openGenerateBottomSheet, resetDraftStyleBoards } = useStyleBoardStore();
     const draftStyleBoards = useStyleBoardStore((state) => state.draftStyleBoards);
     const currentStyleBoardIndex = useStyleBoardStore(
         (state) => state.currentStyleBoardIndex
     );
+    const { selectedRoomType: currentSelectedRoomType, setSelectedRoomType } = useRoomTypeStore();
+    const setFilters = useFilterStore((state) => state.setFilters);
+    const { roomTypes, updateRoomType } = useRoomType();
+    const { roomTypes: fullRoomTypes } = useRoomTypes();
+    const setSelectedVisionBoardId = useVisionBoardStore(
+        (state) => state.setSelectedVisionBoardId,
+    );
 
+    const [selectedARRoomTypeId, setSelectedARRoomTypeId] = useState<
+        string | null
+    >(null);
     const [initialLoadDone, setInitialLoadDone] = useState(false);
     const [showAddTextModal, setShowAddTextModal] = useState(false);
     const [newTextInput, setNewTextInput] = useState("");
@@ -79,9 +92,37 @@ const StyleBoardEditorScreen = () => {
         saveBoardChanges: {
             showModal: showConfirmationModal,
             setShowModal: setShowConfirmationModal,
-            title: "Save Board Changes?",
-            text: "Are you sure you want to save all changes?",
-            confirmLabel: "Save",
+            title: "Unsaved Changes",
+            text: "Save your board before leaving?",
+            confirmLabel: "Save & Exit",
+            onConfirm: async () => {
+                const screenShotFileUri = await captureStyleBoard(editorRef, false);
+                if (!screenShotFileUri || !currentDraft) {
+                    Alert.alert("Error", "Failed to capture style board");
+                    return;
+                }
+                updateStyleBoardScreenshot(currentDraft?.id, screenShotFileUri);
+                await updateStyleBoard(screenShotFileUri);
+
+                resetCreateVb();
+                resetRemoteVbDetail();
+                setShowConfirmationModal(false);
+                resetDraftStyleBoards();
+                router.back();
+            },
+            cancelLabel: "Keep Edit",
+            onCancel: () => {
+                setShowConfirmationModal(false);
+                resetDraftStyleBoards();
+                router.back();
+            },
+        },
+        moveToAR: {
+            showModal: showConfirmationModal,
+            setShowModal: setShowConfirmationModal,
+            title: "Use this style for your Living Room?",
+            text: "See furniture recommendations for your Living Room in AR.",
+            confirmLabel: "View in AR",
             onConfirm: async () => {
                 const screenShotFileUri = await captureStyleBoard(editorRef, false);
                 if (!screenShotFileUri) {
@@ -89,19 +130,58 @@ const StyleBoardEditorScreen = () => {
                     return;
                 }
                 await updateStyleBoard(screenShotFileUri);
-                resetCreateVb();
-                resetRemoteVbDetail();
                 setShowConfirmationModal(false);
                 resetDraftStyleBoards();
-                router.back();
+                router.push("/ar");
             },
-            cancelLabel: "Cancel",
+            cancelLabel: "Change Room",
             onCancel: () => {
+                if (currentDraft) {
+                    if (currentSelectedRoomType) {
+                        // categoryIds already available from the store
+                        setFilters({
+                            categoryIds:
+                                currentSelectedRoomType.categoryIds,
+                        });
+                        // Auto-save the room type to the StyleBoard if not already associated
+                        const alreadyAssociated = currentDraft.roomTypes.some(
+                            (rt) => rt.id === currentSelectedRoomType.id,
+                        );
+                        if (!alreadyAssociated) {
+                            updateRoomType({
+                                id: currentDraft.id,
+                                selectedRoomTypeIds: [
+                                    ...currentDraft.roomTypes.map(
+                                        (rt) => rt.id,
+                                    ),
+                                    currentSelectedRoomType.id,
+                                ],
+                            });
+                        }
+                    } else {
+                        const fullRoomType = fullRoomTypes.find(
+                            (rt) => rt.id === selectedARRoomTypeId,
+                        );
+                        if (fullRoomType) {
+                            const categoryIds = fullRoomType.roomFurniture
+                                .map((rf) => rf.furnitureCategory?.id)
+                                .filter((id): id is string => Boolean(id));
+                            setSelectedRoomType({
+                                id: fullRoomType.id,
+                                name: fullRoomType.name,
+                                categoryIds,
+                            });
+                            setFilters({ categoryIds });
+                        }
+                    }
+                    setSelectedVisionBoardId(currentDraft.id);
+                    router.push(`/ar?vbId=${currentDraft.id}`);
+                } else {
+                    Alert.alert("Error", "No style board found");
+                }
                 setShowConfirmationModal(false);
-                resetDraftStyleBoards();
-                router.back();
             },
-        },
+        }
     };
 
     const currentDraft =
@@ -308,322 +388,322 @@ const StyleBoardEditorScreen = () => {
                 }}
             />
             {currentDraft && (
-                <View className="flex-1">
-                    {/* Confirmation Modal */}
-                    <ConfirmationModal {...confirmActionConfig[confirmAction ?? "download"]} />
+                <>
+                    <View className="flex-1">
+                        {/* Confirmation Modal */}
+                        <ConfirmationModal {...confirmActionConfig[confirmAction ?? "download"]} />
 
-                    {/* Custmize Top Bar */}
-                    <SafeAreaView edges={["top"]} className="bg-gray-100 pb-2 gap-1">
-                        {/* Back Button & Tool Tip */}
-                        <View className="flex-row items-center justify-between px-6">
-                            <Pressable
-                                className="bg-white p-2 rounded-full"
-                                onPress={() => {
-                                    setShowConfirmationModal(true);
-                                    setConfirmAction("saveBoardChanges");
-                                }}
-                            >
-                                {({ pressed }) => (
-                                    <ReanoIcon name={pressed ? "back-active" : "back"} size={24} />
-                                )}
-                            </Pressable>
-                            <Pressable hitSlop={8} onPress={() => setCurrentStyleBoardTip("menu")}>
-                                <InfoIcon />
-                            </Pressable>
-                        </View>
-                        {/* Title & Generate Button */}
-                        <View className="flex-row items-center gap-4 px-3">
-                            <View className="flex-1">
-                                <TextInput
-                                    value={localTitle}
-                                    onChangeText={setLocalTitle}
-                                    onBlur={() => {
-                                        if (localTitle !== currentDraft?.title) {
-                                            updateDraftTitle(localTitle);
-                                        }
+                        {/* Custmize Top Bar */}
+                        <SafeAreaView edges={["top"]} className="bg-gray-100 pb-2 gap-1">
+                            {/* Back Button & Tool Tip */}
+                            <View className="flex-row items-center justify-between px-6">
+                                <Pressable
+                                    className="bg-white p-2 rounded-full"
+                                    onPress={() => {
+                                        setShowConfirmationModal(true);
+                                        setConfirmAction("saveBoardChanges");
                                     }}
-                                    className={`font-bold text-lg rounded-xl bg-white px-2 pb-3 text-center h-12`}
-                                    style={{ textAlignVertical: 'center' }} />
+                                >
+                                    {({ pressed }) => (
+                                        <ReanoIcon name={pressed ? "back-active" : "back"} size={24} />
+                                    )}
+                                </Pressable>
+                                <Pressable hitSlop={8} onPress={() => setCurrentStyleBoardTip("menu")}>
+                                    <InfoIcon />
+                                </Pressable>
                             </View>
-                            <IconButton
-                                ref={generateTarget.ref}
-                                name="generate"
-                                nameActive="generate-active"
-                                text="Generate"
-                                active={isGenerateBottomSheetOpen}
-                                activeClassName="bg-reano-main-30"
-                                disable={draftStyleBoards?.length && draftStyleBoards.length <= 1 ? true : false}
-                                onPress={() => { openGenerateBottomSheet(); }}
-                            />
-                        </View>
-                    </SafeAreaView>
-                    <View className="flex-1 bg-white relative">
-                        {/* Style Board Editor */}
-                        <GestureHandlerRootView className="flex-1">
-                            <View className="flex-1 items-center p-3" ref={gestureTarget.ref}>
-                                <View
-                                    ref={editorRef}
-                                    collapsable={false}
-                                    className="flex-1 w-full  bg-white"
-                                    onLayout={async (e) => {
-                                        const { width, height } = e.nativeEvent.layout;
-                                        setContainerSize({ width, height });
-                                    }}>
-                                    {currentDraft && currentDraft.images.map((img, index) => (
-                                        <DraggableImage
-                                            key={img.id}
-                                            img={img}
-                                            containerWidth={containerSize.width}
-                                            containerHeight={containerSize.height}
-                                            imgLength={currentDraft.images.length}
-                                            onLoad={() => setLoadedCount(prev => prev + 1)}
-                                        />
-                                    ))}
-                                    {currentDraft && currentDraft.keywords.map((keyword) => (
-                                        <DraggableText
-                                            key={keyword.id}
-                                            keyword={keyword}
-                                            containerWidth={containerSize.width}
-                                            containerHeight={containerSize.height}
-                                        />
-                                    ))}
-                                </View>
-                            </View>
-                        </GestureHandlerRootView>
-                        {/* Color Swatches */}
-                        <View className="flex-row gap-2 justify-center rounded-xl" ref={colorTarget.ref}>
-                            {
-                                currentDraft && currentDraft?.colors.length < 5 && (
-                                    <Pressable
-                                        style={{ width: 50, height: 50, borderRadius: 25, margin: 5, borderColor: 'black', borderWidth: 1, alignItems: 'center', justifyContent: 'center' }}
-                                        onPress={() => {
-                                            setShowColorPickerModal(true);
-                                            setPickedColor(null);
+                            {/* Title & Generate Button */}
+                            <View className="flex-row items-center gap-4 px-3">
+                                <View className="flex-1">
+                                    <TextInput
+                                        value={localTitle}
+                                        onChangeText={setLocalTitle}
+                                        onBlur={() => {
+                                            if (localTitle !== currentDraft?.title) {
+                                                updateDraftTitle(localTitle);
+                                            }
                                         }}
-                                    >
-                                        <AntDesign name="plus" size={24} color="black" />
-                                    </Pressable>
+                                        className={`font-bold text-lg rounded-xl bg-white px-2 pb-3 text-center h-12`}
+                                        style={{ textAlignVertical: 'center' }} />
+                                </View>
+                                <IconButton
+                                    ref={generateTarget.ref}
+                                    name="generate"
+                                    nameActive="generate-active"
+                                    text="Generate"
+                                    active={isGenerateBottomSheetOpen}
+                                    activeClassName="bg-reano-main-30"
+                                    disable={draftStyleBoards?.length && draftStyleBoards.length <= 1 ? true : false}
+                                    onPress={() => { openGenerateBottomSheet(); }}
+                                />
+                            </View>
+                        </SafeAreaView>
+                        <View className="flex-1 bg-white relative">
+                            {/* Style Board Editor */}
+                            <GestureHandlerRootView className="flex-1">
+                                <View className="flex-1 items-center p-3" ref={gestureTarget.ref}>
+                                    <View
+                                        ref={editorRef}
+                                        collapsable={false}
+                                        className="flex-1 w-full  bg-white"
+                                        onLayout={async (e) => {
+                                            const { width, height } = e.nativeEvent.layout;
+                                            setContainerSize({ width, height });
+                                        }}>
+                                        {currentDraft && currentDraft.images.map((img, index) => (
+                                            <DraggableImage
+                                                key={img.id}
+                                                img={img}
+                                                containerWidth={containerSize.width}
+                                                containerHeight={containerSize.height}
+                                                imgLength={currentDraft.images.length}
+                                                onLoad={() => setLoadedCount(prev => prev + 1)}
+                                            />
+                                        ))}
+                                        {currentDraft && currentDraft.keywords.map((keyword) => (
+                                            <DraggableText
+                                                key={keyword.id}
+                                                keyword={keyword}
+                                                containerWidth={containerSize.width}
+                                                containerHeight={containerSize.height}
+                                            />
+                                        ))}
+                                    </View>
+                                </View>
+                            </GestureHandlerRootView>
+                            {/* Color Swatches */}
+                            <View className="flex-row gap-2 justify-center rounded-xl" ref={colorTarget.ref}>
+                                {
+                                    currentDraft && currentDraft?.colors.length < 5 && (
+                                        <Pressable
+                                            style={{ width: 50, height: 50, borderRadius: 25, margin: 5, borderColor: 'black', borderWidth: 1, alignItems: 'center', justifyContent: 'center' }}
+                                            onPress={() => {
+                                                setShowColorPickerModal(true);
+                                                setPickedColor(null);
+                                            }}
+                                        >
+                                            <AntDesign name="plus" size={24} color="black" />
+                                        </Pressable>
+                                    )
+                                }
+                                {
+                                    currentDraft.colors.map((color, index) => (
+                                        <ColorSwatch
+                                            key={index}
+                                            color={color}
+                                            setShowColorPickerModal={setShowColorPickerModal}
+                                            setPickedColor={setPickedColor}
+                                            onColorChange={(color) => {
+                                                if (currentDraft) {
+                                                    const updatedColors = currentDraft.colors.map(c => c.id === color.id ? color : c);
+                                                    const updatedDraft = { ...currentDraft, colors: updatedColors };
+                                                    addDraftStyleBoard(updatedDraft, false);
+                                                }
+                                            }}
+                                            onDeleteColor={(color) => {
+                                                if (currentDraft) {
+                                                    const updatedColors = currentDraft.colors.filter(c => c.id !== color.id);
+                                                    const updatedDraft = { ...currentDraft, colors: updatedColors };
+                                                    addDraftStyleBoard(updatedDraft, false);
+                                                }
+                                            }}
+                                        />
+                                    ))
+                                }
+                            </View>
+                            {/* Overlay for Color Picker */}
+                            {
+                                showColorPickerModal && (
+                                    <View className="absolute inset-0 bg-black/50 items-center justify-center">
+                                    </View>
                                 )
                             }
-                            {
-                                currentDraft.colors.map((color, index) => (
-                                    <ColorSwatch
-                                        key={index}
-                                        color={color}
-                                        setShowColorPickerModal={setShowColorPickerModal}
-                                        setPickedColor={setPickedColor}
-                                        onColorChange={(color) => {
-                                            if (currentDraft) {
-                                                const updatedColors = currentDraft.colors.map(c => c.id === color.id ? color : c);
-                                                const updatedDraft = { ...currentDraft, colors: updatedColors };
-                                                addDraftStyleBoard(updatedDraft, false);
-                                            }
-                                        }}
-                                        onDeleteColor={(color) => {
-                                            if (currentDraft) {
-                                                const updatedColors = currentDraft.colors.filter(c => c.id !== color.id);
-                                                const updatedDraft = { ...currentDraft, colors: updatedColors };
-                                                addDraftStyleBoard(updatedDraft, false);
-                                            }
-                                        }}
-                                    />
-                                ))
-                            }
-                        </View>
-                        {/* Overlay for Color Picker */}
-                        {
-                            showColorPickerModal && (
-                                <View className="absolute inset-0 bg-black/50 items-center justify-center">
-                                </View>
-                            )
-                        }
-                        {/* Color Picker */}
-                        <ColorPickerModal
-                            sheetStyle={{ bottom: 180 }}
-                            visible={showColorPickerModal}
-                            initialColor={pickedColor ? pickedColor.hexCode : "#ffffff"}
-                            onConfirm={(hex) => {
-                                if (currentDraft) {
-                                    const updatedColors = [...currentDraft.colors];
-                                    if (updatedColors.length === 0) {
-                                        updatedColors.push({ id: `tmp-${Math.random()}`, dominant: false, hexCode: hex });
-                                    } else {
-                                        if (pickedColor) {
-                                            updatedColors[updatedColors.findIndex(c => c.id === pickedColor?.id)] = {
-                                                id: pickedColor?.id ?? `tmp-${Math.random()}`,
-                                                dominant: false,
-                                                hexCode: hex
-                                            };
+                            {/* Color Picker */}
+                            <ColorPickerModal
+                                sheetStyle={{ bottom: 180 }}
+                                visible={showColorPickerModal}
+                                initialColor={pickedColor ? pickedColor.hexCode : "#ffffff"}
+                                onConfirm={(hex) => {
+                                    if (currentDraft) {
+                                        const updatedColors = [...currentDraft.colors];
+                                        if (updatedColors.length === 0) {
+                                            updatedColors.push({ id: `tmp-${Math.random()}`, dominant: false, hexCode: hex });
                                         } else {
-                                            updatedColors.unshift({ id: `tmp-${Math.random()}`, dominant: false, hexCode: hex });
+                                            if (pickedColor) {
+                                                updatedColors[updatedColors.findIndex(c => c.id === pickedColor?.id)] = {
+                                                    id: pickedColor?.id ?? `tmp-${Math.random()}`,
+                                                    dominant: false,
+                                                    hexCode: hex
+                                                };
+                                            } else {
+                                                updatedColors.unshift({ id: `tmp-${Math.random()}`, dominant: false, hexCode: hex });
+                                            }
                                         }
-                                    }
-                                    const updatedDraft = { ...currentDraft, colors: updatedColors };
-                                    addDraftStyleBoard(updatedDraft, false);
-                                    setShowColorPickerModal(false);
-                                }
-                            }}
-                            onDismiss={() => setShowColorPickerModal(false)}
-                        />
-                        {/* Bottom Menu */}
-                        <View className="flex-row gap-5 justify-between items-center pb-6 pt-5 px-10 bg-gray-100">
-                            <IconButton
-                                ref={ARViewTarget.ref}
-                                name="ar-view"
-                                text="AR View"
-                                onPress={() => {
-                                    if (currentDraft?.id) {
-                                        setSelectedVisionBoardId(currentDraft.id);
-                                        router.push(`/ar?vbId=${currentDraft.id}`);
-                                    } else {
-                                        router.push("/ar");
+                                        const updatedDraft = { ...currentDraft, colors: updatedColors };
+                                        addDraftStyleBoard(updatedDraft, false);
+                                        setShowColorPickerModal(false);
                                     }
                                 }}
+                                onDismiss={() => setShowColorPickerModal(false)}
                             />
-                            <View className="flex-row px-2 rounded-lg bg-white">
-                                <Pressable className="rounded-full bg-white p-3 flex-col items-center gap-1" onPress={undo}>
-                                    <AntDesign name="undo" size={24} color="black" />
-                                    <Text className="text-sm text-center">Undo</Text>
-                                </Pressable>
-                                <Pressable className="rounded-full bg-white p-3 flex-col items-center gap-1" onPress={redo}>
-                                    <AntDesign name="redo" size={24} color="black" />
-                                    <Text className="text-sm text-center">Redo</Text>
-                                </Pressable>
-                            </View>
-                            <IconButton
-                                name="menu"
-                                nameActive="menu-active"
-                                activeClassName="bg-reano-main-100"
-                                active={showSubMenu}
-                                text="Menu"
-                                onPress={() => setShowSubMenu(true)}
-                            />
-                        </View>
-                    </View>
-                    {/* Sub Menu */}
-                    {showSubMenu && (
-                        <>
-                            {/* Overlay behind submenu */}
-                            <Pressable
-                                className="absolute inset-0 bg-black/50 z-40"
-                                onPress={() => setShowSubMenu(false)}
-                            />
-                            <View className="absolute right-7 bottom-28 bg-white rounded-2xl px-3 py-5 z-50" ref={menuTarget.ref}>
-                                <View className="flex-col gap-5">
-                                    <Pressable
-                                        disabled={currentDraft.keywords.length >= LIMIT_KEYWORDS}
-                                        className="items-center"
-                                        onPress={() => {
-                                            if (currentDraft.keywords.length >= 3) {
-                                                Alert.alert("Limit Reached", "You can only add up to 3 text elements.");
-                                                return;
-                                            }
-                                            setShowAddTextModal(true);
-                                            setShowSubMenu(false);
-                                        }}>
-                                        <View className={`rounded-full border p-3 flex-col items-center ${currentDraft.keywords.length >= LIMIT_KEYWORDS ? 'border-gray-200' : ''}`}>
-                                            <Ionicons name="text" size={24} color={currentDraft.keywords.length >= LIMIT_KEYWORDS ? 'lightgray' : 'black'} />
-                                        </View>
-                                        <Text className={`text-sm ${currentDraft.keywords.length >= LIMIT_KEYWORDS ? 'text-gray-200' : 'text-black'}`}>Text</Text>
-                                    </Pressable>
-                                    <Pressable
-                                        className={`items-center`}
-                                        disabled={currentDraft.images.length >= LIMIT_IMAGES}
-                                        onPress={async () => {
-                                            if (currentDraft.images.length >= LIMIT_IMAGES) {
-                                                Alert.alert("Limit Reached", "You can only add up to 3 images.");
-                                                return;
-                                            }
-                                            try {
-                                                const pickedImages = await pickImageHandler(
-                                                    LIMIT_IMAGES - currentDraft.images.length
-                                                );
-                                                if (!pickedImages || pickedImages.length === 0) return;
-                                                const updatedDraft = {
-                                                    ...currentDraft,
-                                                    images: [...currentDraft.images, ...pickedImages],
-                                                };
-                                                addDraftStyleBoard(updatedDraft, false);
-                                            } catch (error) {
-                                                Alert.alert("Error", "Failed to pick images");
-                                            } finally {
-                                                setShowSubMenu(false);
-                                            }
-                                        }}>
-                                        <View className={`rounded-full border p-3 flex-col items-center ${currentDraft.images.length >= LIMIT_IMAGES ? 'border-gray-200' : ''}`}>
-                                            <Feather name="image" size={24} color={currentDraft.images.length >= LIMIT_IMAGES ? 'lightgray' : 'black'} />
-                                        </View>
-                                        <Text className={`text-sm ${currentDraft.images.length >= LIMIT_IMAGES ? 'text-gray-200' : 'text-black'}`}>Image</Text>
-                                    </Pressable>
-                                    <Pressable
-                                        className="items-center"
-                                        onPress={() => {
-                                            setShowConfirmationModal(true);
-                                            setConfirmAction("download");
-                                        }}>
-                                        <View className="rounded-full border p-3 flex-col items-center">
-                                            <MaterialIcons name="save-alt" size={24} color="black" />
-                                        </View>
-                                        <Text className="text-sm">Download</Text>
-                                    </Pressable>
-                                </View>
-                            </View>
-                        </>
-                    )}
-                    <StyleBoardGenerateBottomSheet editorRef={editorRef} targetRef={bottomSheetTarget.ref} />
-                    {/* Modal for Adding New Text */}
-                    <Modal
-                        transparent
-                        animationType="fade"
-                        visible={showAddTextModal}
-                        onRequestClose={() => setShowAddTextModal(false)}
-                    >
-                        <Pressable
-                            className="flex-1 bg-black/50 justify-center items-center"
-                            onPress={() => setShowAddTextModal(false)}>
-                            <View className="bg-white p-5 rounded-xl flex-col gap-3">
-                                <TextInput
-                                    autoFocus
-                                    className="text-xl"
-                                    value={newTextInput}
-                                    onChangeText={setNewTextInput}
+                            {/* Bottom Menu */}
+                            <View className="flex-row gap-5 justify-between items-center pb-6 pt-5 px-10 bg-gray-100">
+                                <IconButton
+                                    ref={ARViewTarget.ref}
+                                    name="ar-view"
+                                    text="AR View"
+                                    onPress={() => {
+                                        setShowConfirmationModal(true);
+                                        setConfirmAction("moveToAR");
+                                    }}
                                 />
-                                <View className="flex-row gap-2 items-center">
-                                    <Pressable
-                                        className="w-20 border rounded-lg p-2">
-                                        <Text className="text-center" onPress={() => setShowAddTextModal(false)}>Cancel</Text>
+                                <View className="flex-row px-2 rounded-lg bg-white">
+                                    <Pressable className="rounded-full bg-white p-3 flex-col items-center gap-1" onPress={undo}>
+                                        <AntDesign name="undo" size={24} color="black" />
+                                        <Text className="text-sm text-center">Undo</Text>
                                     </Pressable>
-                                    <Pressable
-                                        disabled={newTextInput.trim() === ""}
-                                        className="w-20 bg-black rounded-lg p-2"
-                                        onPress={() => {
-                                            const newKeyword: Keyword = {
-                                                id: `tmp-${Math.random()}`,
-                                                vbId: currentDraft.id,
-                                                keyword: newTextInput,
-                                                x: 50,
-                                                y: 50,
-                                                fontSize: 16,
-                                                rotation: 0,
-                                                zIndex: currentDraft.keywords.length + 1,
-                                            };
-                                            const updatedVB = {
-                                                ...currentDraft,
-                                                keywords: [...currentDraft.keywords, newKeyword],
-                                            };
-                                            addDraftStyleBoard(updatedVB);
-                                            setNewTextInput("");
-                                            setShowAddTextModal(false);
-                                        }}
-                                    >
-                                        <Text className="text-white font-bold text-center">Add</Text>
+                                    <Pressable className="rounded-full bg-white p-3 flex-col items-center gap-1" onPress={redo}>
+                                        <AntDesign name="redo" size={24} color="black" />
+                                        <Text className="text-sm text-center">Redo</Text>
                                     </Pressable>
                                 </View>
+                                <IconButton
+                                    name="menu"
+                                    nameActive="menu-active"
+                                    activeClassName="bg-reano-main-100"
+                                    active={showSubMenu}
+                                    text="Menu"
+                                    onPress={() => setShowSubMenu(true)}
+                                />
                             </View>
-                        </Pressable>
-                    </Modal>
-                </View>
+                        </View>
+                        {/* Sub Menu */}
+                        {showSubMenu && (
+                            <>
+                                {/* Overlay behind submenu */}
+                                <Pressable
+                                    className="absolute inset-0 bg-black/50 z-40"
+                                    onPress={() => setShowSubMenu(false)}
+                                />
+                                <View className="absolute right-7 bottom-28 bg-white rounded-2xl px-3 py-5 z-50" ref={menuTarget.ref}>
+                                    <View className="flex-col gap-5">
+                                        <Pressable
+                                            disabled={currentDraft.keywords.length >= LIMIT_KEYWORDS}
+                                            className="items-center"
+                                            onPress={() => {
+                                                if (currentDraft.keywords.length >= 3) {
+                                                    Alert.alert("Limit Reached", "You can only add up to 3 text elements.");
+                                                    return;
+                                                }
+                                                setShowAddTextModal(true);
+                                                setShowSubMenu(false);
+                                            }}>
+                                            <View className={`rounded-full border p-3 flex-col items-center ${currentDraft.keywords.length >= LIMIT_KEYWORDS ? 'border-gray-200' : ''}`}>
+                                                <Ionicons name="text" size={24} color={currentDraft.keywords.length >= LIMIT_KEYWORDS ? 'lightgray' : 'black'} />
+                                            </View>
+                                            <Text className={`text-sm ${currentDraft.keywords.length >= LIMIT_KEYWORDS ? 'text-gray-200' : 'text-black'}`}>Text</Text>
+                                        </Pressable>
+                                        <Pressable
+                                            className={`items-center`}
+                                            disabled={currentDraft.images.length >= LIMIT_IMAGES}
+                                            onPress={async () => {
+                                                if (currentDraft.images.length >= LIMIT_IMAGES) {
+                                                    Alert.alert("Limit Reached", "You can only add up to 3 images.");
+                                                    return;
+                                                }
+                                                try {
+                                                    const pickedImages = await pickImageHandler(
+                                                        LIMIT_IMAGES - currentDraft.images.length
+                                                    );
+                                                    if (!pickedImages || pickedImages.length === 0) return;
+                                                    const updatedDraft = {
+                                                        ...currentDraft,
+                                                        images: [...currentDraft.images, ...pickedImages],
+                                                    };
+                                                    addDraftStyleBoard(updatedDraft, false);
+                                                } catch (error) {
+                                                    Alert.alert("Error", "Failed to pick images");
+                                                } finally {
+                                                    setShowSubMenu(false);
+                                                }
+                                            }}>
+                                            <View className={`rounded-full border p-3 flex-col items-center ${currentDraft.images.length >= LIMIT_IMAGES ? 'border-gray-200' : ''}`}>
+                                                <Feather name="image" size={24} color={currentDraft.images.length >= LIMIT_IMAGES ? 'lightgray' : 'black'} />
+                                            </View>
+                                            <Text className={`text-sm ${currentDraft.images.length >= LIMIT_IMAGES ? 'text-gray-200' : 'text-black'}`}>Image</Text>
+                                        </Pressable>
+                                        <Pressable
+                                            className="items-center"
+                                            onPress={() => {
+                                                setShowConfirmationModal(true);
+                                                setConfirmAction("download");
+                                            }}>
+                                            <View className="rounded-full border p-3 flex-col items-center">
+                                                <MaterialIcons name="save-alt" size={24} color="black" />
+                                            </View>
+                                            <Text className="text-sm">Download</Text>
+                                        </Pressable>
+                                    </View>
+                                </View>
+                            </>
+                        )}
+                        <StyleBoardGenerateBottomSheet editorRef={editorRef} targetRef={bottomSheetTarget.ref} />
+                        {/* Modal for Adding New Text */}
+                        <Modal
+                            transparent
+                            animationType="fade"
+                            visible={showAddTextModal}
+                            onRequestClose={() => setShowAddTextModal(false)}
+                        >
+                            <Pressable
+                                className="flex-1 bg-black/50 justify-center items-center"
+                                onPress={() => setShowAddTextModal(false)}>
+                                <View className="bg-white p-5 rounded-xl flex-col gap-3">
+                                    <TextInput
+                                        autoFocus
+                                        className="text-xl"
+                                        value={newTextInput}
+                                        onChangeText={setNewTextInput}
+                                    />
+                                    <View className="flex-row gap-2 items-center">
+                                        <Pressable
+                                            className="w-20 border rounded-lg p-2">
+                                            <Text className="text-center" onPress={() => setShowAddTextModal(false)}>Cancel</Text>
+                                        </Pressable>
+                                        <Pressable
+                                            disabled={newTextInput.trim() === ""}
+                                            className="w-20 bg-black rounded-lg p-2"
+                                            onPress={() => {
+                                                const newKeyword: Keyword = {
+                                                    id: `tmp-${Math.random()}`,
+                                                    vbId: currentDraft.id,
+                                                    keyword: newTextInput,
+                                                    x: 50,
+                                                    y: 50,
+                                                    fontSize: 16,
+                                                    rotation: 0,
+                                                    zIndex: currentDraft.keywords.length + 1,
+                                                };
+                                                const updatedVB = {
+                                                    ...currentDraft,
+                                                    keywords: [...currentDraft.keywords, newKeyword],
+                                                };
+                                                addDraftStyleBoard(updatedVB);
+                                                setNewTextInput("");
+                                                setShowAddTextModal(false);
+                                            }}
+                                        >
+                                            <Text className="text-white font-bold text-center">Add</Text>
+                                        </Pressable>
+                                    </View>
+                                </View>
+                            </Pressable>
+                        </Modal>
+                    </View>
+                    {/* <RoomTypeBottomSheet isSheetOpen={isRoomTypeSheetOpen} setIsSheetOpen={setIsRoomTypeSheetOpen} currentDraft={currentDraft} /> */}
+                </>
             )}
+
 
             {/* Overlay For AI Generating */}
             <SkiaProgressOverlay

@@ -28,10 +28,10 @@ export default function SecondaryButton({
                 const state = disabled
                     ? "disabled"
                     : pressed
-                      ? "pressed"
-                      : selected
-                        ? "selected"
-                        : "default";
+                        ? "pressed"
+                        : selected
+                            ? "selected"
+                            : "default";
 
                 const bgColor = {
                     default: reanoColors.neutral[0],

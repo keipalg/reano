@@ -4,12 +4,12 @@ import { ReanoIcon } from "@/components/common/icons/ReanoIcon";
 import StyleBoardDetailBottomSheet from "@/components/styleBoard/StyleBoardDetailBottomSheet";
 import { VStack } from "@/components/ui/vstack";
 import { STYLEBOARD_TEMPLATE } from "@/constants/styleboardTemplate";
-import usePresetStyleBoard from "@/hooks/styleBoard/usePresetStyleBoard";
+import { useRoomTypeStore } from "@/store/roomTypeStore";
 import { useStyleBoardStore } from "@/store/styleBoardStore";
 import { Entypo } from "@expo/vector-icons"
 import { router, Stack } from "expo-router"
 import { useSearchParams } from "expo-router/build/hooks";
-import { Image, Pressable, ScrollView, Text } from "react-native"
+import { Image, ScrollView, Text } from "react-native"
 import { View } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -24,6 +24,9 @@ const StyleBoardDetails = () => {
 
     const styleBoard = preset === "false" ? useStyleBoardStore((state) => state.styleBoards)?.find(sb => sb.id === id) : null;
     const presetStyleBoard = preset === "true" ? STYLEBOARD_TEMPLATE.find(sb => sb.id === id) : null;
+    const currentSelectedRoomType = useRoomTypeStore(
+        (state) => state.selectedRoomType,
+    );
 
     if (!id) {
         return (
@@ -63,8 +66,8 @@ const StyleBoardDetails = () => {
                             <VStack className="gap-3">
                                 {styleBoard.description && <Text className="text-gray-700 mt-2">{styleBoard.description}</Text>}
                                 {
-                                    styleBoard.roomTypes.length > 0 && (
-                                        <View className="flex-row flex-wrap mt-2 gap-3">
+                                    !currentSelectedRoomType && styleBoard.roomTypes.length > 0 && (
+                                        <View className="flex-row flex-wrap mt-6 gap-3">
                                             {styleBoard.roomTypes.map((roomType) => (
                                                 <View key={roomType.id} className="py-3 px-5 border rounded-full justify-center items-center bg-black">
                                                     <Text className="text-white">{roomType.name}</Text>
