@@ -49,6 +49,9 @@ import UnlockSvg from "@/assets/icons/unlock.svg";
 import UserSvg from "@/assets/icons/user.svg";
 import WishlistLinedSvg from "@/assets/icons/wishlist-lined.svg";
 import WishlistSolidSvg from "@/assets/icons/wishlist-solid.svg";
+import TakePhotoSvg from "@/assets/icons/takephoto.svg";
+import ImageLibrarySvg from "@/assets/icons/imagelibrary.svg";
+import RestartSvg from "@/assets/icons/restart.svg";
 
 // ----- Registry -----------------------------------------------------------------
 // To add a new icon:
@@ -108,6 +111,9 @@ const REANO_ICONS = {
     user: UserSvg,
     "wishlist-lined": WishlistLinedSvg,
     "wishlist-solid": WishlistSolidSvg,
+    takephoto: TakePhotoSvg,
+    imagelibrary: ImageLibrarySvg,
+    restart: RestartSvg,
 } as const;
 
 // ----- Types & Component ----------------------------------------------

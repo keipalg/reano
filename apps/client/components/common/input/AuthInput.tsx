@@ -13,7 +13,7 @@ const BORDER = { DEFAULT: 0, FOCUSED: 1, FILLED: 2, ERROR: 3 } as const;
 
 const TEXT_INPUT_STYLE = {
     flex: 1,
-    fontSize: 14,
+    fontSize: 16,
     color: "#262626",
     fontFamily: "RethinkSans_400Regular",
     paddingVertical: 0,
@@ -34,24 +34,28 @@ type Props = TextInputProps & {
     leftIcon?: ReactNode;
     rightSlot?: ReactNode;
     isInvalid?: boolean;
+    borderWidth?: number;
 };
 
 export default function AuthInput({
     leftIcon,
     rightSlot,
     isInvalid = false,
+    borderWidth = 2,
     onFocus: externalOnFocus,
     onBlur: externalOnBlur,
     onChangeText: externalOnChangeText,
+    value,
     ...props
 }: Props) {
     // Animated.Value — all visual updates go directly to native, zero React re-renders
-    const borderAnim = useRef(new Animated.Value(BORDER.DEFAULT)).current;
+    const initialHasText = (value?.length ?? 0) > 0;
+    const borderAnim = useRef(new Animated.Value(initialHasText ? BORDER.FILLED : BORDER.DEFAULT)).current;
     const shadowAnim = useRef(new Animated.Value(0)).current;
 
     // Refs to track state without triggering re-renders
     const isFocusedRef = useRef(false);
-    const hasTextRef = useRef(false);
+    const hasTextRef = useRef(initialHasText);
     const isInvalidRef = useRef(isInvalid);
 
     // Keep isInvalidRef in sync without recreating callbacks
@@ -130,7 +134,7 @@ export default function AuthInput({
                     alignItems: "center",
                     height: 55,
                     borderRadius: 8,
-                    borderWidth: 1,
+                    borderWidth,
                     borderColor: animatedBorderColor,
                     backgroundColor: "#FFF",
                     paddingHorizontal: 16,
@@ -144,6 +148,7 @@ export default function AuthInput({
                 onFocus={handleFocus}
                 onBlur={handleBlur}
                 onChangeText={handleChangeText}
+                value={value}
                 {...props}
             />
             {rightSlot}

@@ -8,18 +8,21 @@ export default function PrimaryButton({
     onPress,
     children,
     className,
+    textClassName,
     disabled = false,
 }: {
     onPress?: () => void;
     children: string;
     className?: string;
+    textClassName?: string;
     disabled?: boolean;
 }) {
     return (
         <Pressable
             disabled={disabled}
             onPress={onPress}
-            className={`rounded-xl flex-row items-center justify-center px-6 py-3.5 ${className ?? ""}`}
+            className={`rounded-xl flex-row items-center justify-center px-6 ${className ?? ""}`}
+            style={{ height: 48 }}
         >
             {({ pressed }) => {
                 const state = disabled
@@ -61,7 +64,7 @@ export default function PrimaryButton({
                                 color: textColor,
                                 fontFamily: "RethinkSans_600SemiBold",
                             }}
-                            className="text-reano-button leading-5"
+                            className={`leading-5 ${textClassName ?? "text-reano-button"}`}
                         >
                             {children}
                         </Text>

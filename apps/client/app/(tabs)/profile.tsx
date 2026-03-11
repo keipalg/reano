@@ -1,28 +1,19 @@
 import { useRef, useState } from "react";
 import { Image, Pressable, ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import GorhomBottomSheet from "@gorhom/bottom-sheet";
-import * as ImagePicker from "expo-image-picker";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import GorhomBottomSheet, {
+    BottomSheetBackdrop,
+    BottomSheetView,
+} from "@gorhom/bottom-sheet";
 import { useRouter } from "expo-router";
 import { useAuthStore } from "../../store/authStore";
+import { useOnboardingStore } from "../../store/onboardingStore";
 import { Text } from "@/components/ui/text";
-import { Heading } from "@/components/ui/heading";
-import { Input, InputField, InputSlot } from "@/components/ui/input";
-import { VStack } from "@/components/ui/vstack";
-import {
-    Modal,
-    ModalBackdrop,
-    ModalContent,
-    ModalHeader,
-    ModalCloseButton,
-    ModalBody,
-    ModalFooter,
-} from "@/components/ui/modal";
-import { Button, ButtonText } from "@/components/ui/button";
-import { Icon, CloseIcon } from "@/components/ui/icon";
 import { BottomSheetDragIndicator } from "@/components/ui/bottomsheet";
 import { ReanoIcon } from "@/components/common/icons/ReanoIcon";
+import PrimaryButton from "@/components/common/button/PrimaryButton";
+import AuthInput from "@/components/common/input/AuthInput";
+import IconButtonWithText from "@/components/common/button/IconButtonWithText";
 import createClient from "@/utils/honoClient";
 
 type FieldRowProps = {
@@ -57,36 +48,62 @@ function ProfileFieldRow({ label, value, onSave }: FieldRowProps) {
     };
 
     return (
-        <View className="py-4 border-b border-gray-200">
-            <View className="flex-row justify-between items-center">
-                <View className="flex-1 mr-4">
-                    <Text bold>{label}</Text>
-                    {editing ? (
-                        <Input variant="underlined" size="md" className="mt-1">
-                            <InputField
-                                value={draft}
-                                onChangeText={setDraft}
-                                autoFocus
-                            />
-                        </Input>
-                    ) : (
-                        <Text className="text-typography-500 mt-1">
-                            {value || "—"}
-                        </Text>
-                    )}
-                </View>
-                <Pressable
-                    hitSlop={8}
-                    disabled={saving}
-                    onPress={editing ? handleSave : startEdit}
+        <View className="gap-2">
+            <Text
+                style={{
+                    fontFamily: "RethinkSans_400Regular",
+                    fontWeight: "500",
+                    color: "#262626",
+                    fontSize: 14,
+                }}
+            >
+                {label}
+            </Text>
+            {editing ? (
+                <AuthInput
+                    value={draft}
+                    autoFocus
+                    borderWidth={2}
+                    onChangeText={setDraft}
+                    rightSlot={
+                        <Pressable
+                            hitSlop={8}
+                            disabled={saving}
+                            onPress={handleSave}
+                        >
+                            <ReanoIcon name="check" size={20} />
+                        </Pressable>
+                    }
+                />
+            ) : (
+                <View
+                    style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        height: 55,
+                        borderRadius: 8,
+                        borderWidth: 2,
+                        borderColor: "#DEDEDE",
+                        backgroundColor: "#FFF",
+                        paddingHorizontal: 16,
+                        gap: 12,
+                    }}
                 >
-                    {editing ? (
-                        <ReanoIcon name="check" />
-                    ) : (
-                        <ReanoIcon name="edit" />
-                    )}
-                </Pressable>
-            </View>
+                    <Text
+                        style={{
+                            flex: 1,
+                            fontSize: 16,
+                            color: "#262626",
+                            fontFamily: "RethinkSans_400Regular",
+                        }}
+                    >
+                        {value}
+                    </Text>
+                    <Pressable hitSlop={8} onPress={startEdit}>
+                        <ReanoIcon name="edit" size={20} />
+                    </Pressable>
+                </View>
+            )}
         </View>
     );
 }
@@ -96,6 +113,7 @@ export default function Profile() {
     const user = useAuthStore((s) => s.user);
     const token = useAuthStore((s) => s.token);
     const updateUser = useAuthStore((s) => s.updateUser);
+    const resetOnboarding = useOnboardingStore((s) => s.resetOnboarding);
     const router = useRouter();
 
     // Photo
@@ -103,8 +121,10 @@ export default function Profile() {
     const [isSheetOpen, setIsSheetOpen] = useState(false);
     const [photoUri, setPhotoUri] = useState<string | null>(null);
 
-    // Password modal
-    const [showPasswordModal, setShowPasswordModal] = useState(false);
+    // Password sheet
+    const passwordSheetRef = useRef<GorhomBottomSheet>(null);
+    const [isPasswordSheetOpen, setIsPasswordSheetOpen] = useState(false);
+    const [passwordSheetKey, setPasswordSheetKey] = useState(0);
     const [oldPassword, setOldPassword] = useState("");
     const [newPassword, setNewPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
@@ -114,12 +134,19 @@ export default function Profile() {
     const [passwordError, setPasswordError] = useState<string | null>(null);
     const [savingPassword, setSavingPassword] = useState(false);
 
-    const openSheet = () => {
-        setIsSheetOpen(true);
-    };
+    const openSheet = () => setIsSheetOpen(true);
+    const closeSheet = () => setIsSheetOpen(false);
 
-    const closeSheet = () => {
-        setIsSheetOpen(false);
+    const openPasswordSheet = () => {
+        setOldPassword("");
+        setNewPassword("");
+        setConfirmPassword("");
+        setPasswordError(null);
+        setShowOld(false);
+        setShowNew(false);
+        setShowConfirm(false);
+        setPasswordSheetKey((k) => k + 1);
+        setIsPasswordSheetOpen(true);
     };
 
     const handleTakePhoto = async () => {
@@ -152,18 +179,6 @@ export default function Profile() {
 
     const handleRemovePhoto = () => {
         setPhotoUri(null);
-        closeSheet();
-    };
-
-    const openPasswordModal = () => {
-        setOldPassword("");
-        setNewPassword("");
-        setConfirmPassword("");
-        setPasswordError(null);
-        setShowOld(false);
-        setShowNew(false);
-        setShowConfirm(false);
-        setShowPasswordModal(true);
     };
 
     const handleUpdateName = async (name: string) => {
@@ -219,7 +234,7 @@ export default function Profile() {
                 setPasswordError(message);
                 return;
             }
-            setShowPasswordModal(false);
+            setIsPasswordSheetOpen(false);
         } finally {
             setSavingPassword(false);
         }
@@ -227,58 +242,107 @@ export default function Profile() {
 
     return (
         <>
-            <SafeAreaView className="flex-1 bg-white">
+            <SafeAreaView className="flex-1 px-3 bg-white">
                 <ScrollView
                     contentContainerStyle={{ flexGrow: 1 }}
                     keyboardShouldPersistTaps="handled"
                 >
-                    {/* Header */}
-                    <View className="flex-row justify-between items-center px-4 pt-2">
-                        <Heading size="2xl">Profile</Heading>
+                    {/* Logout */}
+                    <View className="flex-row justify-end items-center px-6 pt-4">
                         <Pressable onPress={() => logout()} hitSlop={8}>
                             <ReanoIcon name="logout" />
                         </Pressable>
                     </View>
 
-                    {/* Avatar — left aligned with edit icon beside */}
-                    <View className="flex-row items-center px-4 py-6 gap-4">
-                        <View className="w-20 h-20 rounded-full bg-gray-100 items-center justify-center overflow-hidden">
+                    {/* Photo row */}
+                    <View className="flex-row items-center px-6 py-6 gap-4">
+                        <View className="w-16 h-16 rounded-full bg-gray-100 items-center justify-center overflow-hidden">
                             {photoUri ? (
                                 <Image
                                     source={{ uri: photoUri }}
-                                    style={{ width: 80, height: 80 }}
+                                    style={{ width: 64, height: 64 }}
                                 />
                             ) : (
-                                <ReanoIcon name="user" size={40} />
+                                <ReanoIcon name="user" size={32} />
                             )}
                         </View>
-                        <Pressable hitSlop={8} onPress={openSheet}>
-                            <ReanoIcon name="edit" size={20} />
-                        </Pressable>
+                        <View className="flex-1 flex-row gap-3 justify-end">
+                            <PrimaryButton
+                                onPress={openSheet}
+                                textClassName="text-sm"
+                            >
+                                Edit Photo
+                            </PrimaryButton>
+                            <Pressable
+                                onPress={handleRemovePhoto}
+                                className="rounded-xl border-reano-neutral-100 border-2 px-6 py-3.5 items-center justify-center"
+                            >
+                                <Text
+                                    className="text-sm text-reano-neutral-100"
+                                    style={{
+                                        fontFamily: "RethinkSans_600SemiBold",
+                                    }}
+                                >
+                                    Remove
+                                </Text>
+                            </Pressable>
+                        </View>
+                    </View>
+
+                    {/* Username */}
+                    <View className="px-6 mb-6">
+                        <Text
+                            className="text-reano-h1 font-bold text-reano-neutral-100"
+                            style={{ fontFamily: "RethinkSans_700Bold" }}
+                        >
+                            {user?.name}
+                        </Text>
                     </View>
 
                     {/* Fields */}
-                    <View className="px-4">
+                    <View className="px-6 gap-4 ">
                         <ProfileFieldRow
                             label="User Name"
                             value={user?.name ?? ""}
                             onSave={handleUpdateName}
                         />
 
-                        {/* Password row — edit opens modal */}
-                        <View className="py-4 border-b border-gray-200">
-                            <View className="flex-row justify-between items-center">
-                                <View className="flex-1 mr-4">
-                                    <Text bold>Password</Text>
-                                    <Text className="text-typography-500 mt-1">
-                                        ••••••••
-                                    </Text>
-                                </View>
-                                <Pressable
-                                    hitSlop={8}
-                                    onPress={openPasswordModal}
+                        {/* Password row — static display, pen opens sheet */}
+                        <View className="gap-2">
+                            <Text
+                                style={{
+                                    fontFamily: "RethinkSans_400Regular",
+                                    color: "#262626",
+                                    fontSize: 14,
+                                }}
+                            >
+                                Password
+                            </Text>
+                            <View
+                                style={{
+                                    flexDirection: "row",
+                                    alignItems: "center",
+                                    height: 55,
+                                    borderRadius: 8,
+                                    borderWidth: 2,
+                                    borderColor: "#DEDEDE",
+                                    backgroundColor: "#FFF",
+                                    paddingHorizontal: 16,
+                                    gap: 12,
+                                }}
+                            >
+                                <Text
+                                    style={{
+                                        flex: 1,
+                                        fontSize: 16,
+                                        color: "#262626",
+                                        fontFamily: "RethinkSans_400Regular",
+                                    }}
                                 >
-                                    <ReanoIcon name="edit" />
+                                    ••••••••
+                                </Text>
+                                <Pressable hitSlop={8} onPress={openPasswordSheet}>
+                                    <ReanoIcon name="edit" size={20} />
                                 </Pressable>
                             </View>
                         </View>
@@ -290,204 +354,190 @@ export default function Profile() {
                         />
                     </View>
 
-                    {__DEV__ && (
-                        <View className="px-4 mt-8">
-                            <Button
-                                variant="outline"
-                                size="md"
-                                action="secondary"
-                                onPress={() => router.push("/dev/settings")}
+                    {/* Redo Onboarding */}
+                    <View className="px-6 mt-8 mb-4">
+                        <Pressable
+                            onPress={resetOnboarding}
+                            style={{
+                                flexDirection: "row",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                height: 35,
+                                paddingHorizontal: 8,
+                                borderRadius: 8,
+                                borderWidth: 1,
+                                borderColor: "#000",
+                                backgroundColor: "#000",
+                                gap: 5,
+                                alignSelf: "center",
+                            }}
+                        >
+                            <Text
+                                style={{
+                                    color: "#fff",
+                                    fontSize: 14,
+                                    fontWeight: "600",
+                                    fontFamily: "RethinkSans_600SemiBold",
+                                }}
                             >
-                                <ButtonText>Developer Settings</ButtonText>
-                            </Button>
-                        </View>
-                    )}
+                                Redo Onboarding
+                            </Text>
+                            <ReanoIcon name="restart" size={16} color="#fff" />
+                        </Pressable>
+                    </View>
                 </ScrollView>
             </SafeAreaView>
 
             {/* Photo picker bottom sheet */}
-            {isSheetOpen && (
-                <Pressable
-                    style={{
-                        position: "absolute",
-                        top: 0,
-                        bottom: 0,
-                        left: 0,
-                        right: 0,
-                        backgroundColor: "rgba(0,0,0,0.4)",
-                    }}
-                    onPress={closeSheet}
-                />
-            )}
             <GorhomBottomSheet
                 ref={sheetRef}
-                snapPoints={["30%"]}
                 index={isSheetOpen ? 0 : -1}
                 handleComponent={BottomSheetDragIndicator}
-                enableDynamicSizing={false}
+                enableDynamicSizing
                 enablePanDownToClose
-                backgroundStyle={{
-                    borderTopLeftRadius: 24,
-                    borderTopRightRadius: 24,
-                }}
+                backdropComponent={(props) => (
+                    <BottomSheetBackdrop
+                        {...props}
+                        disappearsOnIndex={-1}
+                        appearsOnIndex={0}
+                        opacity={0.5}
+                    />
+                )}
+                backgroundStyle={{ borderTopLeftRadius: 16, borderTopRightRadius: 16 }}
                 onClose={() => setIsSheetOpen(false)}
             >
-                <View className="px-4 pt-2 pb-8 gap-1">
-                    <Pressable
-                        className="flex-row items-center gap-3 py-4 border-b border-gray-100"
+                <BottomSheetView className="px-8 pt-6 pb-8 gap-3">
+                    <Text
+                        style={{
+                            textAlign: "center",
+                            fontSize: 18,
+                            fontFamily: "RethinkSans_700Bold",
+                            fontWeight: "700",
+                            color: "#262626",
+                            marginBottom: 16,
+                        }}
+                    >
+                        Add/Change your Profile Picture
+                    </Text>
+                    <IconButtonWithText
+                        text="Take Photo"
+                        icon={<ReanoIcon name="takephoto" size={24} />}
                         onPress={handleTakePhoto}
-                    >
-                        <Ionicons
-                            name="camera-outline"
-                            size={22}
-                            color="#262626"
-                        />
-                        <Text>Take Photo</Text>
-                    </Pressable>
-                    <Pressable
-                        className="flex-row items-center gap-3 py-4 border-b border-gray-100"
+                        isArrow={false}
+                    />
+                    <IconButtonWithText
+                        text="Select from Library"
+                        icon={<ReanoIcon name="imagelibrary" size={24} />}
                         onPress={handleSelectPhoto}
-                    >
-                        <Ionicons
-                            name="image-outline"
-                            size={22}
-                            color="#262626"
-                        />
-                        <Text>Select from Library</Text>
-                    </Pressable>
-                    <Pressable
-                        className="flex-row items-center gap-3 py-4"
-                        onPress={handleRemovePhoto}
-                    >
-                        <Ionicons
-                            name="trash-outline"
-                            size={22}
-                            color="#ef4444"
-                        />
-                        <Text className="text-red-500">Remove Photo</Text>
-                    </Pressable>
-                </View>
+                        isArrow={false}
+                    />
+                </BottomSheetView>
             </GorhomBottomSheet>
 
-            {/* Password change modal */}
-            <Modal
-                isOpen={showPasswordModal}
-                onClose={() => setShowPasswordModal(false)}
-                size="md"
+            {/* Password bottom sheet */}
+            <GorhomBottomSheet
+                ref={passwordSheetRef}
+                index={isPasswordSheetOpen ? 0 : -1}
+                handleComponent={BottomSheetDragIndicator}
+                enableDynamicSizing
+                enablePanDownToClose
+                backdropComponent={(props) => (
+                    <BottomSheetBackdrop
+                        {...props}
+                        disappearsOnIndex={-1}
+                        appearsOnIndex={0}
+                        opacity={0.5}
+                    />
+                )}
+                backgroundStyle={{ borderTopLeftRadius: 16, borderTopRightRadius: 16 }}
+                onClose={() => setIsPasswordSheetOpen(false)}
             >
-                <ModalBackdrop />
-                <ModalContent>
-                    <ModalHeader>
-                        <Heading size="lg">Change Password</Heading>
-                        <ModalCloseButton>
-                            <Icon as={CloseIcon} />
-                        </ModalCloseButton>
-                    </ModalHeader>
-                    <ModalBody>
-                        <VStack className="gap-3">
-                            <Input
-                                variant="outline"
-                                size="lg"
-                                className="rounded-xl"
+                <BottomSheetView className="px-8 pt-6 pb-8 gap-3">
+                    <Text
+                        style={{
+                            textAlign: "center",
+                            fontSize: 18,
+                            fontFamily: "RethinkSans_700Bold",
+                            fontWeight: "700",
+                            color: "#262626",
+                            marginBottom: 16,
+                        }}
+                    >
+                        Change Password
+                    </Text>
+                    <AuthInput
+                        key={`old-${passwordSheetKey}`}
+                        placeholder="Current Password"
+                        secureTextEntry={!showOld}
+                        value={oldPassword}
+                        onChangeText={setOldPassword}
+                        autoCapitalize="none"
+                        rightSlot={
+                            <Pressable
+                                hitSlop={8}
+                                onPress={() => setShowOld((v) => !v)}
                             >
-                                <InputField
-                                    placeholder="Current Password"
-                                    secureTextEntry={!showOld}
-                                    value={oldPassword}
-                                    onChangeText={setOldPassword}
-                                    autoCapitalize="none"
+                                <ReanoIcon
+                                    name={showOld ? "eye-open" : "eye-close"}
+                                    size={20}
                                 />
-                                <InputSlot
-                                    className="pr-3"
-                                    onPress={() => setShowOld((v) => !v)}
-                                >
-                                    {showOld ? (
-                                        <ReanoIcon name="eye-open" />
-                                    ) : (
-                                        <ReanoIcon name="eye-close" />
-                                    )}
-                                </InputSlot>
-                            </Input>
-                            <Input
-                                variant="outline"
-                                size="lg"
-                                className="rounded-xl"
+                            </Pressable>
+                        }
+                    />
+                    <AuthInput
+                        key={`new-${passwordSheetKey}`}
+                        placeholder="New Password"
+                        secureTextEntry={!showNew}
+                        value={newPassword}
+                        onChangeText={setNewPassword}
+                        autoCapitalize="none"
+                        rightSlot={
+                            <Pressable
+                                hitSlop={8}
+                                onPress={() => setShowNew((v) => !v)}
                             >
-                                <InputField
-                                    placeholder="New Password"
-                                    secureTextEntry={!showNew}
-                                    value={newPassword}
-                                    onChangeText={setNewPassword}
-                                    autoCapitalize="none"
+                                <ReanoIcon
+                                    name={showNew ? "eye-open" : "eye-close"}
+                                    size={20}
                                 />
-                                <InputSlot
-                                    className="pr-3"
-                                    onPress={() => setShowNew((v) => !v)}
-                                >
-                                    {showNew ? (
-                                        <ReanoIcon name="eye-open" />
-                                    ) : (
-                                        <ReanoIcon name="eye-close" />
-                                    )}
-                                </InputSlot>
-                            </Input>
-                            <Input
-                                variant="outline"
-                                size="lg"
-                                className="rounded-xl"
+                            </Pressable>
+                        }
+                    />
+                    <AuthInput
+                        key={`confirm-${passwordSheetKey}`}
+                        placeholder="Confirm Password"
+                        secureTextEntry={!showConfirm}
+                        value={confirmPassword}
+                        onChangeText={setConfirmPassword}
+                        autoCapitalize="none"
+                        rightSlot={
+                            <Pressable
+                                hitSlop={8}
+                                onPress={() => setShowConfirm((v) => !v)}
                             >
-                                <InputField
-                                    placeholder="Confirm New Password"
-                                    secureTextEntry={!showConfirm}
-                                    value={confirmPassword}
-                                    onChangeText={setConfirmPassword}
-                                    autoCapitalize="none"
+                                <ReanoIcon
+                                    name={
+                                        showConfirm ? "eye-open" : "eye-close"
+                                    }
+                                    size={20}
                                 />
-                                <InputSlot
-                                    className="pr-3"
-                                    onPress={() => setShowConfirm((v) => !v)}
-                                >
-                                    {showConfirm ? (
-                                        <ReanoIcon name="eye-open" />
-                                    ) : (
-                                        <ReanoIcon name="eye-close" />
-                                    )}
-                                </InputSlot>
-                            </Input>
-                            {passwordError && (
-                                <Text className="text-error-600 text-sm">
-                                    {passwordError}
-                                </Text>
-                            )}
-                        </VStack>
-                    </ModalBody>
-                    <ModalFooter className="flex-row gap-2">
-                        <View className="flex-1">
-                            <Button
-                                variant="outline"
-                                action="secondary"
-                                className="w-full rounded-xl border-gray-400"
-                                onPress={() => setShowPasswordModal(false)}
-                            >
-                                <ButtonText className="text-black">
-                                    Cancel
-                                </ButtonText>
-                            </Button>
-                        </View>
-                        <View className="flex-1">
-                            <Button
-                                className="w-full bg-gray-300 rounded-xl"
-                                disabled={savingPassword}
-                                onPress={handlePasswordSave}
-                            >
-                                <ButtonText className="text-black">
-                                    {savingPassword ? "Saving..." : "Save"}
-                                </ButtonText>
-                            </Button>
-                        </View>
-                    </ModalFooter>
-                </ModalContent>
-            </Modal>
+                            </Pressable>
+                        }
+                    />
+                    {passwordError && (
+                        <Text className="text-error-600 text-sm">
+                            {passwordError}
+                        </Text>
+                    )}
+                    <PrimaryButton
+                        onPress={handlePasswordSave}
+                        disabled={savingPassword}
+                        className="w-full mt-2"
+                    >
+                        {savingPassword ? "Saving..." : "Save"}
+                    </PrimaryButton>
+                </BottomSheetView>
+            </GorhomBottomSheet>
         </>
     );
 }
