@@ -1,5 +1,10 @@
+import BackButton from "@/components/common/button/BackButton";
+import PrimaryButton from "@/components/common/button/PrimaryButton";
+import { ReanoIcon } from "@/components/common/icons/ReanoIcon";
 import StyleBoardDetailBottomSheet from "@/components/styleBoard/StyleBoardDetailBottomSheet";
 import { VStack } from "@/components/ui/vstack";
+import { STYLEBOARD_TEMPLATE } from "@/constants/styleboardTemplate";
+import usePresetStyleBoard from "@/hooks/styleBoard/usePresetStyleBoard";
 import { useStyleBoardStore } from "@/store/styleBoardStore";
 import { Entypo } from "@expo/vector-icons"
 import { router, Stack } from "expo-router"
@@ -13,10 +18,12 @@ export const options = {
 };
 
 const StyleBoardDetails = () => {
-    const { resetCreateVb } = useStyleBoardStore();
     const params = useSearchParams();
     const id = params.get("id");
-    const styleBoard = useStyleBoardStore((state) => state.styleBoards)?.find(sb => sb.id === id);
+    const preset = params.get("preset");
+
+    const styleBoard = preset === "false" ? useStyleBoardStore((state) => state.styleBoards)?.find(sb => sb.id === id) : null;
+    const presetStyleBoard = preset === "true" ? STYLEBOARD_TEMPLATE.find(sb => sb.id === id) : null;
 
     if (!id) {
         return (
@@ -27,64 +34,101 @@ const StyleBoardDetails = () => {
     }
 
     return (
-        <View className="flex-1">
+        <SafeAreaView className="flex-1 bg-white" edges={["top", "left", "right"]}>
             <Stack.Screen
                 options={{
                     headerShown: false,
                 }}
             />
-            <SafeAreaView className="absolute z-50">
-                <Pressable
-                    onPress={() => {
-                        resetCreateVb();
-                        router.back()
-                    }
-                    }
-                    className="p-2 rounded-full bg-white m-4">
-                    <Entypo name="chevron-left" size={24} color="black" />
-                </Pressable>
-            </SafeAreaView>
+            <BackButton />
 
-            {styleBoard ? (<>
-                <ScrollView className="w-full px-5">
-                    <SafeAreaView className="bg-gray-200" >
-                        {styleBoard.screenshotPath ? (
-                            <Image
-                                source={{ uri: styleBoard.screenshotPath }}
-                                className="w-full h-96"
-                                style={{ width: "100%", height: 500 }}
-                                resizeMode="contain"
-                            />
-                        ) : (
-                            <View className="w-full h-96 mb-4 rounded-lg bg-gray-200 flex items-center justify-center">
-                                <Entypo name="image" size={48} color="gray" />
+            {
+                styleBoard ? (
+                    <>
+                        <ScrollView className="w-full px-5">
+                            <View>
+                                <Text className="mt-8 mb-4 text-2xl text-center font-bold">{styleBoard.title}</Text>
+                                {styleBoard.screenshotPath ? (
+                                    <Image
+                                        source={{ uri: styleBoard.screenshotPath }}
+                                        className="w-full h-96 border rounded-lg"
+                                        resizeMode="contain"
+                                    />
+                                ) : (
+                                    <View className="w-full h-52 mb-4 rounded-lg  flex items-center justify-center">
+                                        <Entypo name="image" size={48} color="gray" />
+                                    </View>
+                                )}
                             </View>
-                        )}
-                    </SafeAreaView>
-                    <VStack className="gap-3">
-                        <Text className="font-bold text-xl mt-4">{styleBoard.title}</Text>
-                        {styleBoard.description && <Text className="text-gray-700 mt-2">{styleBoard.description}</Text>}
-                        {
-                            styleBoard.roomTypes.length > 0 && (
-                                <View className="flex-row flex-wrap mt-2 gap-3">
-                                    {styleBoard.roomTypes.map((roomType) => (
-                                        <View key={roomType.id} className="py-3 px-5 border rounded-full justify-center items-center bg-black">
-                                            <Text className="text-white">{roomType.name}</Text>
+                            <VStack className="gap-3">
+                                {styleBoard.description && <Text className="text-gray-700 mt-2">{styleBoard.description}</Text>}
+                                {
+                                    styleBoard.roomTypes.length > 0 && (
+                                        <View className="flex-row flex-wrap mt-2 gap-3">
+                                            {styleBoard.roomTypes.map((roomType) => (
+                                                <View key={roomType.id} className="py-3 px-5 border rounded-full justify-center items-center bg-black">
+                                                    <Text className="text-white">{roomType.name}</Text>
+                                                </View>
+                                            ))}
                                         </View>
-                                    ))}
-                                </View>
-                            )
-                        }
-                    </VStack>
-                </ScrollView>
-                <StyleBoardDetailBottomSheet styleboard={styleBoard} />
-            </>) : (
+                                    )
+                                }
+                            </VStack>
+                        </ScrollView>
+                        <StyleBoardDetailBottomSheet styleboard={styleBoard} />
+                    </>
+                ) : (
+                    <View className="flex-1 justify-center items-center">
+                        <Text className="text-red-500 font-bold text-2xl">Style Board Not Found</Text>
+                    </View>
+                )
+            }
 
-                <View className="flex-1 justify-center items-center">
-                    <Text className="text-red-500 font-bold text-2xl">Style Board Not Found</Text>
-                </View>
-            )}
-        </View>
+            {
+                presetStyleBoard && (
+                    <>
+                        <ScrollView className="w-full px-5">
+                            <Text className="mt-7 mb-4 text-2xl text-center font-bold">{presetStyleBoard.title}</Text>
+                            <View>
+                                {presetStyleBoard.screenshot ? (
+                                    <Image
+                                        source={{ uri: presetStyleBoard.screenshot.uri }}
+                                        className="w-full h-96 border-2 border-gray-100 rounded-lg"
+                                        resizeMode="contain"
+                                    />
+                                ) : (
+                                    <View className="w-full h-60 mb-4 rounded-lg flex items-center justify-center">
+                                        <Entypo name="image" size={48} color="gray" />
+                                    </View>
+                                )}
+                            </View>
+                            <View className="my-2 px-2">
+                                <Text className="text-lg">{presetStyleBoard.description}</Text>
+                                <Text className="text-2xl font-bold mt-4">Key Characteristics</Text>
+                                {
+                                    presetStyleBoard.characters.map((character, index) => (
+                                        <View key={index} className="flex-row flex-wrap items-center mt-2 gap-3">
+                                            <ReanoIcon name="check" size={16} />
+                                            <Text className="text-lg">{character}</Text>
+                                        </View>
+                                    ))
+                                }
+                            </View>
+                            <PrimaryButton className="mt-4 mb-6" onPress={() => {
+                                router.push({
+                                    pathname: "/styleBoard",
+                                    params: {
+                                        presetId: presetStyleBoard.id,
+                                    },
+                                });
+                            }}>
+                                Choose this Style
+                            </PrimaryButton>
+                        </ScrollView>
+                    </>
+                )
+            }
+        </SafeAreaView>
     )
 }
 

@@ -1,8 +1,5 @@
 import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs';
 import { useEffect, useState } from "react";
-import createClient from "@/utils/honoClient";
-import { useMutation } from "@tanstack/react-query";
-import { useAuthStore } from "@/store/authStore";
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from 'expo-router';
 
@@ -12,6 +9,7 @@ import StyleBoardTopTab from '@/components/styleBoard/StyleBoardTopTab';
 import { useStyleBoardStore } from '@/store/styleBoardStore';
 import useFetchStyleBoard from '@/hooks/styleBoard/useFetchStyleBoard';
 import { useRoomTypeStore } from '@/store/roomTypeStore';
+import { STYLEBOARD_TEMPLATE } from '@/constants/styleboardTemplate';
 
 const Tab = createMaterialTopTabNavigator();
 
@@ -35,54 +33,30 @@ export default function Style() {
         });
         return unsubscribe;
     }, [navigation, clearRoomType]);
-    /* const fetchStyles = async () => {
-        if (!token) {
-            throw new Error("No auth token found");
-        }
-        const client = createClient(token);
-        const res = await client.api.visionboard.$get();
-        if (!res.ok) {
-            throw new Error("Failed to fetch visionboards");
-        }
-        const body = await res.json();
-        return body;
-    }
-
-    const {
-        mutate: handleFetchStyles,
-        isPending,
-        error,
-    } = useMutation({
-        mutationKey: ["visionboard"],
-        mutationFn: fetchStyles,
-        onSuccess: async (data) => {
-            setStyleBoards(data.visionBoards);
-        },
-    });
 
     useEffect(() => {
-        handleFetchStyles();
-    }, []); */
-
-    /* useEffect(() => {
-        if (fetchedStyleBoards) {
-            setStyleBoards(fetchedStyleBoards);
-        }
-    }, [fetchedStyleBoards]); */
+        const fetchStyleBoards = async () => {
+            if (fetchedStyleBoards) {
+                setStyleBoards(fetchedStyleBoards);
+            }
+        };
+        fetchStyleBoards();
+    }, [fetchedStyleBoards]);
 
     return (
         <>
-            <SafeAreaView className="flex-1 px-5" edges={["top", "left", "right"]}>
+            <SafeAreaView className="flex-1 px-5 bg-white" edges={["top", "left", "right"]}>
                 <Tab.Navigator tabBar={props => <StyleBoardTopTab {...props} />}>
                     <Tab.Screen name="Explore Style">
                         {
                             (props) =>
-                                /* TODO: Implement preset style boards later */
                                 <StyleBoardCardList
                                     {...props}
-                                    styleBoards={styleBoards} // TEMP: Show user's style boards in Explore tab for now
+                                    styleBoards={STYLEBOARD_TEMPLATE}
                                     isPending={isLoading}
                                     error={error}
+                                    title='Visualize your style'
+                                    subTitle='Discover design styles that match your taste and vision.'
                                 />
                         }
                     </Tab.Screen>
@@ -95,6 +69,8 @@ export default function Style() {
                                     isPending={isLoading}
                                     error={error}
                                     showAddNewButton={true}
+                                    title='Your Style Boards'
+                                    subTitle='View, edit, or continue design your ideas.'
                                 />
                         }
                     </Tab.Screen>

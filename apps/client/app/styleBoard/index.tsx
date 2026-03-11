@@ -25,6 +25,8 @@ import { ReanoIcon } from "@/components/common/icons/ReanoIcon";
 import IconButton from "@/components/common/button/IconButton";
 import { useOnboardingStore } from "@/store/onboardingStore";
 import SkiaProgressOverlay from "@/components/common/SkiaProgressOverlay";
+import usePresetStyleBoard from "@/hooks/styleBoard/usePresetStyleBoard";
+import { PresetStyleBoard, STYLEBOARD_TEMPLATE } from "@/constants/styleboardTemplate";
 
 type ConfirmAction = "download" | "saveBoardChanges";
 type ConfirmActionConfig = {
@@ -36,16 +38,14 @@ const LIMIT_KEYWORDS = 3;
 const StyleBoardEditorScreen = () => {
     const params = useSearchParams();
     const id = params.get("id");
+    const presetId = params.get("presetId");
     const isNew = params.get("isNew") === "true";
-    /* useFetchStyleBoardById({
-        id: id ?? "",
-        enabled: !isNew && !!id,
-    }); */
-    const { fetchStyleBoard } = useFetchStyleBoardById({
-        id: id ?? "",
-    });
+
+    const { fetchStyleBoard } = useFetchStyleBoardById();
     const { createStyleBoard, isPending: isCreatePending, isError: isCreateError } = useCreateStyleBoard();
     const { updateStyleBoard, isPending: isUpdatePending, isError: isUpdateError } = useUpdateStyleBoard();
+    const { createPresetStyleBoard } = usePresetStyleBoard();
+
     const { captureStyleBoard } = useStyleBoardCapture();
     const [isBoardReady, setIsBoardReady] = useState(false);
     const { images, setImages, resetCreateVb, roomTypeIds, resetRemoteVbDetail, addDraftStyleBoard, undo, redo, isGenerateBottomSheetOpen, openGenerateBottomSheet, resetDraftStyleBoards } = useStyleBoardStore();
@@ -54,6 +54,7 @@ const StyleBoardEditorScreen = () => {
         (state) => state.currentStyleBoardIndex
     );
 
+    const [initialLoadDone, setInitialLoadDone] = useState(false);
     const [showAddTextModal, setShowAddTextModal] = useState(false);
     const [newTextInput, setNewTextInput] = useState("");
     const [showConfirmationModal, setShowConfirmationModal] = useState(false);
@@ -162,13 +163,29 @@ const StyleBoardEditorScreen = () => {
     }, [containerSize, loadedCount]);
 
     useEffect(() => {
+        if (currentDraft && loadedCount === currentDraft.images.length && !initialLoadDone) {
+            setInitialLoadDone(true);
+        }
+    }, [loadedCount, currentDraft]);
+
+    useEffect(() => {
         const initialize = async () => {
             if (!isNew && id) {
                 try {
-                    await fetchStyleBoard();
+                    await fetchStyleBoard({ id });
                     setIsBoardReady(true);
                 } catch (error) {
                     Alert.alert("Error", "Failed to fetch style board");
+                }
+            }
+
+            if (presetId) {
+                try {
+                    const result = await createPresetStyleBoard(STYLEBOARD_TEMPLATE.find(sb => sb.id === presetId) as PresetStyleBoard);
+                    addDraftStyleBoard(result, true);
+                    setIsBoardReady(true);
+                } catch (error) {
+                    Alert.alert("Error", "Failed to create preset style board");
                 }
             }
         };
@@ -253,7 +270,6 @@ const StyleBoardEditorScreen = () => {
     );
 
     useEffect(() => {
-        console.log("currentStyleBoardTip", currentStyleBoardTip);
         if (currentDraft && isBoardReady) {
             switch (currentStyleBoardTip) {
                 case "menu":
@@ -603,8 +619,12 @@ const StyleBoardEditorScreen = () => {
             {/* Overlay For AI Generating */}
             <SkiaProgressOverlay
                 key={currentDraft?.id}
-                visible={isCreatePending || isUpdatePending || loadedCount !== currentDraft?.images.length}
-                label={isCreatePending ? "Generating StyleBoard..." : isUpdatePending ? "Saving Changes..." : "Loading Images..."} />
+                visible={isCreatePending || isUpdatePending || (!initialLoadDone && loadedCount !== currentDraft?.images.length)}
+                label={isCreatePending
+                    ? "Generating StyleBoard..."
+                    : isUpdatePending
+                        ? "Saving Changes..."
+                        : "Loading Images..."} />
         </>
     );
 }

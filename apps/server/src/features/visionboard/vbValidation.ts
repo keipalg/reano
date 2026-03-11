@@ -199,3 +199,23 @@ export const AllResultSchema = v.object({
     title: v.string(),
     font: v.string(),
 });
+
+// --------------------------
+// Preset StyleBoard Creation Payload
+// --------------------------
+export type PresetColor = {
+    id: string | null;
+    dominant: boolean;
+    hexCode: string;
+};
+
+export type PresetKeyword = {
+    id: string;
+    vbId: string;
+    keyword: string;
+    fontSize: number;
+    rotation: number;
+    x: number;
+    y: number;
+    zIndex: number;
+};

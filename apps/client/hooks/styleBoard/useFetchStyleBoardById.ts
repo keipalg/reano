@@ -1,54 +1,3 @@
-/* import { useAuthStore } from "@/store/authStore";
-import { useStyleBoardStore } from "@/store/styleBoardStore";
-import createClient from "@/utils/honoClient";
-import { useQuery } from "@tanstack/react-query";
-import { useEffect } from "react";
-
-type FetchStyleBoardByIdInput = {
-    id: string;
-    enabled: boolean;
-};
-const useFetchStyleBoardById = ({ id, enabled }: FetchStyleBoardByIdInput) => {
-    const token = useAuthStore((state) => state.token);
-    const setRemoteVbDetail = useStyleBoardStore(
-        (state) => state.setRemoteVbDetail,
-    );
-
-    const { data, isLoading, error } = useQuery({
-        queryKey: ["visionboard", id],
-        enabled: enabled && !!token,
-        queryFn: async ({ queryKey }) => {
-            const [, boardId] = queryKey;
-
-            if (!token) throw new Error("No auth token found");
-
-            const client = createClient(token);
-            const res = await client.api.visionboard[id].$get();
-
-            if (!res.ok) {
-                throw new Error("Failed to fetch vision board");
-            }
-
-            return res.json();
-        },
-    });
-
-    useEffect(() => {
-        if (data?.visionBoard) {
-            setRemoteVbDetail(data.visionBoard);
-        }
-    }, [data, setRemoteVbDetail]);
-
-    return {
-        visionBoard: data?.visionBoard || null,
-        isLoading,
-        error,
-    };
-};
-
-export default useFetchStyleBoardById;
- */
-
 import { useAuthStore } from "@/store/authStore";
 import { useStyleBoardStore } from "@/store/styleBoardStore";
 import createClient from "@/utils/honoClient";
@@ -58,7 +7,7 @@ type FetchStyleBoardByIdInput = {
     id: string;
 };
 
-const useFetchStyleBoardById = ({ id }: FetchStyleBoardByIdInput) => {
+const useFetchStyleBoardById = () => {
     const token = useAuthStore((state) => state.token);
     const setRemoteVbDetail = useStyleBoardStore(
         (state) => state.setRemoteVbDetail,
@@ -67,7 +16,7 @@ const useFetchStyleBoardById = ({ id }: FetchStyleBoardByIdInput) => {
     const [isPending, setIsPending] = useState(false);
     const [error, setError] = useState<Error | null>(null);
 
-    const fetchStyleBoard = async () => {
+    const fetchStyleBoard = async ({ id }: FetchStyleBoardByIdInput) => {
         if (!token) {
             const err = new Error("No auth token found");
             setError(err);

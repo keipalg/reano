@@ -207,6 +207,92 @@ const vbRoutes = new Hono()
         }
     })
     /**
+     * Overview: Post a new VisionBoard using preset
+     * POST /api/visionboard/preset
+     * Body:
+     * Response: Newly created VisionBoard with details
+     */
+    .post("/preset", async (c) => {
+        const payload = c.get("jwtPayload");
+        if (!payload || !payload.sub) {
+            return c.json(
+                { error: "Unauthorized: Missing or invalid token" },
+                401,
+            );
+        }
+
+        // Extract form data
+        const formData = await c.req.formData();
+        const imageFiles = formData.getAll("imageFiles") as File[];
+        const metaList = JSON.parse(formData.get("meta") as string);
+        const screenshotFile = formData.get("screenshotFile") as File;
+        const colors = JSON.parse(formData.get("colors") as string);
+        const keywords = JSON.parse(formData.get("keywords") as string);
+        const title = formData.get("title") as string;
+        console.log("imageFiles", imageFiles);
+        if (!screenshotFile || !(screenshotFile instanceof File)) {
+            return c.json({ error: "Screenshot file is required" }, 400);
+        }
+        if (
+            !imageFiles ||
+            imageFiles.length === 0 ||
+            !(imageFiles[0] instanceof File)
+        ) {
+            return c.json(
+                { error: "At least one image file is required" },
+                400,
+            );
+        }
+        const vbService = new VbService(db);
+        try {
+            // Upload Images
+            const imagePaths = await vbService.uploadImages(
+                payload.id,
+                imageFiles,
+                "webp",
+                STYLE_BOARD_IMAGES_DIR,
+            );
+            // Upload Screenshot
+            const screenshotPath = await vbService.uploadImages(
+                payload.id,
+                [screenshotFile],
+                screenshotFile.type,
+                STYLE_BOARD_SCREENSHOTS_DIR,
+            );
+
+            // Create VisionBoard record in DB
+            const newVbDetail = await vbService.createPresetVisionBoard(
+                payload.id,
+                screenshotPath[0],
+                imagePaths,
+                metaList,
+                title,
+                colors,
+                keywords,
+            );
+
+            // Trigger recommendation generation in the background
+            const recService = new RecommendationService(db);
+            recService.getRecommendations(newVbDetail.id).catch((err) => {
+                console.error(
+                    "Failed to generate recommendations for new VB:",
+                    err,
+                );
+            });
+
+            return c.json(newVbDetail);
+        } catch (error) {
+            console.error("Error creating VisionBoard:", error);
+            return c.json(
+                {
+                    error: "Failed to create VisionBoard",
+                    details: error instanceof Error ? error.message : error,
+                },
+                500,
+            );
+        }
+    })
+    /**
      * Overview: Patch a VisionBoard
      * Patch /api/visionboard/:id
      * :id - VisionBoard ID to update

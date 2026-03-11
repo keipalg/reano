@@ -126,6 +126,15 @@ const StyleBoardDetailBottomSheet = ({
                 backgroundStyle={{
                     borderTopLeftRadius: 30,
                     borderTopRightRadius: 30,
+                    shadowColor: "#000",
+                    shadowOffset: {
+                        width: 0,
+                        height: -4,
+                    },
+                    shadowOpacity: 0.25,
+                    shadowRadius: 10,
+
+                    elevation: 10,
                 }}
             >
                 <View className="p-10 flex-col justify-between gap-3">

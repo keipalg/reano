@@ -18,6 +18,8 @@ import {
     type AnalysisType,
     type Color,
     type NewVbInput,
+    type PresetColor,
+    type PresetKeyword,
     type UpdatedVbInput,
 } from "./vbValidation.js";
 import { openai } from "../../util/openai.js";
@@ -218,6 +220,96 @@ export class VbService {
                 await tx.insert(vb_room_type).values(vbRoomTypeInserts);
                 console.log("[VbService] Inserted vb_room_types");
             }
+
+            return vb.id;
+        });
+
+        const vbDetail = await this.getVisionBoard(userId, newVbid);
+        return vbDetail;
+    }
+
+    /**
+     * Creates a new preset VisionBoard
+     * @param userId
+     * @param screenshotPath
+     * @param imagePaths
+     * @param metaList
+     */
+    async createPresetVisionBoard(
+        userId: string,
+        screenshotPath: string,
+        imagePaths: string[],
+        metaList: NewVbInput["images"],
+        title: string,
+        colors: PresetColor[],
+        keywords: PresetKeyword[],
+    ) {
+        const newVbid = await this.db.transaction(async (tx) => {
+            const signedScreenshotUrl = await this.getSignedUrl(screenshotPath);
+            console.log(
+                "[VbService] Signed URL for screenshot:",
+                signedScreenshotUrl,
+            );
+            if (!signedScreenshotUrl) {
+                throw new Error("Failed to get signed URL for screenshot");
+            }
+            const signedImageUrls = await Promise.all(
+                imagePaths.map((path) => this.getSignedUrl(path)),
+            );
+            if (signedImageUrls.includes(undefined)) {
+                throw new Error(
+                    "Failed to get signed URL for one or more images",
+                );
+            }
+
+            /* insert vision_board */
+            const [vb] = await tx
+                .insert(vision_board)
+                .values({
+                    userId,
+                    title: title,
+                    description: "",
+                    font: "",
+                    screenshotPath: screenshotPath,
+                })
+                .returning({ id: vision_board.id });
+            console.log("[VbService] Inserted vision_board with ID:", vb.id);
+
+            // insert vb_color
+            const vbColorInserts = colors.map((color: Color) => ({
+                vbId: vb.id,
+                dominant: color.dominant,
+                hexCode: color.hexCode,
+            }));
+            await tx.insert(vb_color).values(vbColorInserts);
+            console.log("[VbService] Inserted vb_colors");
+
+            /* insert vb_image */
+            const vbImageInserts = metaList.map((image, index) => ({
+                vbId: vb.id,
+                imgPath: imagePaths[index],
+                x: image.x,
+                y: image.y,
+                width: image.width,
+                height: image.height,
+                rotation: image.rotation,
+                zIndex: image.zIndex,
+            }));
+            await tx.insert(vb_image).values(vbImageInserts);
+            console.log("[VbService] Inserted vb_images");
+
+            /* insert vb_keyword */
+            const vbKeywordInserts = keywords.map((keyword: PresetKeyword) => ({
+                vbId: vb.id,
+                keyword: keyword.keyword,
+                x: keyword.x,
+                y: keyword.y,
+                fontSize: keyword.fontSize,
+                rotation: keyword.rotation,
+                zIndex: keyword.zIndex,
+            }));
+            await tx.insert(vb_keyword).values(vbKeywordInserts);
+            console.log("[VbService] Inserted vb_keywords");
 
             return vb.id;
         });
