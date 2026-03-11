@@ -229,8 +229,8 @@ export default function Profile() {
                     typeof data.error === "string"
                         ? data.error
                         : (data.error?.message ??
-                          data.message ??
-                          "Failed to update password");
+                            data.message ??
+                            "Failed to update password");
                 setPasswordError(message);
                 return;
             }
