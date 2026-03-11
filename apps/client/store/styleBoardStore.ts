@@ -221,6 +221,7 @@ export const useStyleBoardStore = create<StyleBoardState>((set) => ({
                     updatedSnapshots.length + 1,
                 );
             }
+            console.log("New Style Board:", JSON.stringify(vb));
             return {
                 draftStyleBoards: updatedSnapshots,
                 currentStyleBoardIndex: updatedSnapshots.length - 1,

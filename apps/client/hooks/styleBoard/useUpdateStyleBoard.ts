@@ -22,13 +22,12 @@ const useUpdateStyleBoard = () => {
     } = useMutation({
         mutationFn: async (screenShotFileUri: string) => {
             if (!token) throw new Error("No auth token found");
-            if (!remoteVbDetail) throw new Error("No remote VB detail found");
             if (!draftStyleBoards || currentStyleBoardIndex === -1)
                 throw new Error("No draft style board found");
 
             const client = createClient(token);
             const payload = buildUpdatedVbPayload(
-                remoteVbDetail,
+                draftStyleBoards[0],
                 draftStyleBoards[currentStyleBoardIndex],
                 screenShotFileUri,
             );
@@ -56,7 +55,9 @@ const useUpdateStyleBoard = () => {
             if (payload.screenshotFile) {
                 form.screenshotFile = payload.screenshotFile;
             }
-            const res = await client.api.visionboard[remoteVbDetail.id].$patch({
+            const res = await client.api.visionboard[
+                draftStyleBoards[0].id
+            ].$patch({
                 form,
             });
 
