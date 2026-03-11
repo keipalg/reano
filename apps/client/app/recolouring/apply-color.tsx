@@ -25,7 +25,7 @@ export default function ApplyScreen() {
     const [isPreviewMode, setIsPreviewMode] = useState(false);
     const [pickerVisible, setPickerVisible] = useState(false);
     const [exitModalVisible, setExitModalVisible] = useState(false);
-    const [pendingExit, setPendingExit] = useState(false);
+    const [savedKeys, setSavedKeys] = useState<Set<string>>(new Set());
     const [saveModalVisible, setSaveModalVisible] = useState(false);
     const [polishSaveModalVisible, setPolishSaveModalVisible] = useState(false);
     const hasSeenRecolouringTip = useOnboardingStore(
@@ -167,6 +167,11 @@ export default function ApplyScreen() {
     // closures, otherwise it raises a type error.
     const color = selectedColor;
 
+    const isCurrentSaved =
+        color && selectedSurface
+            ? savedKeys.has(`${color}_${selectedSurface}`)
+            : false;
+
     const enhancedEntry =
         color && selectedSurface
             ? (enhancedImages[`${color}_${selectedSurface}`] ?? null)
@@ -193,24 +198,31 @@ export default function ApplyScreen() {
                 <BackButton onPress={() => setExitModalVisible(true)} />
             )}
 
-            {color && color !== DEFAULT_COLOR ? (
+            {isCurrentSaved ? (
+                <ConfirmationModal
+                    showModal={exitModalVisible}
+                    setShowModal={setExitModalVisible}
+                    title="Leave this screen?"
+                    cancelLabel="Keep Editing"
+                    confirmLabel="Exit"
+                    onConfirm={() => router.navigate("/recolouring")}
+                />
+            ) : color && color !== DEFAULT_COLOR ? (
                 <ConfirmationModal
                     showModal={exitModalVisible}
                     setShowModal={setExitModalVisible}
                     title="Leave this screen?"
                     text="Your current changes will not be saved."
-                    cancelLabel="Keep Editing"
-                    confirmLabel="Save and Exit"
-                    onConfirm={() => {
-                        setPendingExit(true);
-                        setPolishSaveModalVisible(true);
-                    }}
+                    cancelLabel="Cancel"
+                    confirmLabel="Confirm"
+                    onConfirm={() => router.navigate("/recolouring")}
                 />
             ) : (
                 <ConfirmationModal
                     showModal={exitModalVisible}
                     setShowModal={setExitModalVisible}
                     title="Reselect your image?"
+                    cancelLabel="Cancel"
                     confirmLabel="Confirm"
                     onConfirm={() => router.navigate("/recolouring")}
                 />
@@ -290,16 +302,7 @@ export default function ApplyScreen() {
                 title="Save Your Image?"
                 text="You'll be able to view this image from your gallery."
                 confirmLabel="Confirm"
-                onConfirm={() => setPolishSaveModalVisible(true)}
-            />
-
-            <ConfirmationModal
-                showModal={polishSaveModalVisible}
-                setShowModal={setPolishSaveModalVisible}
-                title="Polish and Save?"
-                text="Polishing enhances image quality and refines color details."
-                confirmLabel="Confirm"
-                onCancel={() => {
+                onConfirm={() => {
                     if (!color || !imageUri || !selectedSurface) return;
                     saveRecolouredImage(
                         {
@@ -312,15 +315,24 @@ export default function ApplyScreen() {
                         },
                         {
                             onSuccess: () => {
+                                setSavedKeys((prev) =>
+                                    new Set(prev).add(
+                                        `${color}_${selectedSurface}`,
+                                    ),
+                                );
                                 showToast("Preview Image Saved");
-                                if (pendingExit) {
-                                    setPendingExit(false);
-                                    router.navigate("/recolouring");
-                                }
                             },
                         },
                     );
                 }}
+            />
+
+            <ConfirmationModal
+                showModal={polishSaveModalVisible}
+                setShowModal={setPolishSaveModalVisible}
+                title="Polish and Save?"
+                text="Polishing enhances image quality and refines color details."
+                confirmLabel="Confirm"
                 onConfirm={() => {
                     if (
                         !color ||
@@ -349,11 +361,12 @@ export default function ApplyScreen() {
                                     },
                                     {
                                         onSuccess: () => {
+                                            setSavedKeys((prev) =>
+                                                new Set(prev).add(
+                                                    `${color}_${selectedSurface}`,
+                                                ),
+                                            );
                                             showToast("Polished image saved.");
-                                            if (pendingExit) {
-                                                setPendingExit(false);
-                                                router.navigate("/recolouring");
-                                            }
                                         },
                                     },
                                 );
