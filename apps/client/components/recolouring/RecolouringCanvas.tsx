@@ -24,8 +24,8 @@ import { DEFAULT_COLOR } from "@/store/recolouringStore";
 // Maximum zoom relative to the cover scale (e.g. 5× means 5× the cover-fit zoom).
 const MAX_SCALE_FACTOR = 3;
 
-// Marching-dots outline: period in image pixels (dot width + gap width).
-const DOTS_PERIOD = 28;
+// Marching-dots outline: period in screen pixels (dot width + gap width).
+const DOTS_PERIOD = 12;
 
 type Props = {
     imageUri: string;
@@ -49,25 +49,29 @@ type Props = {
 
 // Marching-dots outline: detects the mask boundary via neighbour sampling and
 // draws alternating white/black dots that march along it.
+// `scale` is bgImage-pixels-per-screen-pixel so all constants stay in screen space.
 const DOTS_SKSL = `
 uniform shader mask;
-uniform float time;
+uniform float time;   // 0..DOTS_PERIOD screen pixels, looping
+uniform float scale;  // canvas scale: screen px / bgImage px
 
 half4 main(vec2 pos) {
+    float r = 2.0 / scale;
     float c  = mask.eval(pos).r;
-    float n0 = mask.eval(pos + vec2( 4,  0)).r;
-    float n1 = mask.eval(pos + vec2(-4,  0)).r;
-    float n2 = mask.eval(pos + vec2( 0,  4)).r;
-    float n3 = mask.eval(pos + vec2( 0, -4)).r;
-    float n4 = mask.eval(pos + vec2( 4,  4)).r;
-    float n5 = mask.eval(pos + vec2(-4,  4)).r;
-    float n6 = mask.eval(pos + vec2( 4, -4)).r;
-    float n7 = mask.eval(pos + vec2(-4, -4)).r;
+    float n0 = mask.eval(pos + vec2( r,  0)).r;
+    float n1 = mask.eval(pos + vec2(-r,  0)).r;
+    float n2 = mask.eval(pos + vec2( 0,  r)).r;
+    float n3 = mask.eval(pos + vec2( 0, -r)).r;
+    float n4 = mask.eval(pos + vec2( r,  r)).r;
+    float n5 = mask.eval(pos + vec2(-r,  r)).r;
+    float n6 = mask.eval(pos + vec2( r, -r)).r;
+    float n7 = mask.eval(pos + vec2(-r, -r)).r;
     float mx = max(max(max(c, max(n0, n1)), max(n2, n3)), max(max(n4, n5), max(n6, n7)));
     float mn = min(min(min(c, min(n0, n1)), min(n2, n3)), min(min(n4, n5), min(n6, n7)));
     float edge = step(0.3, mx) * (1.0 - step(0.3, mn)) * step(0.3, c);
-    float phase = mod(pos.x + pos.y - time, 28.0);
-    float isWhite = 1.0 - step(14.0, phase);
+    float period = 12.0 / scale;
+    float phase = mod(pos.x + pos.y - time / scale, period);
+    float isWhite = 1.0 - step(period * 0.25, phase);
     float a = edge;
     float v = isWhite * a;
     return half4(v, v, v, a);
@@ -126,10 +130,6 @@ export default function RecolouringCanvas({
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
-    const dotsUniforms = useDerivedValue(() => ({
-        time: dotsOffset.value,
-    }));
-
     // ------------ Zoom & pan state ------------------------------------------------
     const scale = useSharedValue(1);
     const translateX = useSharedValue(0);
@@ -158,6 +158,11 @@ export default function RecolouringCanvas({
     // Upper bound for pinch zoom — always based on true cover scale × MAX_SCALE_FACTOR
     // so users can zoom past cover even when initialFit="contain".
     const maxScale = useSharedValue(1);
+
+    const dotsUniforms = useDerivedValue(() => ({
+        time: dotsOffset.value,
+        scale: scale.value,
+    }));
 
     // Canvas dimensions as plain numbers for worklet closures.
     const cW = width;
@@ -328,7 +333,14 @@ export default function RecolouringCanvas({
                                         source={dotsEffect}
                                         uniforms={dotsUniforms}
                                     >
-                                        <ImageShader image={maskImage} />
+                                        <ImageShader
+                                            image={maskImage}
+                                            x={0}
+                                            y={0}
+                                            width={bgImage.width()}
+                                            height={bgImage.height()}
+                                            fit="fill"
+                                        />
                                     </Shader>
                                 </Rect>
                             )}

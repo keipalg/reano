@@ -165,8 +165,9 @@ const RecolourImagePreview = () => {
     })();
 
     const paintBadge = currentItem?.record.pantoneName ? (
-        <View
-            className="absolute bottom-4 left-6 flex-row items-center rounded-lg bg-reano-neutral-0/50 pl-3 pr-4 gap-4"
+        <Pressable
+            onPress={() => swUrl && Linking.openURL(swUrl)}
+            className="absolute bottom-4 left-6 flex-row items-center rounded-lg bg-reano-neutral-0/90 pl-3 pr-4 gap-4"
             style={{ minWidth: 184, height: 64 }}
         >
             <View
@@ -176,21 +177,28 @@ const RecolourImagePreview = () => {
                 }}
             />
             <View className="justify-center">
-                <Pressable onPress={() => swUrl && Linking.openURL(swUrl)}>
-                    <Text className="text-reano-body-secondary-medium color-reano-neutral-100 underline">
-                        Sherwin-Williams
-                    </Text>
-                </Pressable>
+                <Text
+                    className="text-reano-body-secondary-regular color-reano-neutral-100"
+                    style={{ fontFamily: "RethinkSans_500Medium" }}
+                >
+                    Sherwin-Williams
+                </Text>
                 {currentItem.record.pantoneCode && (
-                    <Text className="text-reano-body-secondary-regular color-reano-neutral-100">
+                    <Text
+                        className="text-reano-body-secondary-regular color-reano-neutral-100"
+                        style={{ fontFamily: "RethinkSans_500Medium" }}
+                    >
                         {currentItem.record.pantoneCode}
                     </Text>
                 )}
-                <Text className="text-reano-body-secondary-regular color-reano-neutral-100">
+                <Text
+                    className="text-reano-body-secondary-regular color-reano-neutral-100"
+                    style={{ fontFamily: "RethinkSans_500Medium" }}
+                >
                     {currentItem.record.pantoneName}
                 </Text>
             </View>
-        </View>
+        </Pressable>
     ) : null;
 
     if (isLoading) {
