@@ -1,7 +1,14 @@
 import { useRecolouringStore } from "@/store/recolouringStore";
-import { Ionicons } from "@expo/vector-icons";
 import { forwardRef } from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import {
+    Pressable,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View,
+} from "react-native";
+import { reanoColors } from "@/constants/colors";
+import ActionIconButtonOutlined from "@/components/common/button/ActionIconButtonOutlined";
 import { ReanoIcon } from "@/components/common/icons/ReanoIcon";
 import type { RefObject } from "react";
 
@@ -44,13 +51,14 @@ const RecolouringColorBar = forwardRef<View, Props>(
                 <View ref={ref} style={styles.bar}>
                     <View style={styles.barContent}>
                         {/* + button opens color picker modal */}
-                        <TouchableOpacity
+                        <ActionIconButtonOutlined
                             ref={addButtonRef}
-                            style={[styles.swatch, styles.swatchAdd]}
+                            name="plus"
+                            namePressed="plus-active"
+                            size={ITEM_SIZE}
+                            borderStyle="dashed"
                             onPress={onOpenPicker}
-                        >
-                            <Ionicons name="add" size={22} color="#555" />
-                        </TouchableOpacity>
+                        />
 
                         {/* Colour swatches — placeholder circles if no colors yet */}
                         {recentColors.length === 0 ? (
@@ -80,13 +88,33 @@ const RecolouringColorBar = forwardRef<View, Props>(
                             ))
                         )}
 
-                        <TouchableOpacity
+                        <Pressable
                             ref={paletteButtonRef}
-                            style={[styles.swatch, styles.swatchPalette]}
+                            style={styles.paletteButton}
                             onPress={onOpenPalette}
                         >
-                            <ReanoIcon name="ir-palette" size={30} />
-                        </TouchableOpacity>
+                            {({ pressed }) => (
+                                <>
+                                    <ReanoIcon
+                                        name={
+                                            pressed
+                                                ? "ir-palette-active"
+                                                : "ir-palette"
+                                        }
+                                        size={30}
+                                    />
+                                    <Text
+                                        style={[
+                                            styles.paletteLabel,
+                                            pressed &&
+                                                styles.paletteLabelPressed,
+                                        ]}
+                                    >
+                                        Palette
+                                    </Text>
+                                </>
+                            )}
+                        </Pressable>
                     </View>
 
                     {/* Loading overlay — covers the whole bar (border radius handled by overflow:hidden on bar) */}
@@ -105,12 +133,14 @@ const RecolouringColorBar = forwardRef<View, Props>(
 
 export default RecolouringColorBar;
 
+const ITEM_SIZE = 40;
+
 const styles = StyleSheet.create({
     wrapper: {
         position: "absolute",
         bottom: 0,
-        left: 28,
-        right: 28,
+        left: 32,
+        right: 32,
         alignItems: "center",
     },
     bar: {
@@ -128,21 +158,9 @@ const styles = StyleSheet.create({
         gap: 8,
     },
     swatch: {
-        width: 40,
-        height: 40,
-        borderRadius: 20,
-    },
-    swatchAdd: {
-        backgroundColor: "#e5e7eb",
-        alignItems: "center",
-        justifyContent: "center",
-    },
-    swatchPalette: {
-        backgroundColor: "transparent",
-        borderWidth: 1.5,
-        borderColor: "#000",
-        alignItems: "center",
-        justifyContent: "center",
+        width: ITEM_SIZE,
+        height: ITEM_SIZE,
+        borderRadius: 1000,
     },
     swatchPlaceholder: {
         backgroundColor: "#e5e7eb",
@@ -154,6 +172,18 @@ const styles = StyleSheet.create({
     placeholderRow: {
         flexDirection: "row",
         gap: 16,
+    },
+    paletteButton: {
+        alignItems: "center",
+        gap: 1,
+    },
+    paletteLabel: {
+        fontSize: 12,
+        color: reanoColors.neutral[100],
+        fontFamily: "RethinkSans_600SemiBold",
+    },
+    paletteLabelPressed: {
+        color: reanoColors.main[100],
     },
     loadingOverlay: {
         ...StyleSheet.absoluteFillObject,
