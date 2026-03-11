@@ -1,6 +1,8 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Platform, TouchableOpacity, Image, Dimensions } from "react-native";
+import * as FileSystem from "expo-file-system/legacy";
+import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import * as Device from "expo-device";
 import { useIsFocused } from "@react-navigation/native";
 
@@ -167,10 +169,26 @@ export default function ARScreen() {
     const handleRecolourRoom = async () => {
         if (!capturedImageUri) return;
 
-        // Set image in recolouring store
-        setImageUri(capturedImageUri);
-        setImageMimeType("image/png");
-        setSceneId(null);
+        // Ensure file:// prefix is present — Viro returns bare paths on Android.
+        const srcUri =
+            Platform.OS === "android" && !capturedImageUri.startsWith("file://")
+                ? "file://" + capturedImageUri
+                : capturedImageUri;
+
+        // Convert and copy to a plain cache path so Skia's useImage can load it.
+        // Matches the pattern used when picking from the device gallery in recolouring.tsx.
+        const imageRef =
+            await ImageManipulator.manipulate(srcUri).renderAsync();
+        const manipulated = await imageRef.saveAsync({
+            compress: 0.8,
+            format: SaveFormat.JPEG,
+        });
+        const dest = `${FileSystem.cacheDirectory}recolour_${Date.now()}.jpg`;
+        await FileSystem.copyAsync({ from: manipulated.uri, to: dest });
+
+        setImageUri(dest);
+        setImageMimeType("image/jpeg");
+        setSceneId(scene?.id ?? null);
 
         // Close preview and navigate
         resetPreview();
@@ -437,7 +455,7 @@ export default function ARScreen() {
     return (
         <Box className="flex-1 bg-gray-100">
             <Box className="flex-1 bg-black relative">
-                {arEnabled && Device.isDevice ? (
+                {arEnabled && Device.isDevice && isFocused ? (
                     <ARView
                         ref={navigatorRef}
                         onModelClick={handleModelClick}
