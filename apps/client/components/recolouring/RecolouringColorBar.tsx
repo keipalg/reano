@@ -20,9 +20,9 @@ type Props = {
     isPending: boolean;
     bottomInset?: number;
     // Optional ref to the + button, used to spotlight it during onboarding.
-    addButtonRef?: RefObject<View>;
+    addButtonRef?: RefObject<View | null>;
     // Optional ref to the palette button, used to spotlight it during onboarding.
-    paletteButtonRef?: RefObject<View>;
+    paletteButtonRef?: RefObject<View | null>;
 };
 
 const RecolouringColorBar = forwardRef<View, Props>(

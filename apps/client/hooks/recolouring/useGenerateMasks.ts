@@ -44,6 +44,8 @@ export function useGenerateMasks() {
             setIsMaskPending(true);
         },
         onSuccess: (data) => {
+            // imageUri is null when the session has been reset — skip stale results.
+            if (!useRecolouringStore.getState().imageUri) return;
             setMasks(data.masks);
             setIsMaskPending(false);
         },
