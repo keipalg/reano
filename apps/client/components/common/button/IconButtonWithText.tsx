@@ -20,7 +20,7 @@ export default function IconButtonWithText({
     icon,
     onPress,
     size = 24,
-    textSize = "xl",
+    textSize = "base",
     color = "#000",
     className,
     hitSlop = 8,
@@ -32,7 +32,7 @@ export default function IconButtonWithText({
             onPress={onPress}
             hitSlop={hitSlop}
             disabled={disabled}
-            className={`flex-row justify-between gap-3 items-center border border-gray-300 rounded-xl bg-gray-100 py-3 px-5 ${className}`}
+            className={`flex-row justify-between gap-3 items-center border border-gray-300 rounded-xl bg-gray-100 py-4 px-5 ${className}`}
         >
             <View className="w-10 flex justify-center items-center">
                 {icon}

@@ -1,9 +1,9 @@
 import IconButtonWithText from "@/components/common/button/IconButtonWithText";
 import { Box } from "@/components/ui/box";
-import { Heading } from "@/components/ui/heading";
 import { Ionicons } from "@expo/vector-icons";
-import BottomSheet, { BottomSheetView } from "@gorhom/bottom-sheet";
+import BottomSheet, { BottomSheetBackdrop, BottomSheetView } from "@gorhom/bottom-sheet";
 import { RefObject } from "react";
+import { Text } from "react-native";
 
 type ArScreenshotBottomSheetProps = {
     previewSheetRef: RefObject<BottomSheet | null>;
@@ -35,17 +35,38 @@ export const ArScreenshotBottomSheet = ({
             ref={previewSheetRef}
             index={-1}
             onClose={handleClosePreview}
+            enableDynamicSizing
             enablePanDownToClose={true}
             enableContentPanningGesture={false}
-            backgroundStyle={{ backgroundColor: "white" }}
+            backdropComponent={(props) => (
+                <BottomSheetBackdrop
+                    {...props}
+                    disappearsOnIndex={-1}
+                    appearsOnIndex={0}
+                    opacity={0.5}
+                />
+            )}
+            backgroundStyle={{
+                borderTopLeftRadius: 16,
+                borderTopRightRadius: 16,
+            }}
         >
             <BottomSheetView
                 onLayout={(event) => handleOnLayoutChange(event)}
-                className="flex-1 px-6 pt-2"
+                className="flex-1 px-8 pt-6"
             >
-                <Heading className="text-center text-lg font-semibold mb-6">
+                <Text
+                    style={{
+                        textAlign: "center",
+                        fontSize: 18,
+                        fontFamily: "RethinkSans_700Bold",
+                        fontWeight: "700",
+                        color: "#262626",
+                        marginBottom: 14,
+                    }}
+                >
                     Choose Your Next Step
-                </Heading>
+                </Text>
 
                 <Box className="gap-3 mb-6">
                     {/* Recolour Button - hidden for video previews */}

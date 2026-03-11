@@ -47,7 +47,7 @@ export default function Index() {
                     paddingBottom: 16,
                 }}
                 showsVerticalScrollIndicator={false}
-                className="px-2"
+                className="px-3"
             >
                 <Text className="text-base">Welcome {name} </Text>
 
