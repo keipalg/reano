@@ -576,7 +576,7 @@ export class VbService {
 
 				The extracted keywords should be useful for furniture search.
 				Avoid overly abstract words.
-				Focus on style, material, and mood that can be used in product search.
+				Focus home decoration style, material, and mood that can be used in product search.
 
                 IMPORTANT:
                 - Do NOT extract, or repeat any visible text from the image.
@@ -605,10 +605,13 @@ export class VbService {
             case "keywords":
                 jsonKeys = ["keywords", "font"];
                 prompt += `
-                    Extract exactly 3 keywords in this strict order:
-                        1. One furniture style
-                        2. One material
-                        3. One overall mood
+                    Focus on the largest and most visually prominent images in the collage.
+                    Smaller accent images should be treated as supporting context only.
+
+                    Extract exactly 3 home decoration style related keyword in this strict order:
+                    - One home decoration style
+                    - One material, texture
+                    - One overall mood, tone
 
                     Rules:
                         - Each keyword must be a single word.
@@ -631,7 +634,10 @@ export class VbService {
             case "title":
                 jsonKeys = ["title"];
                 prompt += `
-                    Suggest a short and creative title for a vision board based on the style and feeling of this image.
+                    Focus on the largest and most visually prominent images in the collage.
+                    Smaller accent images should be treated as supporting context only.
+
+                    Suggest a short and creative title for a vision board based on the style and feeling of this image. Use home decoration styling terminology.
 						Return ONLY valid JSON in this format:
 						{
 							"title": "Vision Board Title"
@@ -642,6 +648,9 @@ export class VbService {
             case "all":
                 jsonKeys = ["colors", "keywords", "title", "font"];
                 prompt += `
+					Focus on the largest and most visually prominent images in the collage.
+					Smaller accent images should be treated as supporting context only.
+
 					Extract the following from the image:
 
                     1) Colors:
@@ -651,10 +660,10 @@ export class VbService {
                     - The other three must have "dominant": false.
 
                     2) Keywords:
-                    Extract exactly 3 keywords in this strict order:
-                    - One furniture style
-                    - One material
-                    - One overall mood
+                    Extract exactly 3 home decoration style related keyword in this strict order:
+                    - One home decoration style 
+                    - One material, texture
+                    - One overall mood, tone
 
                     Rules for keywords:
                     - Each must be a single word.
@@ -663,7 +672,7 @@ export class VbService {
                     - Do NOT use synonyms or closely related words.
 
                     3) Title:
-                    - Suggest a short and creative title (max 4 words).
+                    - Suggest a short and creative title (max 4 words). Use home decoration terminology.
                     - The title must NOT contain any words visible in the image.
                     - Do NOT reuse any of the 3 keywords in the title.
 
@@ -688,6 +697,23 @@ export class VbService {
                     "font": "FontName"
                     }
 					`;
+                break;
+
+            case "description":
+                jsonKeys = ["description"];
+                prompt += `
+                    Write 1-2 sentences describing the interior style, materials, and mood visible in the image.
+                    Focus on the largest and most visually prominent images in the collage.
+                    Smaller accent images should be treated as supporting context only.
+                    Use vocabulary that appears in furniture product descriptions (e.g. "natural oak veneer", "brushed brass hardware", "linen upholstery", "warm minimalism", "aged leather").
+                    This description will be used to search for matching furniture — be specific and concrete about materials and finishes.
+                    Do NOT copy any text visible in the image.
+
+                    Return ONLY valid JSON in this format:
+                    {
+                        "description": "1-2 sentence style description"
+                    }
+                `;
                 break;
         }
 

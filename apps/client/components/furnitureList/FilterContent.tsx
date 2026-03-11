@@ -382,10 +382,10 @@ export default function FilterContent({ onClose }: { onClose: () => void }) {
 
                 {/* Bottom action bar */}
                 <View className="flex-row gap-3 px-4 py-3 ">
-                    <SecondaryButton onPress={handleReset} className="flex-1 h-12">
+                    <SecondaryButton onPress={handleReset} className="flex-1">
                         Clear
                     </SecondaryButton>
-                    <PrimaryButton onPress={handleApply} className="flex-1 h-12">
+                    <PrimaryButton onPress={handleApply} className="flex-1">
                         Apply
                     </PrimaryButton>
                 </View>

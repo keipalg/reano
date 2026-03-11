@@ -36,9 +36,9 @@ const useRoomType = () => {
             if (!token) throw new Error("No auth token found");
 
             const client = createClient(token);
-            const res = await client.api.visionboard[":id"].$patch({
+            const res = await (client.api.visionboard[":id"] as any).$patch({
                 param: { id: payload.id },
-                json: { selectedRoomTypeIds: payload.selectedRoomTypeIds },
+                form: { selectedRoomTypeIds: JSON.stringify(payload.selectedRoomTypeIds) },
             });
 
             if (!res.ok) throw new Error("Failed to update room type");

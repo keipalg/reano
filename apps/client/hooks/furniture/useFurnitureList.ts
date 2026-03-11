@@ -30,8 +30,19 @@ export function useFurnitureList() {
     const { data: recommendations, isLoading: isRecommendationsLoading } =
         useQuery({
             queryKey: ["recommendations", selectedVisionBoardId],
-            queryFn: () => fetchRecommendations(token!, selectedVisionBoardId!),
+            queryFn: async () => {
+                const result = await fetchRecommendations(token!, selectedVisionBoardId!);
+                console.log("[AR] Recommendations fetched for visionBoardId:", selectedVisionBoardId, "— count:", result.length, "items:", result.map((r) => ({ skuId: r.skuId, ranking: r.ranking })));
+                return result;
+            },
             enabled: !!token && !!selectedVisionBoardId,
+            // Poll every 4s while recommendations are empty (background generation in progress)
+            refetchInterval: (query) => {
+                const data = query.state.data;
+                if (!data || data.length === 0) return 4000;
+                return false;
+            },
+            refetchIntervalInBackground: false,
         });
 
     const uniqueItems = useMemo(() => {

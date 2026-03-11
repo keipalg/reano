@@ -21,7 +21,8 @@ export default function SecondaryButton({
         <Pressable
             disabled={disabled || selected}
             onPress={onPress}
-            className={`rounded-xl flex-row items-center justify-center px-6 py-3.5 ${className ?? ""}`}
+            className={`rounded-xl flex-row items-center justify-center px-6 ${className ?? ""}`}
+            style={{ height: 48 }}
         >
             {({ pressed }) => {
                 const state = disabled

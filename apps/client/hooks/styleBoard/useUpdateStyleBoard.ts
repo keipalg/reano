@@ -66,6 +66,7 @@ const useUpdateStyleBoard = () => {
                 );
             }
             const data = await res.json();
+            console.log("[StyleBoard] Updated successfully — id:", data.id, "title:", data.title, "keywords:", data.keywords?.map((k: any) => k.keyword), "colors:", data.colors?.map((c: any) => c.hexCode));
             return data;
         },
         onSuccess: () => {

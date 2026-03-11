@@ -118,6 +118,12 @@ export default function ARScreen() {
     }, [isFocused, clearAll]);
 
     useEffect(() => {
+        if (vbId) {
+            useVisionBoardStore.getState().setSelectedVisionBoardId(vbId);
+        }
+    }, [vbId]);
+
+    useEffect(() => {
         const loadScene = async () => {
             if (!sceneId || !token) return;
             try {

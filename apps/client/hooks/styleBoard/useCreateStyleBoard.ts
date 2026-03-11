@@ -56,8 +56,9 @@ const useCreateStyleBoard = () => {
                 console.error("Failed to create StyleBoard:", res);
                 throw new Error("Failed to create StyleBoard");
             }
-            console.log("StyleBoard created successfully:");
-            return res.json();
+            const data = await res.json();
+            console.log("[StyleBoard] Created successfully — id:", data.id, "title:", data.title, "keywords:", data.keywords?.map((k: any) => k.keyword), "colors:", data.colors?.map((c: any) => c.hexCode));
+            return data;
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["visionboard"] });

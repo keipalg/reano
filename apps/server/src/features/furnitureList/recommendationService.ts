@@ -19,6 +19,7 @@ import {
     generateEmbedding,
     generateEmbeddingBatch,
     cosineSimilarity,
+    hexToColorName,
     type VisionBoardEmbeddingInput,
 } from "./embeddingService.js";
 
@@ -35,9 +36,9 @@ export class RecommendationService {
      * Joins furniture, category, and brand tables to build text descriptions,
      * then calls OpenAI in batches and stores vectors in sku.embedding column.
      */
-    async generateSkuEmbeddings(): Promise<{ generated: number }> {
-        // Query SKUs that don't have embeddings yet, joining related tables
-        const skusToEmbed = await this.db
+    async generateSkuEmbeddings(force = false): Promise<{ generated: number }> {
+        // Query SKUs, optionally skipping those that already have embeddings
+        const query = this.db
             .select({
                 skuId: skuTable.id,
                 skuName: skuTable.name,
@@ -48,8 +49,8 @@ export class RecommendationService {
             })
             .from(skuTable)
             .leftJoin(furnitureTable, eq(skuTable.furnitureId, furnitureTable.id))
-            .leftJoin(brandTable, eq(furnitureTable.brandId, brandTable.id))
-            .where(isNull(skuTable.embedding));
+            .leftJoin(brandTable, eq(furnitureTable.brandId, brandTable.id));
+        const skusToEmbed = force ? await query : await query.where(isNull(skuTable.embedding));
 
         if (skusToEmbed.length === 0) {
             return { generated: 0 };
@@ -101,6 +102,7 @@ export class RecommendationService {
 
         //Build text description and generate embedding
         const vbDescription = buildVisionBoardDescription(vbData);
+        console.log("[RecommendationService] Embedding text for visionBoardId:", visionBoardId, "\n---\n" + vbDescription + "\n---");
         const vbEmbedding = await generateEmbedding(vbDescription);
 
         //Fetch all SKUs with embeddings
@@ -124,24 +126,21 @@ export class RecommendationService {
             }))
             .sort((a, b) => b.similarity - a.similarity);
 
-        //Take top 10%, minimum 5
-        const topN = Math.max(Math.ceil(skus.length * 0.1), 5);
+        //Take top 10
+        const topN = Math.min(10, skus.length);
         const topResults = scored.slice(0, topN);
 
-        //Upsert into recommendation table
-        for (const result of topResults) {
-            await this.db
-                .insert(recommendationTable)
-                .values({
-                    visionBoardId,
-                    skuId: result.skuId,
-                    ranking: result.similarity,
-                })
-                .onConflictDoUpdate({
-                    target: [recommendationTable.visionBoardId, recommendationTable.skuId],
-                    set: { ranking: result.similarity },
-                });
-        }
+        // Replace recommendations: delete stale rows then bulk insert fresh top 10
+        await this.db
+            .delete(recommendationTable)
+            .where(eq(recommendationTable.visionBoardId, visionBoardId));
+        await this.db
+            .insert(recommendationTable)
+            .values(topResults.map((r) => ({
+                visionBoardId,
+                skuId: r.skuId,
+                ranking: r.similarity,
+            })));
 
         const mappedResults = topResults.map((r) => ({
             skuId: r.skuId,
@@ -193,7 +192,7 @@ export class RecommendationService {
         const vb = vbRows[0];
 
         // Fetch related data in parallel
-        const [keywords, colors] = await Promise.all([
+        const [keywords, dominantColors, otherColors] = await Promise.all([
             this.db
                 .select({ keyword: vb_keyword.keyword })
                 .from(vb_keyword)
@@ -202,13 +201,18 @@ export class RecommendationService {
                 .select({ hexCode: vb_color.hexCode })
                 .from(vb_color)
                 .where(and(eq(vb_color.vbId, visionBoardId), eq(vb_color.dominant, true))),
+            this.db
+                .select({ hexCode: vb_color.hexCode })
+                .from(vb_color)
+                .where(and(eq(vb_color.vbId, visionBoardId), eq(vb_color.dominant, false))),
         ]);
 
         return {
             title: vb.title,
             description: vb.description,
             keywords: keywords.map((k) => k.keyword),
-            colorHexCodes: colors.map((c) => c.hexCode),
+            dominantColorName: dominantColors[0] ? hexToColorName(dominantColors[0].hexCode) : null,
+            colorNames: otherColors.map((c) => hexToColorName(c.hexCode)),
         };
     }
 }
