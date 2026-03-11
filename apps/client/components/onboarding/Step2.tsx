@@ -10,7 +10,7 @@ export default function Step2() {
             p.loop = true;
             p.muted = true;
             p.play();
-        }
+        },
     );
 
     return (
@@ -28,7 +28,10 @@ export default function Step2() {
                 <Heading size="3xl" className="text-typography-900 text-center">
                     See furniture in your{"\n"}real room
                 </Heading>
-                <Text size="md" className="text-typography-500 text-center leading-relaxed">
+                <Text
+                    size="md"
+                    className="text-typography-500 text-center leading-relaxed"
+                >
                     Get personalized furniture recommendations, based on your
                     style, then place them in your space using AR to see how
                     exactly they'll look.
