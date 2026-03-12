@@ -13,10 +13,14 @@ const useStyleBoardCapture = () => {
     const captureStyleBoard = async (
         editorRef: React.RefObject<View | null>,
         isSaveLocal: boolean,
+        setForceDisableEditing: (disable: boolean) => Promise<void> | void,
     ) => {
         try {
             if (!editorRef.current) return null;
-
+            if (setForceDisableEditing) {
+                await setForceDisableEditing(true);
+                await new Promise((resolve) => setTimeout(resolve, 50));
+            }
             const tmpUri = await captureRef(editorRef.current, {
                 format: "png",
                 quality: 1,
@@ -31,7 +35,9 @@ const useStyleBoardCapture = () => {
                     await MediaLibrary.createAssetAsync(tmpUri);
                 }
             }
-
+            if (setForceDisableEditing) {
+                await setForceDisableEditing(false);
+            }
             return tmpUri;
         } catch (err) {
             console.error(err);

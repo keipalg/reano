@@ -9,7 +9,7 @@ import {
     type NewVisionBoard,
 } from "@reano/db";
 import { VisionBoardError } from "./vbError.js";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import {
     AllResultSchema,
     ColorsResultSchema,
@@ -44,7 +44,8 @@ export class VbService {
         const vbList = await this.db
             .select()
             .from(vision_board)
-            .where(eq(vision_board.userId, userId));
+            .where(eq(vision_board.userId, userId))
+            .orderBy(desc(vision_board.updatedAt));
 
         const queriedVbList = await Promise.all(
             vbList.map(async (vb) => {
@@ -335,6 +336,7 @@ export class VbService {
             // Update VisionBoard
             /* ---------------------- */
             const updateVBFields: Partial<NewVisionBoard> = {};
+            updateVBFields.updatedAt = new Date();
 
             if (updateData.title !== undefined) {
                 updateVBFields.title = updateData.title;

@@ -1,13 +1,12 @@
-import { use, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { View, Alert, Pressable, Text, TextInput, Modal } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import DraggableImage from "@/components/styleBoard/DraggableImage";
-import { AntDesign, Entypo, Feather, Ionicons, MaterialCommunityIcons, MaterialIcons } from "@expo/vector-icons";
+import { AntDesign, Feather, Ionicons, MaterialIcons } from "@expo/vector-icons";
 import useCreateStyleBoard from "@/hooks/styleBoard/useCreateStyleBoard";
-import { Color, Keyword, localImage, remoteImage, useStyleBoardStore } from "@/store/styleBoardStore";
+import { Color, Keyword, useStyleBoardStore } from "@/store/styleBoardStore";
 import { useSearchParams } from "expo-router/build/hooks";
 import pickImageHandler from "@/components/styleBoard/pickImageHandler";
-import { Spinner } from "@/components/ui/spinner";
 import { router, Stack } from "expo-router";
 import DraggableText from "@/components/styleBoard/DraggableText";
 import useFetchStyleBoardById from "@/hooks/styleBoard/useFetchStyleBoardById";
@@ -51,9 +50,10 @@ const StyleBoardEditorScreen = () => {
     const { createPresetStyleBoard } = usePresetStyleBoard();
 
     const { captureStyleBoard } = useStyleBoardCapture();
+    const [forceDisableEditing, setForceDisableEditing] = useState(false);
     const [isBoardReady, setIsBoardReady] = useState(false);
     const [isRoomTypeSheetOpen, setIsRoomTypeSheetOpen] = useState(false);
-    const { images, updateStyleBoardScreenshot, resetCreateVb, roomTypeIds, resetRemoteVbDetail, addDraftStyleBoard, undo, redo, isGenerateBottomSheetOpen, openGenerateBottomSheet, resetDraftStyleBoards } = useStyleBoardStore();
+    const { images, updateStyleBoardScreenshot, resetCreateVb, roomTypeIds, resetRemoteVbDetail, addDraftStyleBoard, undo, redo, isGenerateBottomSheetOpen, openGenerateBottomSheet, closeGenerateBottomSheet, resetDraftStyleBoards } = useStyleBoardStore();
     const draftStyleBoards = useStyleBoardStore((state) => state.draftStyleBoards);
     const currentStyleBoardIndex = useStyleBoardStore(
         (state) => state.currentStyleBoardIndex
@@ -83,7 +83,7 @@ const StyleBoardEditorScreen = () => {
             confirmLabel: "Download",
             onConfirm: () => {
                 if (!editorRef.current) return;
-                captureStyleBoard(editorRef, true);
+                captureStyleBoard(editorRef, true, setForceDisableEditing);
                 setShowConfirmationModal(false);
             },
             cancelLabel: "Cancel",
@@ -96,7 +96,7 @@ const StyleBoardEditorScreen = () => {
             text: "Save your board before leaving?",
             confirmLabel: "Save & Exit",
             onConfirm: async () => {
-                const screenShotFileUri = await captureStyleBoard(editorRef, false);
+                const screenShotFileUri = await captureStyleBoard(editorRef, false, setForceDisableEditing);
                 if (!screenShotFileUri || !currentDraft) {
                     Alert.alert("Error", "Failed to capture style board");
                     return;
@@ -124,7 +124,7 @@ const StyleBoardEditorScreen = () => {
             text: "See furniture recommendations for your Living Room in AR.",
             confirmLabel: "View in AR",
             onConfirm: async () => {
-                const screenShotFileUri = await captureStyleBoard(editorRef, false);
+                const screenShotFileUri = await captureStyleBoard(editorRef, false, setForceDisableEditing);
                 if (!screenShotFileUri) {
                     Alert.alert("Error", "Failed to capture style board");
                     return;
@@ -223,7 +223,7 @@ const StyleBoardEditorScreen = () => {
             hasCreatedRef.current = true;
 
             (async () => {
-                const uri = await captureStyleBoard(editorRef, false);
+                const uri = await captureStyleBoard(editorRef, false, setForceDisableEditing);
 
                 if (uri && images && roomTypeIds) {
                     try {
@@ -235,7 +235,6 @@ const StyleBoardEditorScreen = () => {
                         addDraftStyleBoard(result, true);
                         resetCreateVb();
                         setIsBoardReady(true);
-                        setCurrentStyleBoardTip("menu");
                     } catch (error) {
                         Alert.alert("Error", "Failed to create style board");
                     }
@@ -278,7 +277,7 @@ const StyleBoardEditorScreen = () => {
     /**
      * Tool Tip
      */
-    const { currentStyleBoardTip, setCurrentStyleBoardTip } = useOnboardingStore();
+    const { currentStyleBoardTip, setCurrentStyleBoardTip, resetStyleBoardTip, markStyleBoardTipSeen, hasSeenStyleBoardTip } = useOnboardingStore();
     const menuTarget = useSpotlightTarget(
         { text: "Add keywords, photos, or save your board" },
         {
@@ -311,9 +310,7 @@ const StyleBoardEditorScreen = () => {
         {
             borderRadius: 8,
             afterHide: () => {
-                setTimeout(() => {
-                    setCurrentStyleBoardTip("generate");
-                }, 5000);
+                setCurrentStyleBoardTip("generate");
             }
         }
     );
@@ -338,7 +335,8 @@ const StyleBoardEditorScreen = () => {
                 await new Promise((resolve) => setTimeout(resolve, 400));
             },
             afterHide: () => {
-                setCurrentStyleBoardTip(null);
+                closeGenerateBottomSheet();
+                setCurrentStyleBoardTip("ARView");
             }
         }
     );
@@ -348,11 +346,15 @@ const StyleBoardEditorScreen = () => {
         {
             borderRadius: 8,
             tooltipPosition: "above",
+            afterHide: () => {
+                markStyleBoardTipSeen();
+                resetStyleBoardTip();
+            }
         }
     );
 
     useEffect(() => {
-        if (currentDraft && isBoardReady) {
+        if (currentStyleBoardTip) {
             switch (currentStyleBoardTip) {
                 case "menu":
                     menuTarget.trigger();
@@ -376,8 +378,19 @@ const StyleBoardEditorScreen = () => {
                     break;
             }
         }
-    }, [currentStyleBoardTip, isBoardReady]);
+    }, [currentStyleBoardTip]);
 
+    useEffect(() => {
+        if (!hasSeenStyleBoardTip && initialLoadDone && currentDraft && isBoardReady) {
+            setCurrentStyleBoardTip("menu");
+        }
+    }, [
+        initialLoadDone,
+        currentDraft,
+        isBoardReady,
+        currentStyleBoardTip,
+        hasSeenStyleBoardTip
+    ]);
 
     return (
         <>
@@ -458,6 +471,7 @@ const StyleBoardEditorScreen = () => {
                                                 containerHeight={containerSize.height}
                                                 imgLength={currentDraft.images.length}
                                                 onLoad={() => setLoadedCount(prev => prev + 1)}
+                                                forceDisableEditing={forceDisableEditing}
                                             />
                                         ))}
                                         {currentDraft && currentDraft.keywords.map((keyword) => (

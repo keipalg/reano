@@ -384,7 +384,7 @@ export const STYLEBOARD_TEMPLATE: PresetStyleBoard[] = [
         description:
             "Minimalist design focuses on simplicity, clean lines, and uncluttered spaces. It uses a neutral color palette and functional furniture to create a calm and airy environment.",
         screenshot: {
-            uri: Image.resolveAssetSource(IMAGES.vb4_1).uri,
+            uri: Image.resolveAssetSource(IMAGES.vb4_screenshot).uri,
             name: "vb4_image1.webp",
             type: "image/webp",
         },
@@ -489,7 +489,7 @@ export const STYLEBOARD_TEMPLATE: PresetStyleBoard[] = [
         description:
             "Japandi blends Japanese minimalism with Scandinavian functionality. It emphasizes simplicity, natural materials, and muted colors to create calm and balanced spaces.",
         screenshot: {
-            uri: Image.resolveAssetSource(IMAGES.vb5_1).uri,
+            uri: Image.resolveAssetSource(IMAGES.vb5_screenshot).uri,
             name: "vb5_image1.webp",
             type: "image/webp",
         },
@@ -594,7 +594,7 @@ export const STYLEBOARD_TEMPLATE: PresetStyleBoard[] = [
         description:
             "Modern interiors feature sleek lines, minimal ornamentation, and a mix of materials like metal, glass, and wood. The style often uses neutral colors with bold accent pieces.",
         screenshot: {
-            uri: Image.resolveAssetSource(IMAGES.vb6_1).uri,
+            uri: Image.resolveAssetSource(IMAGES.vb6_screenshot).uri,
             name: "vb6_image1.webp",
             type: "image/webp",
         },
@@ -698,7 +698,7 @@ export const STYLEBOARD_TEMPLATE: PresetStyleBoard[] = [
         description:
             "Contemporary style reflects current design trends and evolves over time. It combines clean lines with soft textures and focuses on comfort while maintaining a polished look.",
         screenshot: {
-            uri: Image.resolveAssetSource(IMAGES.vb7_1).uri,
+            uri: Image.resolveAssetSource(IMAGES.vb7_screenshot).uri,
             name: "vb7_image1.webp",
             type: "image/webp",
         },
@@ -803,7 +803,7 @@ export const STYLEBOARD_TEMPLATE: PresetStyleBoard[] = [
         description:
             "Bohemian style is eclectic and expressive, mixing patterns, textures, and colors freely. It often includes plants, handmade decor, and global influences for a relaxed, lived-in feel.",
         screenshot: {
-            uri: Image.resolveAssetSource(IMAGES.vb8_1).uri,
+            uri: Image.resolveAssetSource(IMAGES.vb8_screenshot).uri,
             name: "vb8_image1.webp",
             type: "image/webp",
         },
@@ -917,7 +917,7 @@ export const STYLEBOARD_TEMPLATE: PresetStyleBoard[] = [
         description:
             "Rustic interiors highlight natural textures like wood and stone to create a warm, earthy atmosphere. The style feels cozy and grounded, often inspired by countryside homes.",
         screenshot: {
-            uri: Image.resolveAssetSource(IMAGES.vb9_1).uri,
+            uri: Image.resolveAssetSource(IMAGES.vb9_screenshot).uri,
             name: "vb9_image1.webp",
             type: "image/webp",
         },
@@ -1022,7 +1022,7 @@ export const STYLEBOARD_TEMPLATE: PresetStyleBoard[] = [
         description:
             "Glam design is luxurious and elegant, featuring rich fabrics, metallic accents, and statement lighting. It focuses on creating a bold, sophisticated atmosphere.",
         screenshot: {
-            uri: Image.resolveAssetSource(IMAGES.vb10_1).uri,
+            uri: Image.resolveAssetSource(IMAGES.vb10_screenshot).uri,
             name: "vb10_image1.webp",
             type: "image/webp",
         },
@@ -1136,7 +1136,7 @@ export const STYLEBOARD_TEMPLATE: PresetStyleBoard[] = [
         description:
             "Coastal interiors are light and breezy, inspired by beachside living. They use soft blues, whites, and natural textures to create a relaxed and airy feel.",
         screenshot: {
-            uri: Image.resolveAssetSource(IMAGES.vb11_1).uri,
+            uri: Image.resolveAssetSource(IMAGES.vb11_screenshot).uri,
             name: "vb11_image1.webp",
             type: "image/webp",
         },
@@ -1250,7 +1250,7 @@ export const STYLEBOARD_TEMPLATE: PresetStyleBoard[] = [
         description:
             "Traditional style is classic and timeless, featuring rich colors, detailed furniture, and elegant finishes. It often draws inspiration from European design.",
         screenshot: {
-            uri: Image.resolveAssetSource(IMAGES.vb12_1).uri,
+            uri: Image.resolveAssetSource(IMAGES.vb12_screenshot).uri,
             name: "vb12_image1.webp",
             type: "image/webp",
         },
