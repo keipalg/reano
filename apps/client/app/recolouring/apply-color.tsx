@@ -1,4 +1,5 @@
 import BackButton from "@/components/common/button/BackButton";
+import ActionIconButtonClean from "@/components/common/button/ActionIconButtonClean";
 import ColorPickerModal from "@/components/common/colorpicker/ColorPickerModal";
 import ConfirmationModal from "@/components/common/modal/ConfirmationModal";
 import SkiaProgressOverlay from "@/components/common/SkiaProgressOverlay";
@@ -20,7 +21,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function ApplyScreen() {
     const router = useRouter();
-    const { bottom } = useSafeAreaInsets();
+    const { bottom, top } = useSafeAreaInsets();
     const { width, height } = useWindowDimensions();
     const [isPreviewMode, setIsPreviewMode] = useState(false);
     const [pickerVisible, setPickerVisible] = useState(false);
@@ -35,6 +36,7 @@ export default function ApplyScreen() {
         (s) => s.markRecolouringTipSeen,
     );
     const [isOnboarding, setIsOnboarding] = useState(!hasSeenRecolouringTip);
+    const [isPolishStep, setIsPolishStep] = useState(false);
 
     const showToast = useToastStore((state) => state.show);
 
@@ -83,9 +85,11 @@ export default function ApplyScreen() {
         {
             tooltipPosition: "below",
             tooltipWidth: 310,
-            borderRadius: 8,
+            borderRadius: 100,
+            secondaryBorderRadius: 2,
             spotlightPadding: 0,
             afterHide: () => {
+                setIsPolishStep(false);
                 markRecolouringTipSeen();
                 setIsOnboarding(false);
             },
@@ -99,10 +103,11 @@ export default function ApplyScreen() {
             {
                 tooltipPosition: "above",
                 tooltipWidth: 256,
-                borderRadius: 20,
-                spotlightPadding: 0,
+                borderRadius: 4,
+                spotlightPadding: 2,
                 tooltipOffset: 10,
                 afterHide: () => {
+                    setIsPolishStep(true);
                     showPolishTip();
                 },
             },
@@ -198,6 +203,22 @@ export default function ApplyScreen() {
                 <BackButton onPress={() => setExitModalVisible(true)} />
             )}
 
+            {!isPreviewMode && (
+                <ActionIconButtonClean
+                    name="info"
+                    onPress={() => {
+                        setIsOnboarding(true);
+                        showColorBarTip();
+                    }}
+                    style={{
+                        position: "absolute",
+                        left: 40,
+                        top: top + 80,
+                        zIndex: 10,
+                    }}
+                />
+            )}
+
             {isCurrentSaved ? (
                 <ConfirmationModal
                     showModal={exitModalVisible}
@@ -246,6 +267,8 @@ export default function ApplyScreen() {
                 }
                 onSave={color ? () => setSaveModalVisible(true) : undefined}
                 showLabels={isOnboarding}
+                dimButtons={isOnboarding}
+                polishActive={isPolishStep}
                 polishButtonRef={polishButtonRef}
                 polishLabelRef={polishLabelRef}
             />

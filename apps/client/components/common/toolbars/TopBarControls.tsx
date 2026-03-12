@@ -27,6 +27,7 @@ export function ToolbarRow({
     labelRef,
     label,
     showLabel,
+    dim,
     children,
 }: {
     ref?: Ref<View>;
@@ -34,10 +35,15 @@ export function ToolbarRow({
     labelRef?: Ref<View>;
     label: string;
     showLabel?: boolean;
+    /** When true, dims the entire row (pill + button) to the disabled opacity. */
+    dim?: boolean;
     children: ReactNode;
 }) {
     return (
-        <View ref={ref} className="flex-row items-center gap-2.5">
+        <View
+            ref={ref}
+            className={`flex-row items-center gap-2.5${dim ? " opacity-35" : ""}`}
+        >
             {showLabel && (
                 <View
                     ref={labelRef}
