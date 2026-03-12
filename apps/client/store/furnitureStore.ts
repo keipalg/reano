@@ -4,7 +4,7 @@ import type { FurnitureItem } from "@/components/furnitureList/types";
 
 type FurnitureState = {
     selectedItem: FurnitureItem | null;
-    setSelectedItem: (item: FurnitureItem) => void;
+    setSelectedItem: (item: FurnitureItem | null) => void;
 };
 
 export const useFurnitureStore = create<FurnitureState>()((set) => ({

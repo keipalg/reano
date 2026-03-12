@@ -19,7 +19,6 @@ import {
     fetchSceneById,
     uploadVideo,
     fetchPlacedFurnitureBySceneId,
-    savePlacedFurniture,
     uploadSceneThumbnail,
     type SceneItem,
     type PlacedFurnitureItem,
@@ -27,6 +26,7 @@ import {
 import * as Haptics from "expo-haptics";
 import BackButton from "@/components/common/button/BackButton";
 import { useARFurnitureStore } from "@/store/arStore";
+import { useFurnitureStore } from "@/store/furnitureStore";
 import { useRecolouringStore } from "@/store/recolouringStore";
 import { ArScreenshotBottomSheet } from "@/components/ar/bottomsheet/ArScreenshotBottomSheet";
 import { ArObjectSelectedBottomSheet } from "@/components/ar/bottomsheet/ArObjectSelectedBottomSheet";
@@ -39,6 +39,8 @@ import { ArGestureGuide } from "@/components/ar/ArGestureGuide";
 import { useOnboardingStore } from "@/store/onboardingStore";
 import ConfirmationModal from "@/components/common/modal/ConfirmationModal";
 import { getPlatformFilePath } from "@/utils/filePath";
+import { ArToolBar } from "@/components/ar/ArToolBar";
+import { useSaveScene } from "@/hooks/ar/useSaveScene";
 
 export default function ARScreen() {
     const { vbId, sceneId, roomType } = useLocalSearchParams<{
@@ -60,6 +62,9 @@ export default function ARScreen() {
         (state) => state.markARGestureGuideSeen,
     );
     const clearAll = useARFurnitureStore((state) => state.clearAll);
+    const setSelectedFurnitureItem = useFurnitureStore(
+        (state) => state.setSelectedItem,
+    );
     const placedItems = useARFurnitureStore((state) => state.placedItems);
     const addFurniture = useARFurnitureStore((state) => state.addFurniture);
     const replaceFurniture = useARFurnitureStore(
@@ -71,7 +76,15 @@ export default function ARScreen() {
     const hasInitialized = useRef(false);
     const router = useRouter();
 
-    // Helper function to create scene if it doesn't exist
+    // Use the unified save scene hook
+    const { saveScene, isSaving, hasFurniture } = useSaveScene(
+        navigatorRef,
+        scene,
+        vbId,
+        roomType,
+    );
+
+    // Helper function to create scene if it doesn't exist (for screenshots/videos)
     const createSceneIfNotExists = async (
         currentSceneId: string | undefined | null,
         options?: { thumbnailPath?: string; captureThumbnail?: boolean },
@@ -289,6 +302,7 @@ export default function ARScreen() {
     }, [sceneId, token]);
 
     const [exitModalVisible, setExitModalVisible] = useState(false);
+    const [resetModalVisible, setResetModalVisible] = useState(false);
 
     const handleBack = () => {
         setExitModalVisible(true);
@@ -302,52 +316,37 @@ export default function ARScreen() {
     const handleExitConfirm = async () => {
         setExitModalVisible(false);
 
-        if (placedItems.length === 0) {
+        if (!hasFurniture) {
             // No furniture to save, just exit
             router.back();
             return;
         }
 
-        let currentSceneId = scene?.id;
+        // Use the unified save scene function
+        await saveScene({ captureThumbnail: true });
+        router.back();
+    };
 
-        try {
-            // Create scene if it doesn't exist (with thumbnail capture)
-            currentSceneId = await createSceneIfNotExists(currentSceneId, {
-                captureThumbnail: true,
-            });
+    const handleSaveScene = async () => {
+        await saveScene({ captureThumbnail: true });
+    };
 
-            if (!currentSceneId) {
-                // Failed to create scene, still exit
-                router.back();
-                return;
-            }
-
-            // Save placed furniture
-            if (token) {
-                const furnitureToSave = placedItems.map((item) => ({
-                    skuId: item.skuId,
-                    positionX: item.position[0],
-                    positionY: item.position[1],
-                    positionZ: item.position[2],
-                    rotationX: item.rotation[0],
-                    rotationY: item.rotation[1],
-                    rotationZ: item.rotation[2],
-                    scale: item.scale,
-                }));
-
-                await savePlacedFurniture(
-                    token,
-                    currentSceneId,
-                    furnitureToSave,
-                );
-                console.log("Placed furniture saved successfully");
-            }
-        } catch (error) {
-            console.error("Error saving scene data:", error);
-        } finally {
-            // Always exit
-            router.back();
+    const handleReset = () => {
+        if (!hasFurniture) {
+            // Nothing to reset
+            return;
         }
+        setResetModalVisible(true);
+    };
+
+    const handleResetConfirm = () => {
+        setResetModalVisible(false);
+        clearAll();
+        setSelectedFurnitureItem(null);
+    };
+
+    const handleResetCancel = () => {
+        setResetModalVisible(false);
     };
 
     const handleModelClick = (skuId: string) => {
@@ -687,17 +686,30 @@ export default function ARScreen() {
                         onVariantSelect={handleARVariantSelect}
                         onClose={handleObjectSelectedClose}
                     />
+                    <ArToolBar
+                        onSaveScene={handleSaveScene}
+                        onReset={handleReset}
+                        isSaving={isSaving}
+                    />
                 </>
             )}
             <ConfirmationModal
                 showModal={exitModalVisible}
                 setShowModal={() => {}}
                 title="Keep your progress?"
-                text="Save your changes before
-heading back."
+                text="Save your changes before heading back."
                 confirmLabel="Save & Exit"
                 onConfirm={handleExitConfirm}
                 onCancel={handleExitCancel}
+            />
+            <ConfirmationModal
+                showModal={resetModalVisible}
+                setShowModal={() => {}}
+                title="Reset Scene?"
+                text="This will remove all furniture from the scene."
+                confirmLabel="Reset"
+                onConfirm={handleResetConfirm}
+                onCancel={handleResetCancel}
             />
         </Box>
     );
