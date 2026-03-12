@@ -20,6 +20,9 @@ type Props = {
     isEnhancePending?: boolean;
     // When true (during onboarding), shows a text label pill to the left of each button.
     showLabels?: boolean;
+    // When true, dims all toolbar rows; polishActive exempts the polish row from dimming.
+    dimButtons?: boolean;
+    polishActive?: boolean;
     // Refs for the polish row elements, used to spotlight them separately during onboarding.
     polishButtonRef?: RefObject<View | null>;
     polishLabelRef?: RefObject<View | null>;
@@ -33,12 +36,14 @@ export default function RecolouringToolbar({
     onPolish,
     isEnhancePending = false,
     showLabels = false,
+    dimButtons = false,
+    polishActive = false,
     polishButtonRef,
     polishLabelRef,
 }: Props) {
     return (
         <TopBarControlsContainer>
-            <ToolbarRow label="Hide Menus" showLabel={showLabels}>
+            <ToolbarRow label="Hide Menus" showLabel={showLabels} dim={dimButtons}>
                 <TouchableOpacity
                     className="w-12 h-12 rounded-full bg-reano-neutral-30 items-center justify-center"
                     onPress={onTogglePreview}
@@ -50,9 +55,9 @@ export default function RecolouringToolbar({
             </ToolbarRow>
             {!isPreviewMode && (
                 <>
-                    <ToolbarRow label="Save Image" showLabel={showLabels}>
+                    <ToolbarRow label="Save Image" showLabel={showLabels} dim={dimButtons || !onSave || isEnhancePending}>
                         <Pressable
-                            className={`w-12 h-12 rounded-full bg-reano-neutral-30 items-center justify-center${!onSave || isEnhancePending ? " opacity-35" : ""}`}
+                            className="w-12 h-12 rounded-full bg-reano-neutral-30 items-center justify-center"
                             onPress={onSave}
                             disabled={
                                 isSavePending || isEnhancePending || !onSave
@@ -75,11 +80,12 @@ export default function RecolouringToolbar({
                     <ToolbarRow
                         label="Polish Image"
                         showLabel={showLabels}
+                        dim={(dimButtons && !polishActive) || !onPolish}
                         labelRef={polishLabelRef}
                     >
                         <TouchableOpacity
                             ref={polishButtonRef}
-                            className={`w-12 h-12 rounded-full bg-reano-neutral-30 items-center justify-center${!onPolish ? " opacity-35" : ""}`}
+                            className="w-12 h-12 rounded-full bg-reano-neutral-30 items-center justify-center"
                             onPress={onPolish}
                             disabled={isEnhancePending || !onPolish}
                         >

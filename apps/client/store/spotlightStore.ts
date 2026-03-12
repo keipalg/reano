@@ -14,6 +14,7 @@ export type TooltipContent = {
 
 export type SpotlightOptions = {
     borderRadius?: number;
+    secondaryBorderRadius?: number;
     offsetX?: number;
     offsetY?: number;
     /** Where to render the tooltip relative to the spotlight target. Defaults to "below". */

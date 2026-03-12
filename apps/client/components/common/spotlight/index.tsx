@@ -32,6 +32,7 @@ export function SpotlightOverlay() {
         hide,
     } = useSpotlightStore();
     const borderRadius = options.borderRadius ?? 20;
+    const secondaryBorderRadius = options.secondaryBorderRadius ?? borderRadius;
     const padding = options.spotlightPadding ?? DEFAULT_padding;
     const { width: screenWidth, height: screenHeight } = useWindowDimensions();
 
@@ -183,7 +184,7 @@ export function SpotlightOverlay() {
                                                 secondaryMeasurements.height +
                                                 padding * 2
                                             }
-                                            rx={borderRadius}
+                                            rx={secondaryBorderRadius}
                                             fill="black"
                                         />
                                     )}
@@ -225,7 +226,7 @@ export function SpotlightOverlay() {
                                                 secondaryMeasurements.height +
                                                 padding * 2
                                             }
-                                            rx={borderRadius}
+                                            rx={secondaryBorderRadius}
                                             fill="black"
                                         />
                                     )}
@@ -285,7 +286,7 @@ export function SpotlightOverlay() {
                                             secondaryMeasurements.height +
                                             padding * 2
                                         }
-                                        rx={borderRadius}
+                                        rx={secondaryBorderRadius}
                                         fill="none"
                                         stroke="#334EAC"
                                         strokeWidth={w}
