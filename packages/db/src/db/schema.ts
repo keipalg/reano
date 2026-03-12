@@ -92,7 +92,9 @@ export type NewArScene = InferInsertModel<typeof arSceneTable>;
 
 export const screenshotTable = pgTable("screenshot", {
     id: uuid("id").primaryKey().defaultRandom(),
-    sceneId: uuid("scene_id").references(() => arSceneTable.id),
+    sceneId: uuid("scene_id").references(() => arSceneTable.id, {
+        onDelete: "cascade",
+    }),
     type: text("type").notNull(),
     path: text("path").notNull(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
@@ -131,7 +133,9 @@ export const roomFurnitureTable = pgTable("room_furniture", {
 export const placedFurnitureTable = pgTable("placed_furniture", {
     id: uuid("id").primaryKey().defaultRandom(),
     skuId: uuid("sku_id"),
-    sceneId: uuid("scene_id").references(() => arSceneTable.id),
+    sceneId: uuid("scene_id").references(() => arSceneTable.id, {
+        onDelete: "cascade",
+    }),
     positionX: real("position_x").notNull(),
     positionY: real("position_y").notNull(),
     positionZ: real("position_z").notNull(),
@@ -470,7 +474,9 @@ export const recolouredImageTable = pgTable("recoloured_image", {
     userId: uuid("user_id")
         .notNull()
         .references(() => userTable.id, { onDelete: "cascade" }),
-    sceneId: uuid("scene_id").references(() => arSceneTable.id),
+    sceneId: uuid("scene_id").references(() => arSceneTable.id, {
+        onDelete: "cascade",
+    }),
     path: text("path").notNull(),
     area: text("area"), // "wall" | "floor"
     hexCode: text("hex_code"),
