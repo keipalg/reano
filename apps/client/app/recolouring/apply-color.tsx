@@ -262,6 +262,8 @@ export default function ApplyScreen() {
                 }}
                 isEnhancePending={isEnhancePending}
                 isSavePending={isSavePending}
+                saveActive={isCurrentSaved}
+                polishDone={!!enhancedEntry}
                 onPolish={
                     color ? () => setPolishSaveModalVisible(true) : undefined
                 }
@@ -389,7 +391,7 @@ export default function ApplyScreen() {
                                                     `${color}_${selectedSurface}`,
                                                 ),
                                             );
-                                            showToast("Polished image saved.");
+                                            showToast("Polished image saved");
                                         },
                                     },
                                 );
@@ -401,8 +403,12 @@ export default function ApplyScreen() {
 
             <SkiaProgressOverlay
                 visible={isEnhancePending}
-                label="Regenerating image with enhanced colors..."
+                label="Enhancing your room..."
                 fillDuration={40000}
+            />
+            <SkiaProgressOverlay
+                visible={isSavePending}
+                label="Saving your image..."
             />
         </View>
     );

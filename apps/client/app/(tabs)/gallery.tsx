@@ -101,7 +101,7 @@ export default function Gallery() {
             <Box>
                 <Link href="/gallery/recolour" asChild>
                     <Pressable className="flex-row items-center gap-1">
-                        <Heading size="xl">Recolored Images</Heading>
+                        <Heading size="xl">Recoloured Images</Heading>
                         <Ionicons name="chevron-forward" size={20} />
                     </Pressable>
                 </Link>
@@ -116,7 +116,7 @@ export default function Gallery() {
             <Box>
                 <Link href="/gallery/favorites" asChild>
                     <Pressable className="flex-row items-center gap-1">
-                        <Heading size="xl">Favorites</Heading>
+                        <Heading size="xl">Favourites</Heading>
                         <Ionicons name="chevron-forward" size={20} />
                     </Pressable>
                 </Link>
