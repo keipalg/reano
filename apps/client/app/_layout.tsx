@@ -108,6 +108,10 @@ export default function RootLayout() {
                                 options={{ headerShown: false }}
                             />
                             <Stack.Screen
+                                name="gallery/favorites/index"
+                                options={{ headerShown: false }}
+                            />
+                            <Stack.Screen
                                 name="gallery/recolour/[id]"
                                 options={{ headerShown: false }}
                             />
