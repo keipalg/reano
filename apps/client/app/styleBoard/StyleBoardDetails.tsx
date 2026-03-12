@@ -80,16 +80,8 @@ const StyleBoardDetails = () => {
                         </ScrollView>
                         <StyleBoardDetailBottomSheet styleboard={styleBoard} />
                     </>
-                ) : (
-                    <View className="flex-1 justify-center items-center">
-                        <Text className="text-red-500 font-bold text-2xl">Style Board Not Found</Text>
-                    </View>
-                )
-            }
-
-            {
-                presetStyleBoard && (
-                    <>
+                ) : presetStyleBoard
+                    ? (
                         <ScrollView className="w-full px-5">
                             <Text className="mt-7 mb-4 text-2xl text-center font-bold">{presetStyleBoard.title}</Text>
                             <View>
@@ -128,8 +120,11 @@ const StyleBoardDetails = () => {
                                 Choose this Style
                             </PrimaryButton>
                         </ScrollView>
-                    </>
-                )
+                    ) : (
+                        <View className="flex-1 justify-center items-center">
+                            <Text className="text-red-500 font-bold text-2xl">Style Board Not Found</Text>
+                        </View>
+                    )
             }
         </SafeAreaView>
     )

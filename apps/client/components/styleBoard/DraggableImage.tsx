@@ -22,9 +22,10 @@ type DraggableImageProps = {
     imgLength?: number;
     imgNum?: number;
     onLoad?: () => void;
+    forceDisableEditing?: boolean;
 };
 
-const DraggableImage = ({ img, containerWidth, containerHeight, imgLength, imgNum, onLoad }: DraggableImageProps) => {
+const DraggableImage = ({ img, containerWidth, containerHeight, imgLength, imgNum, onLoad, forceDisableEditing }: DraggableImageProps) => {
 
     const [editing, setEditing] = useState(false);
     const editingShared = useSharedValue(false);
@@ -88,6 +89,13 @@ const DraggableImage = ({ img, containerWidth, containerHeight, imgLength, imgNu
         imgWidth.value = img.width;
         imgHeight.value = img.width / ratio;
     }, [img]);
+
+    useEffect(() => {
+        if (forceDisableEditing) {
+            setEditing(false);
+            editingShared.value = false;
+        }
+    }, [forceDisableEditing]);
 
     const translateX = useSharedValue(img.x);
     const translateY = useSharedValue(img.y);

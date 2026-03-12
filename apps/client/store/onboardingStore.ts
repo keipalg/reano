@@ -59,7 +59,11 @@ export const useOnboardingStore = create<OnboardingStore>()(
             markARGestureGuideSeen: () => set({ hasSeenARGestureGuide: true }),
             resetARGestureGuide: () => set({ hasSeenARGestureGuide: false }),
             setCurrentStyleBoardTip: (tip) =>
-                set({ currentStyleBoardTip: tip }),
+                set((state) => ({
+                    currentStyleBoardTip: tip,
+                    hasSeenStyleBoardTip:
+                        tip !== null ? true : state.hasSeenStyleBoardTip,
+                })),
             resetStyleBoardTip: () => set({ currentStyleBoardTip: null }),
             _setHydrated: () => set({ _hydrated: true }),
         }),

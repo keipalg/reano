@@ -155,6 +155,7 @@ const StyleBoardNewBottomSheet = () => {
                                                 colors: [],
                                                 images: images,
                                                 keywords: [],
+                                                roomTypes: [],
                                             }
                                         );
                                         router.push({
