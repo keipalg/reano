@@ -80,3 +80,20 @@ export const postSceneThumbnailSchema = v.object({
         ),
     ),
 });
+
+// Schema for a single placed furniture item
+const placedFurnitureItemSchema = v.object({
+    skuId: v.pipe(v.string(), v.uuid()),
+    positionX: v.number(),
+    positionY: v.number(),
+    positionZ: v.number(),
+    rotationX: v.number(),
+    rotationY: v.number(),
+    rotationZ: v.number(),
+    scale: v.number(),
+});
+
+// Schema for saving placed furniture to a scene
+export const postPlacedFurnitureSchema = v.object({
+    items: v.array(placedFurnitureItemSchema),
+});

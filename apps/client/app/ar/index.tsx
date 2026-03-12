@@ -1,6 +1,6 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { Platform, TouchableOpacity, Image, Dimensions } from "react-native";
+import { TouchableOpacity, Image, Dimensions } from "react-native";
 import * as FileSystem from "expo-file-system/legacy";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import * as Device from "expo-device";
@@ -18,7 +18,11 @@ import { fetchVisionBoardDetail } from "@/utils/furnitureApi";
 import {
     fetchSceneById,
     uploadVideo,
+    fetchPlacedFurnitureBySceneId,
+    savePlacedFurniture,
+    uploadSceneThumbnail,
     type SceneItem,
+    type PlacedFurnitureItem,
 } from "@/utils/galleryApi";
 import * as Haptics from "expo-haptics";
 import BackButton from "@/components/common/button/BackButton";
@@ -33,11 +37,14 @@ import type { FurnitureItem } from "@/components/furnitureList/types";
 import { useFurnitureList } from "@/hooks/furniture/useFurnitureList";
 import { ArGestureGuide } from "@/components/ar/ArGestureGuide";
 import { useOnboardingStore } from "@/store/onboardingStore";
+import ConfirmationModal from "@/components/common/modal/ConfirmationModal";
+import { getPlatformFilePath } from "@/utils/filePath";
 
 export default function ARScreen() {
-    const { vbId, sceneId } = useLocalSearchParams<{
+    const { vbId, sceneId, roomType } = useLocalSearchParams<{
         vbId?: string;
         sceneId?: string;
+        roomType?: string;
     }>();
     const navigatorRef = useRef<any>(null);
     const arEnabled = process.env.EXPO_PUBLIC_ENABLE_AR === "true";
@@ -46,10 +53,15 @@ export default function ARScreen() {
     const [isRecording, setIsRecording] = useState(false);
     const [scene, setScene] = useState<SceneItem | null>(null);
     const isFocused = useIsFocused();
-    const hasSeenARGestureGuide = useOnboardingStore((state) => state.hasSeenARGestureGuide);
-    const markARGestureGuideSeen = useOnboardingStore((state) => state.markARGestureGuideSeen);
+    const hasSeenARGestureGuide = useOnboardingStore(
+        (state) => state.hasSeenARGestureGuide,
+    );
+    const markARGestureGuideSeen = useOnboardingStore(
+        (state) => state.markARGestureGuideSeen,
+    );
     const clearAll = useARFurnitureStore((state) => state.clearAll);
     const placedItems = useARFurnitureStore((state) => state.placedItems);
+    const addFurniture = useARFurnitureStore((state) => state.addFurniture);
     const replaceFurniture = useARFurnitureStore(
         (state) => state.replaceFurniture,
     );
@@ -58,6 +70,86 @@ export default function ARScreen() {
     );
     const hasInitialized = useRef(false);
     const router = useRouter();
+
+    // Helper function to create scene if it doesn't exist
+    const createSceneIfNotExists = async (
+        currentSceneId: string | undefined | null,
+        options?: { thumbnailPath?: string; captureThumbnail?: boolean },
+    ): Promise<string | undefined> => {
+        if (currentSceneId) return currentSceneId;
+        if (!token) return undefined;
+
+        let sceneTitle = "Untitled Scene";
+        // Use roomType from URL params if provided
+        let roomTypeId: string | undefined = roomType;
+        const selectedVbId = vbId || scene?.vbId;
+
+        // Only fetch VB details if we need the title or don't have roomType
+        if (selectedVbId) {
+            try {
+                const vbDetail = await fetchVisionBoardDetail(
+                    token,
+                    selectedVbId,
+                );
+                const roomTypeName = vbDetail.roomTypes[0]?.name;
+                sceneTitle = roomTypeName
+                    ? `${vbDetail.title} - ${roomTypeName}`
+                    : vbDetail.title;
+                // Only use VB roomType if URL param wasn't provided
+                if (!roomTypeId) {
+                    roomTypeId = vbDetail.roomTypes[0]?.id;
+                }
+            } catch (e) {
+                console.error("Failed to fetch VB details:", e);
+            }
+        }
+
+        // Handle thumbnail
+        let thumbnailPath = options?.thumbnailPath;
+        if (options?.captureThumbnail && navigatorRef.current) {
+            try {
+                const timestamp = new Date().getTime();
+                const filename = `scene_thumb_${timestamp}`;
+                const result = await navigatorRef.current._takeScreenshot(
+                    filename,
+                    false,
+                );
+
+                if (result?.success && result?.url) {
+                    const uploadResult = await uploadSceneThumbnail(
+                        token,
+                        result.url,
+                    );
+                    thumbnailPath = uploadResult.path;
+                }
+            } catch (e) {
+                console.error("Failed to capture thumbnail:", e);
+            }
+        }
+
+        try {
+            const client = createClient(token);
+            const sceneRes = await client.api.ar.scene.$post({
+                json: {
+                    title: sceneTitle,
+                    roomType: roomTypeId,
+                    thumbnailPath,
+                },
+            });
+
+            if (!sceneRes.ok) {
+                console.error("Failed to create scene");
+                console.error(await sceneRes.text());
+                return undefined;
+            }
+
+            const { id } = await sceneRes.json();
+            return id;
+        } catch (error) {
+            console.error("Error creating scene:", error);
+            return undefined;
+        }
+    };
 
     // Object selected bottom sheet state
     const objectSelectedSheetRef = useRef<BottomSheet>(null);
@@ -117,6 +209,59 @@ export default function ARScreen() {
         }
     }, [isFocused, clearAll]);
 
+    // Load placed furniture when sceneId changes and scene is loaded
+    useEffect(() => {
+        const loadPlacedFurniture = async () => {
+            if (!sceneId || !token || !scene || furnitureItems.length === 0)
+                return;
+
+            try {
+                const furniture = await fetchPlacedFurnitureBySceneId(
+                    token,
+                    sceneId,
+                );
+                if (furniture.length > 0) {
+                    furniture.forEach((item: PlacedFurnitureItem) => {
+                        if (item.skuId) {
+                            // Look up the full furniture item by skuId
+                            const furnitureItem =
+                                furnitureItemsRef.current.find(
+                                    (f) => f.sku.id === item.skuId,
+                                );
+
+                            if (furnitureItem?.object_3d) {
+                                const modelItem: FurnitureModel = {
+                                    skuId: item.skuId,
+                                    modelId: furnitureItem.object_3d.id,
+                                    modelType: getArModelTypes(
+                                        furnitureItem.object_3d.path,
+                                    ),
+                                    path: furnitureItem.object_3d.path,
+                                    scale: item.scale,
+                                    position: [
+                                        item.positionX,
+                                        item.positionY,
+                                        item.positionZ,
+                                    ],
+                                    rotation: [
+                                        item.rotationX,
+                                        item.rotationY,
+                                        item.rotationZ,
+                                    ],
+                                };
+                                addFurniture(modelItem);
+                            }
+                        }
+                    });
+                }
+            } catch (e) {
+                console.error("Failed to load placed furniture:", e);
+            }
+        };
+
+        loadPlacedFurniture();
+    }, [scene, sceneId, token, furnitureItems, addFurniture]);
+
     useEffect(() => {
         if (vbId) {
             useVisionBoardStore.getState().setSelectedVisionBoardId(vbId);
@@ -142,6 +287,68 @@ export default function ARScreen() {
         };
         loadScene();
     }, [sceneId, token]);
+
+    const [exitModalVisible, setExitModalVisible] = useState(false);
+
+    const handleBack = () => {
+        setExitModalVisible(true);
+    };
+
+    const handleExitCancel = () => {
+        setExitModalVisible(false);
+        router.back();
+    };
+
+    const handleExitConfirm = async () => {
+        setExitModalVisible(false);
+
+        if (placedItems.length === 0) {
+            // No furniture to save, just exit
+            router.back();
+            return;
+        }
+
+        let currentSceneId = scene?.id;
+
+        try {
+            // Create scene if it doesn't exist (with thumbnail capture)
+            currentSceneId = await createSceneIfNotExists(currentSceneId, {
+                captureThumbnail: true,
+            });
+
+            if (!currentSceneId) {
+                // Failed to create scene, still exit
+                router.back();
+                return;
+            }
+
+            // Save placed furniture
+            if (token) {
+                const furnitureToSave = placedItems.map((item) => ({
+                    skuId: item.skuId,
+                    positionX: item.position[0],
+                    positionY: item.position[1],
+                    positionZ: item.position[2],
+                    rotationX: item.rotation[0],
+                    rotationY: item.rotation[1],
+                    rotationZ: item.rotation[2],
+                    scale: item.scale,
+                }));
+
+                await savePlacedFurniture(
+                    token,
+                    currentSceneId,
+                    furnitureToSave,
+                );
+                console.log("Placed furniture saved successfully");
+            }
+        } catch (error) {
+            console.error("Error saving scene data:", error);
+        } finally {
+            // Always exit
+            router.back();
+        }
+    };
 
     const handleModelClick = (skuId: string) => {
         const clickedItem = furnitureItemsRef.current.find(
@@ -181,10 +388,7 @@ export default function ARScreen() {
         if (!capturedImageUri) return;
 
         // Ensure file:// prefix is present — Viro returns bare paths on Android.
-        const srcUri =
-            Platform.OS === "android" && !capturedImageUri.startsWith("file://")
-                ? "file://" + capturedImageUri
-                : capturedImageUri;
+        const srcUri = getPlatformFilePath(capturedImageUri);
 
         // Convert and copy to a plain cache path so Skia's useImage can load it.
         // Matches the pattern used when picking from the device gallery in recolouring.tsx.
@@ -230,49 +434,13 @@ export default function ARScreen() {
             setIsUploading(true);
 
             try {
-                const timestamp = new Date().getTime();
-                const thumbnailPath = `videos/${userId}/${timestamp}.mp4`;
-
-                let currentSceneId = scene?.id;
+                // Create scene if it doesn't exist (no thumbnail for video)
+                const currentSceneId = await createSceneIfNotExists(scene?.id);
 
                 if (!currentSceneId) {
-                    let sceneTitle = "Untitled Scene";
-                    let roomTypeId: string | undefined;
-                    const selectedVbId = vbId || scene?.vbId;
-                    if (selectedVbId && token) {
-                        try {
-                            const vbDetail = await fetchVisionBoardDetail(
-                                token,
-                                selectedVbId,
-                            );
-                            const roomTypeName = vbDetail.roomTypes[0]?.name;
-                            sceneTitle = roomTypeName
-                                ? `${vbDetail.title} - ${roomTypeName}`
-                                : vbDetail.title;
-                            roomTypeId = vbDetail.roomTypes[0]?.id;
-                        } catch (e) {
-                            console.error("Failed to fetch VB details:", e);
-                        }
-                    }
-
-                    const client = createClient(token ?? "");
-                    const sceneRes = await client.api.ar.scene.$post({
-                        json: {
-                            title: sceneTitle,
-                            roomType: roomTypeId,
-                            thumbnailPath,
-                        },
-                    });
-
-                    if (!sceneRes.ok) {
-                        console.error("Failed to create scene for video");
-                        console.error(await sceneRes.text());
-                        setIsUploading(false);
-                        return;
-                    }
-
-                    const { id } = await sceneRes.json();
-                    currentSceneId = id;
+                    console.error("Failed to create scene for video");
+                    setIsUploading(false);
+                    return;
                 }
 
                 try {
@@ -295,55 +463,22 @@ export default function ARScreen() {
             setIsUploading(true);
 
             try {
-                const client = createClient(token ?? "");
                 const timestamp = new Date().getTime();
                 const thumbnailPath = `screenshots/${userId}/${timestamp}.png`;
 
-                let currentSceneId = scene?.id;
+                // Create scene if it doesn't exist (with the screenshot as thumbnail)
+                const currentSceneId = await createSceneIfNotExists(scene?.id, {
+                    thumbnailPath,
+                });
 
                 if (!currentSceneId) {
-                    let sceneTitle = "Untitled Scene";
-                    let roomTypeId: string | undefined;
-                    const selectedVbId = vbId || scene?.vbId;
-                    if (selectedVbId && token) {
-                        try {
-                            const vbDetail = await fetchVisionBoardDetail(
-                                token,
-                                selectedVbId,
-                            );
-                            const roomTypeName = vbDetail.roomTypes[0]?.name;
-                            sceneTitle = roomTypeName
-                                ? `${vbDetail.title} - ${roomTypeName}`
-                                : vbDetail.title;
-                            roomTypeId = vbDetail.roomTypes[0]?.id;
-                        } catch (e) {
-                            console.error("Failed to fetch VB details:", e);
-                        }
-                    }
-
-                    const sceneRes = await client.api.ar.scene.$post({
-                        json: {
-                            title: sceneTitle,
-                            roomType: roomTypeId,
-                            thumbnailPath,
-                        },
-                    });
-
-                    if (!sceneRes.ok) {
-                        console.error("Failed to create scene");
-                        console.error(await sceneRes.text());
-                        setIsUploading(false);
-                        return;
-                    }
-
-                    const { id } = await sceneRes.json();
-                    currentSceneId = id;
+                    console.error("Failed to create scene");
+                    setIsUploading(false);
+                    return;
                 }
 
-                const uploadUri =
-                    Platform.OS === "android"
-                        ? "file://" + capturedImageUri
-                        : capturedImageUri;
+                const client = createClient(token ?? "");
+                const uploadUri = getPlatformFilePath(capturedImageUri);
 
                 const uploadRes = await client.api.ar.screenshot.$post({
                     form: {
@@ -487,8 +622,7 @@ export default function ARScreen() {
                         </Text>
                     </Box>
                 )}
-                {!isFurnitureSheetOpen && <BackButton />}
-
+                {!isFurnitureSheetOpen && <BackButton onPress={handleBack} />}
                 {capturedImageUri ? (
                     <Box className="absolute inset-0 bg-gray-100">
                         <Image
@@ -517,7 +651,11 @@ export default function ARScreen() {
                             {isRecording ? (
                                 <Ionicons name="stop" size={32} color="red" />
                             ) : (
-                                <Ionicons name="camera" size={32} color="white" />
+                                <Ionicons
+                                    name="camera"
+                                    size={32}
+                                    color="white"
+                                />
                             )}
                         </TouchableOpacity>
                     )
@@ -525,9 +663,7 @@ export default function ARScreen() {
             </Box>
 
             {!hasSeenARGestureGuide ? (
-                <ArGestureGuide
-                    handleEnd={handleGestureGuideEnd}
-                />
+                <ArGestureGuide handleEnd={handleGestureGuideEnd} />
             ) : (
                 <>
                     {/* Furniture list bottom sheet */}
@@ -553,6 +689,16 @@ export default function ARScreen() {
                     />
                 </>
             )}
+            <ConfirmationModal
+                showModal={exitModalVisible}
+                setShowModal={() => {}}
+                title="Keep your progress?"
+                text="Save your changes before
+heading back."
+                confirmLabel="Save & Exit"
+                onConfirm={handleExitConfirm}
+                onCancel={handleExitCancel}
+            />
         </Box>
     );
 }

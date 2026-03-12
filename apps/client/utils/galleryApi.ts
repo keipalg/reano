@@ -1,5 +1,5 @@
-import { Platform } from "react-native";
 import createClient from "./honoClient";
+import { getPlatformFilePath } from "./filePath";
 
 export type ScreenshotItem = {
     id: string;
@@ -54,10 +54,6 @@ export const deleteScreenshot = async (
     if (!res.ok) throw new Error("Failed to delete screenshot");
 };
 
-const handlePlatformUri = (uri: string) => {
-    return Platform.OS === "android" ? "file://" + uri : uri;
-};
-
 export const uploadVideo = async (
     token: string,
     sceneId: string,
@@ -68,7 +64,7 @@ export const uploadVideo = async (
         form: {
             sceneId,
             file: {
-                uri: handlePlatformUri(videoUri),
+                uri: getPlatformFilePath(videoUri),
                 type: "video/mp4",
                 name: `video_${Date.now()}.mp4`,
             } as unknown as File,
@@ -169,4 +165,81 @@ export const deleteScene = async (
     });
     if (!res.ok) throw new Error("Failed to delete scene");
     return res.json() as Promise<{ success: boolean; deletedCount: number }>;
+};
+
+export const uploadSceneThumbnail = async (
+    token: string,
+    imageUri: string,
+): Promise<{ path: string; url: string }> => {
+    const client = createClient(token);
+    const uploadUri = getPlatformFilePath(imageUri);
+
+    const res = await client.api.ar["scene-thumbnail"].$post({
+        form: {
+            file: {
+                uri: uploadUri,
+                type: "image/png",
+                name: `scene_thumbnail_${Date.now()}.png`,
+            } as unknown as File,
+        },
+    });
+
+    if (!res.ok) throw new Error("Failed to upload scene thumbnail");
+    return res.json() as Promise<{ path: string; url: string }>;
+};
+
+export type PlacedFurnitureItem = {
+    id: string;
+    skuId: string | null;
+    sceneId: string | null;
+    positionX: number;
+    positionY: number;
+    positionZ: number;
+    rotationX: number;
+    rotationY: number;
+    rotationZ: number;
+    scale: number;
+    createdAt: string;
+    updatedAt: string;
+};
+
+export type PlacedFurnitureInput = {
+    skuId: string;
+    positionX: number;
+    positionY: number;
+    positionZ: number;
+    rotationX: number;
+    rotationY: number;
+    rotationZ: number;
+    scale: number;
+};
+
+export const fetchPlacedFurnitureBySceneId = async (
+    token: string,
+    sceneId: string,
+): Promise<PlacedFurnitureItem[]> => {
+    const client = createClient(token);
+    const res = await client.api.ar.scene[":sceneId"]["placed-furniture"].$get({
+        param: { sceneId },
+    });
+    if (!res.ok) throw new Error("Failed to fetch placed furniture");
+    console.log("fetchPlacedFurnitureBySceneId response", res);
+    const data = (await res.json()) as { furniture: PlacedFurnitureItem[] };
+    return data.furniture;
+};
+
+export const savePlacedFurniture = async (
+    token: string,
+    sceneId: string,
+    items: PlacedFurnitureInput[],
+): Promise<{ success: boolean; count: number }> => {
+    const client = createClient(token);
+    const res = await client.api.ar.scene[":sceneId"]["placed-furniture"].$post(
+        {
+            param: { sceneId },
+            json: { items },
+        },
+    );
+    if (!res.ok) throw new Error("Failed to save placed furniture");
+    return res.json() as Promise<{ success: boolean; count: number }>;
 };
