@@ -2,7 +2,7 @@ import { localImage } from "@/store/styleBoardStore";
 import { SaveFormat, ImageManipulator } from "expo-image-manipulator";
 import * as ImagePicker from "expo-image-picker";
 
-const pickImageHandler = async (limit: number = 3) => {
+const pickImageHandler = async (limit: number = 5) => {
     try {
         const result = await ImagePicker.launchImageLibraryAsync({
             mediaTypes: ["images"],

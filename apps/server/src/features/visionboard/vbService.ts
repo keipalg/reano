@@ -198,14 +198,34 @@ export class VbService {
             console.log("[VbService] Inserted vb_images");
 
             /* insert vb_keyword */
+            const keywordMetas = [
+                {
+                    x: 60,
+                    y: 370,
+                    fontSize: 22,
+                    rotation: 0.16,
+                },
+                {
+                    x: 27,
+                    y: 80,
+                    fontSize: 28,
+                    rotation: -0.3,
+                },
+                {
+                    x: 200,
+                    y: 200,
+                    fontSize: 18,
+                    rotation: 0.13,
+                },
+            ];
             const vbKeywordInserts = analysis.keywords.map(
                 (keyword: string, index: number) => ({
                     vbId: vb.id,
                     keyword: keyword,
-                    x: 0,
-                    y: 0,
-                    fontSize: 16,
-                    rotation: 0,
+                    x: keywordMetas[index]?.x || 0,
+                    y: keywordMetas[index]?.y || 0,
+                    fontSize: keywordMetas[index]?.fontSize || 16,
+                    rotation: keywordMetas[index]?.rotation || 0,
                     zIndex: index,
                 }),
             );

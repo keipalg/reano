@@ -40,12 +40,13 @@ import { useRoomTypeStore } from "@/store/roomTypeStore";
 import { useFilterStore } from "@/store/filterStore";
 import useRoomType from "@/hooks/styleBoard/useRoomType";
 import { useRoomTypes } from "@/hooks/useRoomTypes";
+import RoomTypeBottomSheet from "@/components/styleBoard/RoomTypeBottomSheet";
 
 type ConfirmAction = "download" | "saveBoardChanges" | "moveToAR";
 type ConfirmActionConfig = {
     [key in ConfirmAction]: ConfirmationModalProps;
 };
-const LIMIT_IMAGES = 3;
+const LIMIT_IMAGES = 5;
 const LIMIT_KEYWORDS = 3;
 
 const StyleBoardEditorScreen = () => {
@@ -152,7 +153,7 @@ const StyleBoardEditorScreen = () => {
                 resetDraftStyleBoards();
                 router.back();
             },
-            cancelLabel: "Keep Edit",
+            cancelLabel: "Exit",
             onCancel: () => {
                 setShowConfirmationModal(false);
                 resetDraftStyleBoards();
@@ -272,7 +273,6 @@ const StyleBoardEditorScreen = () => {
             !hasCreatedRef.current
         ) {
             hasCreatedRef.current = true;
-
             (async () => {
                 const uri = await captureStyleBoard(
                     editorRef,
@@ -280,7 +280,7 @@ const StyleBoardEditorScreen = () => {
                     setForceDisableEditing,
                 );
 
-                if (uri && images && roomTypeIds) {
+                if (uri && images.length > 0 && roomTypeIds) {
                     try {
                         const result = await createStyleBoard({
                             images,
@@ -296,7 +296,7 @@ const StyleBoardEditorScreen = () => {
                 }
             })();
         }
-    }, [containerSize, loadedCount]);
+    }, [containerSize, loadedCount, images]);
 
     useEffect(() => {
         if (
@@ -486,7 +486,7 @@ const StyleBoardEditorScreen = () => {
                         {/* Confirmation Modal */}
                         <ConfirmationModal
                             {...confirmActionConfig[
-                                confirmAction ?? "download"
+                            confirmAction ?? "download"
                             ]}
                         />
 
@@ -549,7 +549,7 @@ const StyleBoardEditorScreen = () => {
                                     activeClassName="bg-reano-main-30"
                                     disable={
                                         draftStyleBoards?.length &&
-                                        draftStyleBoards.length <= 1
+                                            draftStyleBoards.length <= 1
                                             ? true
                                             : false
                                     }
@@ -763,8 +763,7 @@ const StyleBoardEditorScreen = () => {
                                     name="ar-view"
                                     text="AR View"
                                     onPress={() => {
-                                        setShowConfirmationModal(true);
-                                        setConfirmAction("moveToAR");
+                                        setIsRoomTypeSheetOpen(true);
                                     }}
                                 />
                                 <View className="flex-row px-2 rounded-lg bg-white">
@@ -848,7 +847,7 @@ const StyleBoardEditorScreen = () => {
                                                     color={
                                                         currentDraft.keywords
                                                             .length >=
-                                                        LIMIT_KEYWORDS
+                                                            LIMIT_KEYWORDS
                                                             ? "lightgray"
                                                             : "black"
                                                     }
@@ -881,14 +880,14 @@ const StyleBoardEditorScreen = () => {
                                                     const pickedImages =
                                                         await pickImageHandler(
                                                             LIMIT_IMAGES -
-                                                                currentDraft
-                                                                    .images
-                                                                    .length,
+                                                            currentDraft
+                                                                .images
+                                                                .length,
                                                         );
                                                     if (
                                                         !pickedImages ||
                                                         pickedImages.length ===
-                                                            0
+                                                        0
                                                     )
                                                         return;
                                                     const updatedDraft = {
@@ -921,7 +920,7 @@ const StyleBoardEditorScreen = () => {
                                                     color={
                                                         currentDraft.images
                                                             .length >=
-                                                        LIMIT_IMAGES
+                                                            LIMIT_IMAGES
                                                             ? "lightgray"
                                                             : "black"
                                                     }
@@ -1027,7 +1026,7 @@ const StyleBoardEditorScreen = () => {
                             </Pressable>
                         </Modal>
                     </View>
-                    {/* <RoomTypeBottomSheet isSheetOpen={isRoomTypeSheetOpen} setIsSheetOpen={setIsRoomTypeSheetOpen} currentDraft={currentDraft} /> */}
+                    <RoomTypeBottomSheet isSheetOpen={isRoomTypeSheetOpen} setIsSheetOpen={setIsRoomTypeSheetOpen} currentDraft={currentDraft} />
                 </>
             )}
 
@@ -1044,8 +1043,8 @@ const StyleBoardEditorScreen = () => {
                     isCreatePending
                         ? "Generating StyleBoard..."
                         : isUpdatePending
-                          ? "Saving Changes..."
-                          : "Loading Images..."
+                            ? "Saving Changes..."
+                            : "Loading Images..."
                 }
             />
         </>

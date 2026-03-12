@@ -19,6 +19,7 @@ export type ConfirmationModalProps = {
     text?: string;
     confirmLabel?: string;
     onConfirm: () => void;
+    confirmDisabled?: boolean;
     cancelLabel?: string;
     onCancel?: () => void;
     children?: React.ReactNode;
@@ -32,6 +33,7 @@ const ConfirmationModal = ({
     text,
     confirmLabel = "Save",
     onConfirm,
+    confirmDisabled = false,
     cancelLabel = "Cancel",
     onCancel,
     children,
@@ -89,6 +91,7 @@ const ConfirmationModal = ({
                                 onConfirm();
                                 setShowModal(false);
                             }}
+                            disabled={confirmDisabled}
                         >
                             {confirmLabel}
                         </PrimaryButton>

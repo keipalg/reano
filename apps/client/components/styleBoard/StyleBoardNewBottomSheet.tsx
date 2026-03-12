@@ -3,7 +3,7 @@ import Entypo from '@expo/vector-icons/Entypo';
 import { Text } from 'react-native';
 import { BottomSheetDragIndicator } from '../ui/bottomsheet';
 import GorhomBottomSheet from "@gorhom/bottom-sheet";
-import { useStyleBoardStore } from '@/store/styleBoardStore';
+import { localImage, useStyleBoardStore } from '@/store/styleBoardStore';
 import Animated, { interpolate, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import PrimaryButton from '../common/button/PrimaryButton';
 import { useRef, useState } from 'react';
@@ -14,11 +14,17 @@ import { Spinner } from '../ui/spinner';
 import { useRouter } from 'expo-router';
 import pickImageHandler from './pickImageHandler';
 import useRoomType from '@/hooks/styleBoard/useRoomType';
+import { useRoomTypeStore } from '@/store/roomTypeStore';
+import { getHeightsForWidth } from '@/utils/getHeightsForWidth';
 
+const LIMIT_IMAGES = 5;
 
 const StyleBoardNewBottomSheet = () => {
     const router = useRouter();
     const sheetRef = useRef<GorhomBottomSheet>(null);
+    const currentSelectedRoomType = useRoomTypeStore(
+        (state) => state.selectedRoomType,
+    );
     const { isNewStyleBoardBottomSheetOpen, closeBottomSheet, addDraftStyleBoard, images, setImages, roomTypeIds, selectRoomTypes } = useStyleBoardStore();
     const animatedIndex = useSharedValue(0);
     const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
@@ -78,27 +84,31 @@ const StyleBoardNewBottomSheet = () => {
                             </View>
                         ) : roomTypes && (
                             <ScrollView className="h-full px-8">
-                                <View className='flex-row flex-wrap gap-3 mb-5'>
-                                    <Text className="mb-2 w-full font-semibold">Select Room Types</Text>
-                                    {
-                                        roomTypes.map((roomType) => (
-                                            <LabeledCheckBox
-                                                key={roomType.id}
-                                                label={roomType.name}
-                                                value={roomTypeIds.includes(roomType.id)}
-                                                onValueChange={(checked: boolean) => {
-                                                    if (checked) {
-                                                        selectRoomTypes([...roomTypeIds, roomType.id]);
-                                                    } else {
-                                                        const newRoomTypeIds = roomTypeIds.filter((id) => id !== roomType.id);
-                                                        selectRoomTypes(newRoomTypeIds);
-                                                    }
-                                                }}
-                                            />
-                                        )
-                                        )
-                                    }
-                                </View>
+                                {
+                                    !currentSelectedRoomType && (
+                                        <View className='flex-row flex-wrap gap-3 mb-5'>
+                                            <Text className="mb-2 w-full font-semibold">Select Room Types</Text>
+                                            {
+                                                roomTypes.map((roomType) => (
+                                                    <LabeledCheckBox
+                                                        key={roomType.id}
+                                                        label={roomType.name}
+                                                        value={roomTypeIds.includes(roomType.id)}
+                                                        onValueChange={(checked: boolean) => {
+                                                            if (checked) {
+                                                                selectRoomTypes([...roomTypeIds, roomType.id]);
+                                                            } else {
+                                                                const newRoomTypeIds = roomTypeIds.filter((id) => id !== roomType.id);
+                                                                selectRoomTypes(newRoomTypeIds);
+                                                            }
+                                                        }}
+                                                    />
+                                                )
+                                                )
+                                            }
+                                        </View>
+                                    )
+                                }
                                 <View>
                                     <Text className="mb-2 w-full font-semibold">Add Images</Text>
                                     <Grid className="gap-4" _extra={{ className: 'grid-cols-3 aspect-square' }}>
@@ -106,7 +116,7 @@ const StyleBoardNewBottomSheet = () => {
                                             <Pressable
                                                 onPress={async () => {
                                                     setIsPicking(true);
-                                                    const pickedImages = await pickImageHandler(3 - images.length);
+                                                    const pickedImages = await pickImageHandler(LIMIT_IMAGES - images.length);
                                                     if (pickedImages) {
                                                         setImages([...images, ...pickedImages]);
                                                     }
@@ -144,20 +154,119 @@ const StyleBoardNewBottomSheet = () => {
                                 </View>
                                 <PrimaryButton
                                     className={`mt-10 mb-20 ${(roomTypeIds.length > 0 && images.length > 0 && !isPicking) ? '' : 'bg-gray-300'}`}
-                                    disabled={(roomTypeIds.length > 0 && images.length > 0 && !isPicking) ? false : true}
-                                    onPress={() => {
+                                    disabled={(currentSelectedRoomType && images.length > 0 && !isPicking) || (roomTypeIds.length > 0 && images.length > 0 && !isPicking) ? false : true}
+                                    onPress={async () => {
                                         sheetRef.current?.close();
-                                        addDraftStyleBoard(
-                                            {
-                                                id: `draft-${Date.now()}`,
-                                                title: "",
-                                                description: "",
-                                                colors: [],
-                                                images: images,
-                                                keywords: [],
-                                                roomTypes: [],
-                                            }
+                                        currentSelectedRoomType && selectRoomTypes([currentSelectedRoomType.id]);
+
+                                        const imageNum = images.length;
+
+                                        const imageWidth =
+                                            imageNum === 1
+                                                ? 250
+                                                : imageNum === 2
+                                                    ? 200
+                                                    : imageNum === 3
+                                                        ? 200
+                                                        : imageNum === 4
+                                                            ? 180
+                                                            : imageNum === 5
+                                                                ? 170
+                                                                : 100;
+
+                                        const imageRotationList =
+                                            imageNum === 1
+                                                ? [-0.2]
+                                                : imageNum === 2
+                                                    ? [-0.25, -1]
+                                                    : imageNum === 3
+                                                        ? [-0.15, 0.1, 0.2]
+                                                        : imageNum === 4
+                                                            ? [-0.15, 0.11, 0.2, -0.15]
+                                                            : imageNum === 5
+                                                                ? [-0.15, 0.11, 0.2, -0.15, 0]
+                                                                : [0];
+
+                                        const imageXList =
+                                            imageNum === 1
+                                                ? [50]
+                                                : imageNum === 2
+                                                    ? [10, 160]
+                                                    : imageNum === 3
+                                                        ? [0, 168, 140]
+                                                        : imageNum === 4
+                                                            ? [200, 170, 140, 0]
+                                                            : imageNum === 5
+                                                                ? [17, 170, 140, 190, 30]
+                                                                : [0];
+
+                                        const imageYList =
+                                            imageNum === 1
+                                                ? [130]
+                                                : imageNum === 2
+                                                    ? [70, 270]
+                                                    : imageNum === 3
+                                                        ? [150, 270, 40]
+                                                        : imageNum === 4
+                                                            ? [200, 270, 90, 150]
+                                                            : imageNum === 5
+                                                                ? [300, 230, 70, 0, 120]
+                                                                : [0];
+
+                                        const imageUris = images.map((img) => img.file.uri);
+                                        const imageHeightList = await getHeightsForWidth(
+                                            imageUris,
+                                            imageWidth,
                                         );
+
+                                        const imageMetas = imageHeightList.map((height, index) => ({
+                                            height,
+                                            width: imageWidth,
+                                            rotation: imageRotationList[index] || 0,
+                                            x: imageXList[index] || 0,
+                                            y: imageYList[index] || 0,
+                                            zIndex: index,
+                                            id: images[index].id,
+                                        }));
+
+                                        setImages(imageMetas.map((meta, index) => ({
+                                            id: images[index].id || `local-${index}`,
+                                            file: {
+                                                uri: images[index].file.uri,
+                                                name: images[index].file.name,
+                                                type: images[index].file.type,
+                                            },
+                                            width: meta.width,
+                                            height: meta.height,
+                                            rotation: meta.rotation,
+                                            x: meta.x,
+                                            y: meta.y,
+                                            zIndex: meta.zIndex,
+                                        })));
+
+                                        addDraftStyleBoard({
+                                            id: `draft-${Date.now()}`,
+                                            title: "",
+                                            description: "",
+                                            colors: [],
+                                            images: imageMetas.map((meta, index) => ({
+                                                id: images[index].id || `local-${index}`,
+                                                file: {
+                                                    uri: images[index].file.uri,
+                                                    name: images[index].file.name,
+                                                    type: images[index].file.type,
+                                                },
+                                                width: meta.width,
+                                                height: meta.height,
+                                                rotation: meta.rotation,
+                                                x: meta.x,
+                                                y: meta.y,
+                                                zIndex: meta.zIndex,
+                                            })) as localImage[],
+                                            keywords: [],
+                                            roomTypes: [],
+                                        });
+
                                         router.push({
                                             pathname: "/styleBoard",
                                             params: {
