@@ -19,6 +19,7 @@ const ThumbnailHorizontalScroll = ({
                         key={index}
                         title={item.title}
                         imageUrl={item.imageUrl}
+                        onPress={item.onPress}
                     />
                 </Box>
             ))}

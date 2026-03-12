@@ -488,6 +488,51 @@ export type RecolouredImage = InferSelectModel<typeof recolouredImageTable>;
 export type NewRecolouredImage = InferInsertModel<typeof recolouredImageTable>;
 
 // =========================================
+// Favorites tables
+// =========================================
+export const screenshotFavoriteTable = pgTable(
+    "screenshot_favorite",
+    {
+        userId: uuid("user_id")
+            .notNull()
+            .references(() => userTable.id, { onDelete: "cascade" }),
+        screenshotId: uuid("screenshot_id")
+            .notNull()
+            .references(() => screenshotTable.id, { onDelete: "cascade" }),
+        createdAt: timestamp("created_at").defaultNow().notNull(),
+    },
+    (t) => [primaryKey({ columns: [t.userId, t.screenshotId] })],
+);
+
+export type ScreenshotFavorite = InferSelectModel<
+    typeof screenshotFavoriteTable
+>;
+export type NewScreenshotFavorite = InferInsertModel<
+    typeof screenshotFavoriteTable
+>;
+
+export const recolouredImageFavoriteTable = pgTable(
+    "recoloured_image_favorite",
+    {
+        userId: uuid("user_id")
+            .notNull()
+            .references(() => userTable.id, { onDelete: "cascade" }),
+        recolouredImageId: uuid("recoloured_image_id")
+            .notNull()
+            .references(() => recolouredImageTable.id, { onDelete: "cascade" }),
+        createdAt: timestamp("created_at").defaultNow().notNull(),
+    },
+    (t) => [primaryKey({ columns: [t.userId, t.recolouredImageId] })],
+);
+
+export type RecolouredImageFavorite = InferSelectModel<
+    typeof recolouredImageFavoriteTable
+>;
+export type NewRecolouredImageFavorite = InferInsertModel<
+    typeof recolouredImageFavoriteTable
+>;
+
+// =========================================
 // Shopping List related tables
 // =========================================
 export const shoppingListItemTable = pgTable("shopping_list_item", {

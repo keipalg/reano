@@ -6,7 +6,9 @@ import { useGenerateMasks } from "@/hooks/recolouring/useGenerateMasks";
 import { useRecolouredImages } from "@/hooks/recolouring/useRecolouredImages";
 import { useSuggestColors } from "@/hooks/recolouring/useSuggestColors";
 import { useAuthStore } from "@/store/authStore";
+import { useFavoriteStore } from "@/store/favoriteStore";
 import { useToastStore } from "@/store/toastStore";
+import createClient from "@/utils/honoClient";
 import {
     StoredRecolouredImage,
     useRecolouredImageStore,
@@ -41,6 +43,10 @@ const RecolourImagePreview = () => {
 
     const removeImage = useRecolouredImageStore((state) => state.removeImage);
     const showToast = useToastStore((state) => state.show);
+
+    const recolouredImageIds = useFavoriteStore((s) => s.recolouredImageIds);
+    const addFavoriteToStore = useFavoriteStore((s) => s.addFavorite);
+    const removeFavoriteFromStore = useFavoriteStore((s) => s.removeFavorite);
 
     const { generateMasks } = useGenerateMasks();
     const { suggestColors } = useSuggestColors();
@@ -110,8 +116,38 @@ const RecolourImagePreview = () => {
         }
     };
 
-    const handleFavorite = () => {
-        // TODO: Implement favorite functionality
+    const isFavorite = currentItem
+        ? recolouredImageIds.has(currentItem.record.id)
+        : false;
+
+    const handleFavorite = async () => {
+        if (!currentItem || !token) return;
+        const itemId = currentItem.record.id;
+        // Optimistic update
+        if (isFavorite) {
+            removeFavoriteFromStore("recoloured-image", itemId);
+        } else {
+            addFavoriteToStore("recoloured-image", itemId);
+        }
+        try {
+            const client = createClient(token);
+            if (isFavorite) {
+                await client.api.gallery.favorites[":type"][":id"].$delete({
+                    param: { type: "recoloured-image", id: itemId },
+                });
+            } else {
+                await client.api.gallery.favorites[":type"][":id"].$post({
+                    param: { type: "recoloured-image", id: itemId },
+                });
+            }
+        } catch {
+            // Rollback on failure
+            if (isFavorite) {
+                addFavoriteToStore("recoloured-image", itemId);
+            } else {
+                removeFavoriteFromStore("recoloured-image", itemId);
+            }
+        }
     };
 
     const handleSave = async () => {
@@ -230,7 +266,7 @@ const RecolourImagePreview = () => {
                         label: "Download",
                     },
                     {
-                        reanoIcon: "heart",
+                        reanoIcon: isFavorite ? "heart-active" : "heart",
                         onPress: handleFavorite,
                         label: "Like",
                     },

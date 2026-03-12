@@ -5,27 +5,82 @@ import { Text } from "@/components/ui/text";
 import { Pressable } from "react-native";
 import { Box } from "@/components/ui/box";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { Link } from "expo-router";
+import { Link, useRouter } from "expo-router";
 import ThumbnailHorizontalScroll from "@/components/horizontal-scroll/ThumbnailHorizontalScroll";
 import { useScenes } from "@/hooks/useScenes";
+import { useRecolouredImages } from "@/hooks/recolouring/useRecolouredImages";
+import { useFavorites } from "@/hooks/useFavorites";
+import { useAllScreenshots } from "@/hooks/useAllScreenshots";
+import { useFavoriteStore } from "@/store/favoriteStore";
+import { useScreenshotStore } from "@/store/screenshotStore";
 import { ThumbnailCardProps } from "@/components/common/cards/ThumbnailCard";
 
-const sampleItems = [
-    { title: "Sample 1" },
-    { title: "Sample 2" },
-    { title: "Sample 3" },
-    { title: "Sample 4" },
-];
-
 export default function Gallery() {
-    const { scenes, isLoading } = useScenes();
+    const router = useRouter();
+    const { scenes, isLoading: scenesLoading } = useScenes();
+    const { recolouredImages, isLoading: recolouredLoading } =
+        useRecolouredImages();
+    useFavorites();
+    useAllScreenshots();
 
-    const sceneItems: ThumbnailCardProps[] = useMemo(() => {
-        return scenes.slice(0, 5).map((scene) => ({
-            title: scene.title,
-            imageUrl: scene.thumbnailUrl,
-        }));
-    }, [scenes]);
+    const recolouredImageIds = useFavoriteStore((s) => s.recolouredImageIds);
+    const screenshotIds = useFavoriteStore((s) => s.screenshotIds);
+    const screenshots = useScreenshotStore((s) => s.screenshots);
+
+    const sceneItems: ThumbnailCardProps[] = useMemo(
+        () =>
+            scenes.slice(0, 5).map((scene) => ({
+                title: scene.title,
+                imageUrl: scene.thumbnailUrl,
+                onPress: () => router.push(`/gallery/scene/${scene.id}`),
+            })),
+        [scenes, router],
+    );
+
+    const recolouredItems: ThumbnailCardProps[] = useMemo(
+        () =>
+            recolouredImages.slice(0, 5).map((item) => ({
+                title:
+                    item.record.pantoneName ??
+                    item.record.hexCode ??
+                    "Recoloured",
+                imageUrl: item.thumbnailUrl,
+                onPress: () =>
+                    router.push(`/gallery/recolour/${item.record.id}`),
+            })),
+        [recolouredImages, router],
+    );
+
+    const favoriteItems: ThumbnailCardProps[] = useMemo(() => {
+        const recolouredFavorites = recolouredImages
+            .filter((item) => recolouredImageIds.has(item.record.id))
+            .map((item) => ({
+                title:
+                    item.record.pantoneName ??
+                    item.record.hexCode ??
+                    "Recoloured",
+                imageUrl: item.thumbnailUrl,
+                onPress: () =>
+                    router.push(`/gallery/recolour/${item.record.id}`),
+            }));
+        const screenshotFavorites = screenshots
+            .filter((ss) => screenshotIds.has(ss.id))
+            .map((ss) => ({
+                title: ss.sceneTitle ?? "Screenshot",
+                imageUrl: ss.url,
+                onPress: () =>
+                    ss.sceneId
+                        ? router.push(`/gallery/scene/${ss.sceneId}/preview`)
+                        : undefined,
+            }));
+        return [...recolouredFavorites, ...screenshotFavorites].slice(0, 5);
+    }, [
+        recolouredImages,
+        recolouredImageIds,
+        screenshots,
+        screenshotIds,
+        router,
+    ]);
 
     return (
         <SafeAreaView className="p-4 gap-4">
@@ -37,7 +92,7 @@ export default function Gallery() {
                         <Ionicons name="chevron-forward" size={20} />
                     </Pressable>
                 </Link>
-                {isLoading ? null : scenes.length === 0 ? (
+                {scenesLoading ? null : scenes.length === 0 ? (
                     <Text className="text-gray-500 py-4">No scenes yet</Text>
                 ) : (
                     <ThumbnailHorizontalScroll items={sceneItems} />
@@ -50,14 +105,26 @@ export default function Gallery() {
                         <Ionicons name="chevron-forward" size={20} />
                     </Pressable>
                 </Link>
-                <ThumbnailHorizontalScroll items={sampleItems} />
+                {recolouredLoading ? null : recolouredImages.length === 0 ? (
+                    <Text className="text-gray-500 py-4">
+                        No recoloured images yet
+                    </Text>
+                ) : (
+                    <ThumbnailHorizontalScroll items={recolouredItems} />
+                )}
             </Box>
             <Box>
-                <Pressable className="flex-row items-center gap-1">
-                    <Heading size="xl">Favorites</Heading>
-                    <Ionicons name="chevron-forward" size={20} />
-                </Pressable>
-                <ThumbnailHorizontalScroll items={sampleItems} />
+                <Link href="/gallery/favorites" asChild>
+                    <Pressable className="flex-row items-center gap-1">
+                        <Heading size="xl">Favorites</Heading>
+                        <Ionicons name="chevron-forward" size={20} />
+                    </Pressable>
+                </Link>
+                {favoriteItems.length === 0 ? (
+                    <Text className="text-gray-500 py-4">No favorites yet</Text>
+                ) : (
+                    <ThumbnailHorizontalScroll items={favoriteItems} />
+                )}
             </Box>
         </SafeAreaView>
     );

@@ -6,8 +6,10 @@ import PreviewLayout, {
 import { useGenerateMasks } from "@/hooks/recolouring/useGenerateMasks";
 import { useSuggestColors } from "@/hooks/recolouring/useSuggestColors";
 import { useAuthStore } from "@/store/authStore";
+import { useFavoriteStore } from "@/store/favoriteStore";
 import { useRecolouringStore } from "@/store/recolouringStore";
 import { useSceneStore } from "@/store/sceneStore";
+import createClient from "@/utils/honoClient";
 import { formatDateTime } from "@/utils/dateUtils";
 import { fetchVisionBoardDetail } from "@/utils/furnitureApi";
 import {
@@ -54,6 +56,11 @@ const Preview = () => {
     const setImageMimeType = useRecolouringStore(
         (state) => state.setImageMimeType,
     );
+    const screenshotIds = useFavoriteStore((s) => s.screenshotIds);
+    const recolouredImageIds = useFavoriteStore((s) => s.recolouredImageIds);
+    const addFavoriteToStore = useFavoriteStore((s) => s.addFavorite);
+    const removeFavoriteFromStore = useFavoriteStore((s) => s.removeFavorite);
+
     const { generateMasks } = useGenerateMasks();
     const { suggestColors } = useSuggestColors();
 
@@ -239,9 +246,50 @@ const Preview = () => {
         );
     };
 
-    const handleFavorite = () => {
-        // TODO: Implement favorite functionality
-        Alert.alert("Favorite", "Added to favorites!");
+    const isFavorite = (() => {
+        if (!currentItem) return false;
+        if (currentItem.type === "screenshot")
+            return screenshotIds.has(currentItem.id);
+        if (currentItem.type === "recoloured")
+            return recolouredImageIds.has(currentItem.id);
+        return false;
+    })();
+
+    const handleFavorite = async () => {
+        if (!currentItem || !token) return;
+        if (
+            currentItem.type !== "screenshot" &&
+            currentItem.type !== "recoloured"
+        )
+            return;
+        const itemId = currentItem.id;
+        const apiType =
+            currentItem.type === "screenshot" ? "screenshot" : "recoloured-image";
+        // Optimistic update
+        if (isFavorite) {
+            removeFavoriteFromStore(apiType, itemId);
+        } else {
+            addFavoriteToStore(apiType, itemId);
+        }
+        try {
+            const client = createClient(token);
+            if (isFavorite) {
+                await client.api.gallery.favorites[":type"][":id"].$delete({
+                    param: { type: apiType, id: itemId },
+                });
+            } else {
+                await client.api.gallery.favorites[":type"][":id"].$post({
+                    param: { type: apiType, id: itemId },
+                });
+            }
+        } catch {
+            // Rollback on failure
+            if (isFavorite) {
+                addFavoriteToStore(apiType, itemId);
+            } else {
+                removeFavoriteFromStore(apiType, itemId);
+            }
+        }
     };
 
     const handleDownload = async () => {
@@ -338,6 +386,10 @@ const Preview = () => {
             currentItem.type === "video" ||
             currentItem.type === "recoloured";
 
+        const isFavoritable =
+            currentItem.type === "screenshot" ||
+            currentItem.type === "recoloured";
+
         return [
             {
                 reanoIcon: "download",
@@ -346,8 +398,9 @@ const Preview = () => {
                 label: "Download",
             },
             {
-                reanoIcon: "heart",
+                reanoIcon: isFavorite ? "heart-active" : "heart",
                 onPress: handleFavorite,
+                disabled: !isFavoritable,
                 label: "Like",
             },
         ];
