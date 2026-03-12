@@ -1,10 +1,10 @@
 import EmptyState from "@/components/common/EmptyState";
 import PrimaryButton from "@/components/common/button/PrimaryButton";
-import ThumbnailGrid from "@/components/grid/ThumbnailGrid";
 import { ThumbnailCardProps } from "@/components/common/cards/ThumbnailCard";
+import ThumbnailGrid from "@/components/grid/ThumbnailGrid";
 import { Box } from "@/components/ui/box";
-import { HStack } from "@/components/ui/hstack";
 import { Heading } from "@/components/ui/heading";
+import { HStack } from "@/components/ui/hstack";
 import { Text } from "@/components/ui/text";
 import { useArScreenshots } from "@/hooks/recolouring/useArScreenshots";
 import { useRecolouredImages } from "@/hooks/recolouring/useRecolouredImages";
@@ -16,7 +16,12 @@ import { useRouter } from "expo-router";
 import { useMemo } from "react";
 import { ActivityIndicator, ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { ButtonGroup } from "@/components/ui/button";
+import Svg, {
+    Defs,
+    Rect,
+    Stop,
+    LinearGradient as SvgLinearGradient,
+} from "react-native-svg";
 
 export default function RecolouringScreen() {
     const router = useRouter();
@@ -161,20 +166,24 @@ export default function RecolouringScreen() {
     }
 
     return (
-        <View className="flex-1 bg-reano-neutral-0">
-            <SafeAreaView
-                edges={["top", "left", "right"]}
-                className="px-5 pt-6 pb-2"
+        <View className="flex-1 bg-reano-neutral-0 px-8">
+            <ScrollView
+                className="flex-1"
+                contentContainerStyle={{ paddingBottom: 160 }}
+                showsVerticalScrollIndicator={false}
             >
-                <Heading className="font-body text-reano-h1">
-                    Image Recolouring
-                </Heading>
-                <Text className="font-body text-reano-h2 mt-4">
-                    Gallery Images
-                </Text>
-            </SafeAreaView>
+                <SafeAreaView
+                    edges={["top", "left", "right"]}
+                    className="pt-6 pb-2"
+                >
+                    <Heading className="font-body text-reano-h1">
+                        Image Recolouring
+                    </Heading>
+                    <Text className="font-body text-reano-h2 mt-4">
+                        Gallery Images
+                    </Text>
+                </SafeAreaView>
 
-            <ScrollView className="flex-1 px-5 pt-2 pb-20">
                 {error && (
                     <Box className="bg-red-100 p-3 rounded-md mb-4">
                         <Text className="text-red-800 text-sm">{error}</Text>
@@ -198,11 +207,40 @@ export default function RecolouringScreen() {
                 )}
             </ScrollView>
 
-            <View
-                className="absolute bottom-0 left-0 right-0 px-4 pb-3 pt-3"
-                style={{ backgroundColor: "white" }}
-            >
-                <View className="flex-row gap-3">
+            <View className="absolute bottom-0 left-0 right-0 px-8 pb-6 pt-12">
+                <Svg
+                    style={{
+                        position: "absolute",
+                        top: 0,
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                    }}
+                    pointerEvents="none"
+                >
+                    <Defs>
+                        <SvgLinearGradient
+                            id="fade"
+                            x1="0"
+                            y1="0"
+                            x2="0"
+                            y2="1"
+                        >
+                            <Stop
+                                offset="0"
+                                stopColor="white"
+                                stopOpacity="0"
+                            />
+                            <Stop
+                                offset="1"
+                                stopColor="white"
+                                stopOpacity="1"
+                            />
+                        </SvgLinearGradient>
+                    </Defs>
+                    <Rect width="100%" height="100%" fill="url(#fade)" />
+                </Svg>
+                <View className="flex-col gap-3">
                     <PrimaryButton
                         onPress={handleTakePhoto}
                         className="h-14 flex-1"
