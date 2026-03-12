@@ -9,6 +9,7 @@ import { useAuthStore } from "@/store/authStore";
 import { useFavoriteStore } from "@/store/favoriteStore";
 import { useRecolouringStore } from "@/store/recolouringStore";
 import { useSceneStore } from "@/store/sceneStore";
+import { useToastStore } from "@/store/toastStore";
 import createClient from "@/utils/honoClient";
 import { formatDateTime } from "@/utils/dateUtils";
 import { fetchVisionBoardDetail } from "@/utils/furnitureApi";
@@ -26,9 +27,10 @@ import {
 } from "@/utils/galleryApi";
 import * as FileSystem from "expo-file-system/legacy";
 import { Image as ExpoImage } from "expo-image";
+import * as MediaLibrary from "expo-media-library";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, Alert, Linking, Share, View } from "react-native";
+import { ActivityIndicator, Alert, Linking, View } from "react-native";
 
 type ItemType =
     | "screenshot"
@@ -60,6 +62,7 @@ const Preview = () => {
     const recolouredImageIds = useFavoriteStore((s) => s.recolouredImageIds);
     const addFavoriteToStore = useFavoriteStore((s) => s.addFavorite);
     const removeFavoriteFromStore = useFavoriteStore((s) => s.removeFavorite);
+    const showToast = useToastStore((state) => state.show);
 
     const { generateMasks } = useGenerateMasks();
     const { suggestColors } = useSuggestColors();
@@ -296,12 +299,23 @@ const Preview = () => {
         if (!currentItem?.url) return;
 
         try {
-            await Share.share({
-                url: currentItem.url,
-                message: `Check out this ${currentItem.type}!`,
-            });
+            const fileExtension =
+                currentItem.type === "video" ? ".mp4" : ".jpg";
+            const localUri =
+                FileSystem.cacheDirectory +
+                `download_${Date.now()}${fileExtension}`;
+            await FileSystem.downloadAsync(currentItem.url, localUri);
+
+            const { status } = await MediaLibrary.requestPermissionsAsync();
+            if (status === "granted") {
+                await MediaLibrary.createAssetAsync(localUri);
+                showToast("Saved to gallery!", "success");
+            } else {
+                showToast("Permission denied", "warning");
+            }
         } catch (e) {
-            console.error("Failed to share:", e);
+            console.error("Failed to save:", e);
+            showToast("Failed to save to gallery", "warning");
         }
     };
 
