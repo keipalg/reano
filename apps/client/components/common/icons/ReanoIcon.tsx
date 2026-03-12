@@ -24,6 +24,8 @@ import HeartActiveSvg from "@/assets/icons/heart-active.svg";
 import HeartSvg from "@/assets/icons/heart.svg";
 import HomeLinedSvg from "@/assets/icons/home-lined.svg";
 import HomeSolidSvg from "@/assets/icons/home-solid.svg";
+import ImageLibraryPrimarySvg from "@/assets/icons/imagelibrary-primary.svg";
+import ImageLibrarySvg from "@/assets/icons/imagelibrary.svg";
 import InfoSvg from "@/assets/icons/info.svg";
 import IrPaletteActiveSvg from "@/assets/icons/ir-pallete-active.svg";
 import IrPaletteSvg from "@/assets/icons/ir-pallete.svg";
@@ -37,6 +39,7 @@ import PolishSvg from "@/assets/icons/polish.svg";
 import ProfileSolidSvg from "@/assets/icons/profile-solid.svg";
 import RecolourActiveSvg from "@/assets/icons/recolour-active.svg";
 import RecolourSvg from "@/assets/icons/recolour.svg";
+import RestartSvg from "@/assets/icons/restart.svg";
 import RightSvg from "@/assets/icons/right.svg";
 import SaveActiveSvg from "@/assets/icons/save-active.svg";
 import SaveSvg from "@/assets/icons/save.svg";
@@ -44,14 +47,13 @@ import SearchSvg from "@/assets/icons/search.svg";
 import SeeDetailsSvg from "@/assets/icons/seedetails.svg";
 import StylesLinedSvg from "@/assets/icons/styles-lined.svg";
 import StylesSolidSvg from "@/assets/icons/styles-solid.svg";
+import TakePhotoPrimarySvg from "@/assets/icons/takephoto-primary.svg";
+import TakePhotoSvg from "@/assets/icons/takephoto.svg";
 import UndoSvg from "@/assets/icons/undo.svg";
 import UnlockSvg from "@/assets/icons/unlock.svg";
 import UserSvg from "@/assets/icons/user.svg";
 import WishlistLinedSvg from "@/assets/icons/wishlist-lined.svg";
 import WishlistSolidSvg from "@/assets/icons/wishlist-solid.svg";
-import TakePhotoSvg from "@/assets/icons/takephoto.svg";
-import ImageLibrarySvg from "@/assets/icons/imagelibrary.svg";
-import RestartSvg from "@/assets/icons/restart.svg";
 
 // ----- Registry -----------------------------------------------------------------
 // To add a new icon:
@@ -86,6 +88,8 @@ const REANO_ICONS = {
     "heart-active": HeartActiveSvg,
     "home-lined": HomeLinedSvg,
     "home-solid": HomeSolidSvg,
+    imagelibrary: ImageLibrarySvg,
+    "imagelibrary-primary": ImageLibraryPrimarySvg,
     info: InfoSvg,
     "ir-palette": IrPaletteSvg,
     "ir-palette-active": IrPaletteActiveSvg,
@@ -99,6 +103,7 @@ const REANO_ICONS = {
     "profile-solid": ProfileSolidSvg,
     recolour: RecolourSvg,
     "recolour-active": RecolourActiveSvg,
+    restart: RestartSvg,
     right: RightSvg,
     save: SaveSvg,
     "save-active": SaveActiveSvg,
@@ -106,14 +111,13 @@ const REANO_ICONS = {
     "see-details": SeeDetailsSvg,
     "styles-lined": StylesLinedSvg,
     "styles-solid": StylesSolidSvg,
+    takephoto: TakePhotoSvg,
+    "takephoto-primary": TakePhotoPrimarySvg,
     undo: UndoSvg,
     unlock: UnlockSvg,
     user: UserSvg,
     "wishlist-lined": WishlistLinedSvg,
     "wishlist-solid": WishlistSolidSvg,
-    takephoto: TakePhotoSvg,
-    imagelibrary: ImageLibrarySvg,
-    restart: RestartSvg,
 } as const;
 
 // ----- Types & Component ----------------------------------------------

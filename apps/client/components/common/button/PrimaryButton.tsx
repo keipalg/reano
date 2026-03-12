@@ -3,6 +3,10 @@ import { Pressable, View } from "react-native";
 import { Text } from "@/components/ui/text";
 import { reanoColors } from "@/constants/colors";
 import { reanoShadows } from "@/constants/borders";
+import {
+    ReanoIcon,
+    type ReanoIconName,
+} from "@/components/common/icons/ReanoIcon";
 
 export default function PrimaryButton({
     onPress,
@@ -10,18 +14,24 @@ export default function PrimaryButton({
     className,
     textClassName,
     disabled = false,
+    icon,
+    iconPressed,
+    alignLeft = false,
 }: {
     onPress?: () => void;
     children: string;
     className?: string;
     textClassName?: string;
     disabled?: boolean;
+    icon?: ReanoIconName;
+    iconPressed?: ReanoIconName;
+    alignLeft?: boolean;
 }) {
     return (
         <Pressable
             disabled={disabled}
             onPress={onPress}
-            className={`rounded-xl flex-row items-center justify-center px-6 ${className ?? ""}`}
+            className={`rounded-xl flex-row items-center px-6 ${alignLeft ? "justify-start" : "justify-center"} ${className ?? ""}`}
             style={{ height: 48 }}
         >
             {({ pressed }) => {
@@ -44,6 +54,12 @@ export default function PrimaryButton({
                 }[state];
 
                 const hasShadow = state === "pressed";
+                const activeIcon =
+                    icon !== undefined
+                        ? pressed && iconPressed !== undefined
+                            ? iconPressed
+                            : icon
+                        : undefined;
 
                 return (
                     <>
@@ -59,6 +75,13 @@ export default function PrimaryButton({
                                 ...(hasShadow && reanoShadows.default),
                             }}
                         />
+                        {activeIcon !== undefined && (
+                            <ReanoIcon
+                                name={activeIcon}
+                                size={24}
+                                style={{ marginRight: 8 }}
+                            />
+                        )}
                         <Text
                             style={{
                                 color: textColor,
