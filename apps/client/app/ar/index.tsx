@@ -712,11 +712,13 @@ export default function ARScreen() {
                         onVariantSelect={handleARVariantSelect}
                         onClose={handleObjectSelectedClose}
                     />
-                    <ArToolBar
-                        onSaveScene={handleSaveScene}
-                        onReset={handleReset}
-                        isSaving={isSaving}
-                    />
+                    {!isFurnitureSheetOpen && (
+                        <ArToolBar
+                            onSaveScene={handleSaveScene}
+                            onReset={handleReset}
+                            isSaving={isSaving}
+                        />
+                    )}
                 </>
             )}
             <ConfirmationModal
