@@ -442,6 +442,19 @@ export default function ARScreen() {
                     return;
                 }
 
+                // Update scene state if this is a newly created scene
+                if (!scene?.id) {
+                    setScene({
+                        id: currentSceneId,
+                        title: "",
+                        vbId: vbId || null,
+                        roomType: roomType || null,
+                        thumbnailPath: null,
+                        createdAt: new Date().toISOString(),
+                        updatedAt: new Date().toISOString(),
+                    });
+                }
+
                 try {
                     await uploadVideo(token!, currentSceneId, capturedVideoUri);
                     console.log("Video uploaded successfully");
@@ -474,6 +487,19 @@ export default function ARScreen() {
                     console.error("Failed to create scene");
                     setIsUploading(false);
                     return;
+                }
+
+                // Update scene state if this is a newly created scene
+                if (!scene?.id) {
+                    setScene({
+                        id: currentSceneId,
+                        title: "",
+                        vbId: vbId || null,
+                        roomType: roomType || null,
+                        thumbnailPath,
+                        createdAt: new Date().toISOString(),
+                        updatedAt: new Date().toISOString(),
+                    });
                 }
 
                 const client = createClient(token ?? "");
