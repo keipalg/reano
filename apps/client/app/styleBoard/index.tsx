@@ -178,7 +178,6 @@ const StyleBoardEditorScreen = () => {
                 }
                 await updateStyleBoard(screenShotFileUri);
                 setShowConfirmationModal(false);
-                resetDraftStyleBoards();
                 if (vbId) {
                     setSelectedVisionBoardId(vbId);
                     router.push(`/ar?vbId=${vbId}`);
@@ -311,13 +310,19 @@ const StyleBoardEditorScreen = () => {
 
     useEffect(() => {
         const initialize = async () => {
-            if (!isNew && id) {
+            // Check if we already have this styleboard loaded in draft state
+            const hasDraftForId =
+                draftStyleBoards && currentDraft && currentDraft.id === id;
+
+            if (!isNew && id && !hasDraftForId) {
                 try {
                     await fetchStyleBoard({ id });
                     setIsBoardReady(true);
                 } catch (error) {
                     Alert.alert("Error", "Failed to fetch style board");
                 }
+            } else if (hasDraftForId) {
+                setIsBoardReady(true);
             }
 
             if (presetId) {
