@@ -116,7 +116,7 @@ export function Toast() {
     return (
         <GestureDetector gesture={pan}>
             <Animated.View
-                className={`absolute left-4 right-4 flex-row items-center gap-2 border-l-2 rounded-lg px-4 py-3 shadow-reano-default z-[999] ${config.containerClass}`}
+                className={`absolute left-[32px] right-[32px] h-[48px] flex-row items-center gap-2 border-l-2 rounded-lg px-4 shadow-reano-default z-[999] ${config.containerClass}`}
                 style={[{ top: insets.top + 12 }, animatedStyle]}
             >
                 <ReanoIcon
@@ -124,7 +124,10 @@ export function Toast() {
                     size={20}
                     color={config.iconColor}
                 />
-                <Text size="md" bold className={`flex-1 ${config.textClass}`}>
+                <Text
+                    size="md"
+                    className={`flex-1 font-medium ${config.textClass}`}
+                >
                     {message}
                 </Text>
             </Animated.View>

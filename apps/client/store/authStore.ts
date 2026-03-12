@@ -13,6 +13,7 @@ type UserInfo = {
     name: string;
     email: string;
     priceRangePreference: string;
+    imageUrl?: string | null;
 } | null;
 
 interface JwtPayload {
@@ -32,7 +33,7 @@ interface AuthState {
     setAuth: (token: string | null, refreshToken?: string | null, user?: UserInfo) => Promise<void>;
     loadAuth: () => Promise<void>;
     logout: () => Promise<void>;
-    updateUser: (fields: Partial<Pick<NonNullable<UserInfo>, "name" | "email">>) => Promise<void>;
+    updateUser: (fields: Partial<Pick<NonNullable<UserInfo>, "name" | "email" | "imageUrl">>) => Promise<void>;
 }
 
 const isTokenExpired = (token: string): boolean => {

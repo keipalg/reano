@@ -6,8 +6,10 @@ import GorhomBottomSheet, {
     BottomSheetView,
 } from "@gorhom/bottom-sheet";
 import { useRouter } from "expo-router";
+import * as ImagePicker from "expo-image-picker";
 import { useAuthStore } from "../../store/authStore";
 import { useOnboardingStore } from "../../store/onboardingStore";
+import { useToastStore } from "../../store/toastStore";
 import { Text } from "@/components/ui/text";
 import { BottomSheetDragIndicator } from "@/components/ui/bottomsheet";
 import { ReanoIcon } from "@/components/common/icons/ReanoIcon";
@@ -114,12 +116,13 @@ export default function Profile() {
     const token = useAuthStore((s) => s.token);
     const updateUser = useAuthStore((s) => s.updateUser);
     const resetOnboarding = useOnboardingStore((s) => s.resetOnboarding);
+    const showToast = useToastStore((s) => s.show);
     const router = useRouter();
 
     // Photo
     const sheetRef = useRef<GorhomBottomSheet>(null);
     const [isSheetOpen, setIsSheetOpen] = useState(false);
-    const [photoUri, setPhotoUri] = useState<string | null>(null);
+    const [photoUri, setPhotoUri] = useState<string | null>(user?.imageUrl ?? null);
 
     // Password sheet
     const passwordSheetRef = useRef<GorhomBottomSheet>(null);
@@ -149,6 +152,30 @@ export default function Profile() {
         setIsPasswordSheetOpen(true);
     };
 
+    const uploadPhoto = async (uri: string) => {
+        const client = createClient(token ?? "");
+        const filename = uri.split("/").pop() ?? "photo.jpg";
+        const ext = filename.split(".").pop()?.toLowerCase() ?? "jpg";
+        const mimeType = ext === "png" ? "image/png" : ext === "webp" ? "image/webp" : "image/jpeg";
+
+        const formData = new FormData();
+        formData.append("file", { uri, name: filename, type: mimeType } as any);
+
+        const res = await fetch(
+            `${process.env.EXPO_PUBLIC_API_BASE_URL}/api/user/profile/photo`,
+            {
+                method: "PATCH",
+                headers: { Authorization: `Bearer ${token}` },
+                body: formData,
+            },
+        );
+        if (!res.ok) throw new Error("Photo upload failed");
+        const data = await res.json() as { imagePath: string; imageUrl: string | null };
+        await updateUser({ imageUrl: data.imageUrl });
+        setPhotoUri(data.imageUrl ?? uri);
+        showToast("Profile photo updated");
+    };
+
     const handleTakePhoto = async () => {
         closeSheet();
         const { status } = await ImagePicker.requestCameraPermissionsAsync();
@@ -160,12 +187,13 @@ export default function Profile() {
             quality: 0.8,
         });
         if (!result.canceled) {
-            setPhotoUri(result.assets[0].uri);
+            await uploadPhoto(result.assets[0].uri);
         }
     };
 
     const handleSelectPhoto = async () => {
         closeSheet();
+        await new Promise((resolve) => setTimeout(resolve, 300));
         const result = await ImagePicker.launchImageLibraryAsync({
             mediaTypes: ["images"],
             allowsEditing: true,
@@ -173,12 +201,16 @@ export default function Profile() {
             quality: 0.8,
         });
         if (!result.canceled) {
-            setPhotoUri(result.assets[0].uri);
+            await uploadPhoto(result.assets[0].uri);
         }
     };
 
-    const handleRemovePhoto = () => {
+    const handleRemovePhoto = async () => {
+        const client = createClient(token ?? "");
+        await client.api.user.profile.photo.$delete();
+        await updateUser({ imageUrl: null });
         setPhotoUri(null);
+        showToast("Profile photo removed");
     };
 
     const handleUpdateName = async (name: string) => {
@@ -190,6 +222,7 @@ export default function Profile() {
         }
         const data = await res.json();
         await updateUser({ name: data.user.name });
+        showToast("User Name updated");
     };
 
     const handleUpdateEmail = async (email: string) => {
@@ -201,6 +234,7 @@ export default function Profile() {
         }
         const data = await res.json();
         await updateUser({ email: data.user.email });
+        showToast("Email updated");
     };
 
     const handlePasswordSave = async () => {
@@ -229,11 +263,12 @@ export default function Profile() {
                     typeof data.error === "string"
                         ? data.error
                         : (data.error?.message ??
-                            data.message ??
+                          data.message ??
                             "Failed to update password");
                 setPasswordError(message);
                 return;
             }
+            showToast("Password updated");
             setIsPasswordSheetOpen(false);
         } finally {
             setSavingPassword(false);

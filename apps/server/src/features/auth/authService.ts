@@ -66,6 +66,19 @@ export class AuthService {
         };
     }
 
+    async updateProfileImage(
+        userId: string,
+        imagePath: string | null,
+    ): Promise<void> {
+        const [updated] = await this.db
+            .update(userTable)
+            .set({ image: imagePath })
+            .where(eq(userTable.id, userId))
+            .returning();
+
+        if (!updated) throw new AuthError("User not found");
+    }
+
     async updatePassword(
         userId: string,
         oldPassword: string,

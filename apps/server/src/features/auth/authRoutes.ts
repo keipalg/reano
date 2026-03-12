@@ -7,8 +7,19 @@ import { signToken } from "../../util/jwt.js";
 import { AuthError } from "./authError.js";
 import { refreshTokenTable } from "@reano/db";
 import crypto from "node:crypto";
+import { createStorage } from "@reano/storage";
+import { SIGNED_URL_EXPIRY_SECONDS } from "../../constants/fileConstants.js";
 
 const REFRESH_TOKEN_EXPIRY_DAYS = 30;
+
+async function getImageUrl(imagePath: string | null | undefined): Promise<string | null> {
+    if (!imagePath) return null;
+    const bucket = process.env.S3_BUCKET;
+    const region = process.env.S3_REGION;
+    if (!bucket || !region) return null;
+    const storage = createStorage(bucket, region);
+    return (await storage.getSignedUrl?.(imagePath, { expiresIn: SIGNED_URL_EXPIRY_SECONDS })) ?? null;
+}
 
 const loginSchema = v.object({
     userId: v.string(),
@@ -82,6 +93,7 @@ const authRoutes = new Hono()
                 name: user.name,
                 email: user.email,
                 priceRangePreference: user.priceRangePreference,
+                imageUrl: await getImageUrl(user.image),
             };
 
             return c.json({
@@ -143,6 +155,7 @@ const authRoutes = new Hono()
                 name: user.name,
                 email: user.email,
                 priceRangePreference: user.priceRangePreference,
+                imageUrl: await getImageUrl(user.image),
             };
 
             return c.json({
