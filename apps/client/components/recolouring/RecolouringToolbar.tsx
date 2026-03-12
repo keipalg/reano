@@ -16,8 +16,10 @@ type Props = {
     onTogglePreview: () => void;
     onSave?: () => void;
     isSavePending?: boolean;
+    saveActive?: boolean;
     onPolish?: () => void;
     isEnhancePending?: boolean;
+    polishDone?: boolean;
     // When true (during onboarding), shows a text label pill to the left of each button.
     showLabels?: boolean;
     // When true, dims all toolbar rows; polishActive exempts the polish row from dimming.
@@ -33,8 +35,10 @@ export default function RecolouringToolbar({
     onTogglePreview,
     onSave,
     isSavePending = false,
+    saveActive = false,
     onPolish,
     isEnhancePending = false,
+    polishDone = false,
     showLabels = false,
     dimButtons = false,
     polishActive = false,
@@ -55,12 +59,12 @@ export default function RecolouringToolbar({
             </ToolbarRow>
             {!isPreviewMode && (
                 <>
-                    <ToolbarRow label="Save Image" showLabel={showLabels} dim={dimButtons || !onSave || isEnhancePending}>
+                    <ToolbarRow label="Save Image" showLabel={showLabels} dim={dimButtons || !onSave || isEnhancePending || saveActive}>
                         <Pressable
                             className="w-12 h-12 rounded-full bg-reano-neutral-30 items-center justify-center"
                             onPress={onSave}
                             disabled={
-                                isSavePending || isEnhancePending || !onSave
+                                isSavePending || isEnhancePending || !onSave || saveActive
                             }
                         >
                             {({ pressed }) =>
@@ -71,7 +75,7 @@ export default function RecolouringToolbar({
                                     />
                                 ) : (
                                     <ReanoIcon
-                                        name={pressed ? "save-active" : "save"}
+                                        name={pressed || saveActive ? "save-active" : "save"}
                                     />
                                 )
                             }
@@ -80,19 +84,19 @@ export default function RecolouringToolbar({
                     <ToolbarRow
                         label="Polish Image"
                         showLabel={showLabels}
-                        dim={(dimButtons && !polishActive) || !onPolish}
+                        dim={(dimButtons && !polishActive) || !onPolish || polishDone}
                         labelRef={polishLabelRef}
                     >
                         <TouchableOpacity
                             ref={polishButtonRef}
                             className="w-12 h-12 rounded-full bg-reano-neutral-30 items-center justify-center"
                             onPress={onPolish}
-                            disabled={isEnhancePending || !onPolish}
+                            disabled={isEnhancePending || !onPolish || polishDone}
                         >
                             {isEnhancePending ? (
                                 <ActivityIndicator size="small" color="#fff" />
                             ) : (
-                                <ReanoIcon name="polish" />
+                                <ReanoIcon name={polishDone ? "polish-active" : "polish"} />
                             )}
                         </TouchableOpacity>
                     </ToolbarRow>

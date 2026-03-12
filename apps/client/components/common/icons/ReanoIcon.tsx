@@ -35,6 +35,7 @@ import MenuSvg from "@/assets/icons/menu.svg";
 import MinusSvg from "@/assets/icons/minus.svg";
 import PlusActiveSvg from "@/assets/icons/plus-active.svg";
 import PlusSvg from "@/assets/icons/plus.svg";
+import PolishActiveSvg from "@/assets/icons/polish-active.svg";
 import PolishSvg from "@/assets/icons/polish.svg";
 import ProfileSolidSvg from "@/assets/icons/profile-solid.svg";
 import RecolourActiveSvg from "@/assets/icons/recolour-active.svg";
@@ -100,6 +101,7 @@ const REANO_ICONS = {
     plus: PlusSvg,
     "plus-active": PlusActiveSvg,
     polish: PolishSvg,
+    "polish-active": PolishActiveSvg,
     "profile-solid": ProfileSolidSvg,
     recolour: RecolourSvg,
     "recolour-active": RecolourActiveSvg,
