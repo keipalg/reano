@@ -9,6 +9,7 @@ export function useGenerateMasks() {
     const setIsMaskPending = useRecolouringStore(
         (state) => state.setIsMasksPending,
     );
+    const setIsMaskError = useRecolouringStore((state) => state.setIsMaskError);
 
     const {
         mutate: generateMasks,
@@ -42,6 +43,7 @@ export function useGenerateMasks() {
         },
         onMutate: () => {
             setIsMaskPending(true);
+            setIsMaskError(false);
         },
         onSuccess: (data) => {
             // imageUri is null when the session has been reset — skip stale results.
@@ -49,8 +51,12 @@ export function useGenerateMasks() {
             setMasks(data.masks);
             setIsMaskPending(false);
         },
+
         onError: () => {
+            // imageUri is null when the session has been reset — skip stale results.
+            if (!useRecolouringStore.getState().imageUri) return;
             setIsMaskPending(false);
+            setIsMaskError(true);
         },
     });
 

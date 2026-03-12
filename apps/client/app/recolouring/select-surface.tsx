@@ -25,6 +25,7 @@ export default function SelectSurfaceScreen() {
     const imageUri = useRecolouringStore((state) => state.imageUri);
     const masks = useRecolouringStore((state) => state.masks);
     const isMaskPending = useRecolouringStore((state) => state.isMaskPending);
+    const isMaskError = useRecolouringStore((state) => state.isMaskError);
     const storeSetSelectedSurface = useRecolouringStore(
         (state) => state.setSelectedSurface,
     );
@@ -40,6 +41,14 @@ export default function SelectSurfaceScreen() {
     const showToast = useToastStore((state) => state.show);
 
     useEffect(() => {
+        if (!isMaskError) return;
+        showToast(
+            "Unable to detect surface at this time. Please try again.",
+            "warning",
+        );
+    }, [isMaskError, showToast]);
+
+    useEffect(() => {
         if (isMaskPending || !masks) return;
 
         if (masks.wall) {
@@ -51,11 +60,14 @@ export default function SelectSurfaceScreen() {
         }
 
         if (!masks.wall && !masks.floor) {
-            showToast("Neither wall nor floor surfaces detected", "warning");
+            showToast(
+                "Unable to detect any surfaces. Please try another photo.",
+                "warning",
+            );
         } else if (!masks.wall) {
-            showToast("Wall surface is not detected", "warning");
+            showToast("Wall surface not detected", "warning");
         } else if (!masks.floor) {
-            showToast("Floor surface is not detected", "warning");
+            showToast("Floor surface not detected", "warning");
         }
     }, [masks, isMaskPending]);
 
@@ -91,37 +103,30 @@ export default function SelectSurfaceScreen() {
                         )}
                     </Box>
 
-                    {bothMasksNull ? (
-                        <Text className="text-red-500 text-center text-sm px-8">
-                            Unable to detect wall or floor. Please select
-                            another photo.
+                    <VStack space="sm" className="pt-4 px-8">
+                        <Text className="text-center text-reano-h2">
+                            Select the surface to recolor
                         </Text>
-                    ) : (
-                        <VStack space="sm" className="pt-4 px-8">
-                            <Text className="text-center text-reano-h2">
-                                Select the surface to recolor
-                            </Text>
-                            <View className="flex-row gap-2 pt-4">
-                                {SURFACES.map((surface) => (
-                                    <SecondaryButton
-                                        key={surface}
-                                        className="flex-1 h-14"
-                                        selected={selectedSurface === surface}
-                                        disabled={
-                                            isMaskPending ||
-                                            masks?.[surface] === null
-                                        }
-                                        onPress={() =>
-                                            setSelectedSurface(surface)
-                                        }
-                                    >
-                                        {surface.charAt(0).toUpperCase() +
-                                            surface.slice(1)}
-                                    </SecondaryButton>
-                                ))}
-                            </View>
-                        </VStack>
-                    )}
+                        <View className="flex-row gap-2 pt-4">
+                            {SURFACES.map((surface) => (
+                                <SecondaryButton
+                                    key={surface}
+                                    className="flex-1 h-14"
+                                    selected={selectedSurface === surface}
+                                    disabled={
+                                        isMaskPending ||
+                                        isMaskError ||
+                                        masks?.[surface] === null ||
+                                        bothMasksNull
+                                    }
+                                    onPress={() => setSelectedSurface(surface)}
+                                >
+                                    {surface.charAt(0).toUpperCase() +
+                                        surface.slice(1)}
+                                </SecondaryButton>
+                            ))}
+                        </View>
+                    </VStack>
                 </VStack>
             </SafeAreaView>
 
@@ -130,13 +135,13 @@ export default function SelectSurfaceScreen() {
                 style={{ paddingBottom: insets.bottom + 16 }}
             >
                 <PrimaryButton
+                    disabled={isMaskPending || isMaskError || !selectedSurface}
                     onPress={() => {
-                        if (isMaskPending || !selectedSurface) return;
-                        storeSetSelectedSurface(selectedSurface);
+                        storeSetSelectedSurface(selectedSurface!);
                         setSelectedColor(null);
                         router.push("/recolouring/apply-color");
                     }}
-                    className={`h-14 ${isMaskPending || !selectedSurface ? "opacity-40" : ""}`}
+                    className="h-14"
                 >
                     Continue
                 </PrimaryButton>
@@ -148,9 +153,9 @@ export default function SelectSurfaceScreen() {
                 cancelLabel="Cancel"
                 confirmLabel="Confirm"
                 onConfirm={() => {
-                        reset();
-                        router.navigate("/recolouring");
-                    }}
+                    reset();
+                    router.navigate("/recolouring");
+                }}
             />
             <SkiaProgressOverlay
                 visible={isMaskPending}

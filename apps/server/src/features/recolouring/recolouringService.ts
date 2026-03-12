@@ -313,31 +313,72 @@ export class RecolouringService {
         const prompt =
             `Suggest ${COLOR_SUGGESTION_COUNT} wall/floor paint colors (hex) that complement this room's decor. ` +
             `Max two of them must be from the same hue — no three from the same color family. ` +
-            `Reply only with: #color1, #color2, #color3, #color4, #color5`;
+            `Reply only with exactly ${COLOR_SUGGESTION_COUNT} hex codes separated by commas, e.g.: #a1b2c3, #d4e5f6, #112233, #445566, #778899`;
 
-        console.log("[RecolouringService] Sending prompt to OpenAI:", prompt);
+        const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
+        const MAX_ATTEMPTS = 3;
 
-        const response = await openai.chat.completions.create({
-            model: OPENAI_VISION_MODEL,
-            messages: [
-                {
-                    role: "user",
-                    content: [
-                        { type: "text", text: prompt },
-                        { type: "image_url", image_url: { url: imageDataUri } },
-                    ],
-                },
-            ],
-        });
+        let colors: string[] = [];
 
-        const content = response.choices?.[0]?.message?.content;
-        if (!content) {
-            throw new RecolouringError("Failed to generate color suggestions");
+        for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+            console.log(
+                `[RecolouringService] Sending prompt to OpenAI (attempt ${attempt}/${MAX_ATTEMPTS})`,
+            );
+
+            const attemptStart = Date.now();
+            const response = await openai.chat.completions.create({
+                model: OPENAI_VISION_MODEL,
+                messages: [
+                    {
+                        role: "user",
+                        content: [
+                            { type: "text", text: prompt },
+                            {
+                                type: "image_url",
+                                image_url: { url: imageDataUri },
+                            },
+                        ],
+                    },
+                ],
+            });
+            console.log(
+                `[RecolouringService] OpenAI responded in ${((Date.now() - attemptStart) / 1000).toFixed(2)}s (attempt ${attempt})`,
+            );
+
+            const content = response.choices?.[0]?.message?.content;
+            if (!content) {
+                console.warn(
+                    `[RecolouringService] Empty response on attempt ${attempt}`,
+                );
+                continue;
+            }
+
+            const parsed = content
+                .split(",")
+                .map((c) => c.trim().replace(/"/g, ""))
+                .filter((c) => HEX_COLOR_RE.test(c));
+
+            console.log(
+                `[RecolouringService] Attempt ${attempt} parsed colors:`,
+                parsed,
+            );
+
+            if (parsed.length === COLOR_SUGGESTION_COUNT) {
+                colors = parsed;
+                break;
+            }
+
+            console.warn(
+                `[RecolouringService] Expected ${COLOR_SUGGESTION_COUNT} hex colors, got ${parsed.length}. Retrying...`,
+            );
         }
 
-        const colors = content
-            .split(",")
-            .map((color) => color.trim().replace(/"/g, ""));
+        if (colors.length === 0) {
+            throw new RecolouringError(
+                `Failed to obtain ${COLOR_SUGGESTION_COUNT} valid hex color suggestions after ${MAX_ATTEMPTS} attempts`,
+            );
+        }
+
         console.log(
             "[RecolouringService] Generated color suggestions:",
             colors,
