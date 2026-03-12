@@ -1,6 +1,10 @@
 import ButtonSmall from "@/components/common/button/ButtonSmall";
 import { Text } from "@/components/ui/text";
-import { Image, ImageSourcePropType, Pressable } from "react-native";
+import {
+    Image,
+    type ImageSourcePropType,
+    TouchableOpacity,
+} from "react-native";
 import { HStack } from "@/components/ui/hstack";
 import { VStack } from "@/components/ui/vstack";
 
@@ -20,7 +24,7 @@ export default function FeatureCard({
     image,
 }: FeatureCardProps) {
     return (
-        <Pressable onPress={onPress}>
+        <TouchableOpacity onPress={onPress} activeOpacity={0.7}>
             {image && (
                 <Image
                     source={image}
@@ -31,16 +35,24 @@ export default function FeatureCard({
             <HStack className="items-center justify-between py-3">
                 <VStack space="xs">
                     {description && (
-                        <Text className="text-base font-medium text-reano-neutral-100">
+                        <Text
+                            className="text-reano-body-primary text-reano-neutral-100"
+                            style={{ fontFamily: "RethinkSans_500Medium" }}
+                        >
                             {description}
                         </Text>
                     )}
                     {subtext && (
-                        <Text className="text-xs text-gray-500">{subtext}</Text>
+                        <Text
+                            className="text-reano-body-tertiary text-reano-neutral-100"
+                            style={{ fontFamily: "RethinkSans_400Regular" }}
+                        >
+                            {subtext}
+                        </Text>
                     )}
                 </VStack>
                 <ButtonSmall onPress={onPress}>{buttonLabel}</ButtonSmall>
             </HStack>
-        </Pressable>
+        </TouchableOpacity>
     );
 }

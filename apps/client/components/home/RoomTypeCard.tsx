@@ -1,4 +1,9 @@
-import { Pressable, View, Image, type ImageSourcePropType } from "react-native";
+import {
+    TouchableOpacity,
+    View,
+    Image,
+    type ImageSourcePropType,
+} from "react-native";
 import { Text } from "@/components/ui/text";
 
 type RoomTypeCardProps = {
@@ -17,9 +22,15 @@ export default function RoomTypeCard({
     onPress,
 }: RoomTypeCardProps) {
     return (
-        <Pressable
+        <TouchableOpacity
             onPress={onPress}
-            className="flex-1 aspect-square items-center px-2 pb-1"
+            activeOpacity={0.6}
+            style={{
+                flex: 1,
+                aspectRatio: 1,
+                alignItems: "center",
+                paddingBottom: 4,
+            }}
         >
             <View
                 className="flex-1 w-full rounded-lg bg-white overflow-hidden"
@@ -41,7 +52,12 @@ export default function RoomTypeCard({
                     <View className="w-full h-full bg-gray-200" />
                 )}
             </View>
-            <Text className="text-center text-sm text-black">{name}</Text>
-        </Pressable>
+            <Text
+                className="text-center text-reano-body-secondary-regular text-reano-neutral-100"
+                style={{ fontFamily: "RethinkSans_400Regular" }}
+            >
+                {name}
+            </Text>
+        </TouchableOpacity>
     );
 }

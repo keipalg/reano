@@ -1,4 +1,6 @@
-import { Button, ButtonText } from "@/components/ui/button";
+import { Pressable, View } from "react-native";
+import { Text } from "@/components/ui/text";
+import { reanoColors } from "@/constants/colors";
 
 export default function ButtonSmall({
     onPress,
@@ -10,18 +12,38 @@ export default function ButtonSmall({
     className?: string;
 }) {
     return (
-        <Button
+        <Pressable
             onPress={onPress}
-            variant="solid"
-            action="primary"
-            className={`bg-reano-neutral-100 rounded-lg px-6 py-3 h-auto ${className ?? ""}`}
+            className={`rounded-lg px-6 py-3 items-center justify-center ${className ?? ""}`}
         >
-            <ButtonText
-                className="text-white text-sm font-semibold"
-                style={{ fontFamily: "RethinkSans_600SemiBold" }}
-            >
-                {children}
-            </ButtonText>
-        </Button>
+            {({ pressed }) => (
+                <>
+                    <View
+                        style={{
+                            position: "absolute",
+                            top: 0,
+                            left: 0,
+                            right: 0,
+                            bottom: 0,
+                            backgroundColor: pressed
+                                ? reanoColors.neutral[20]
+                                : reanoColors.neutral[100],
+                            borderRadius: 8,
+                        }}
+                    />
+                    <Text
+                        style={{
+                            fontFamily: "RethinkSans_600SemiBold",
+                            color: pressed
+                                ? reanoColors.neutral[100]
+                                : reanoColors.neutral[0],
+                        }}
+                        className="text-sm"
+                    >
+                        {children}
+                    </Text>
+                </>
+            )}
+        </Pressable>
     );
 }
