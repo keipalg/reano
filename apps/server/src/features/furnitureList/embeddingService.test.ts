@@ -36,9 +36,9 @@ describe("embeddingService", () => {
             });
 
             expect(result).toBe(
+                "Style: modern, minimalist\n" +
                 "Modern Sofa\n" +
                 "Brand: IKEA\n" +
-                "Style: modern, minimalist\n" +
                 "Color: grey\n" +
                 "Description: A comfortable modern sofa",
             );
@@ -79,14 +79,16 @@ describe("embeddingService", () => {
                 title: "My Living Room",
                 description: "Cozy and modern living space",
                 keywords: ["cozy", "warm", "natural"],
-                colorHexCodes: ["#FFFFFF", "#8B7355"],
+                dominantColorName: "white",
+                colorNames: ["white", "brown"],
             });
 
             expect(result).toBe(
+                "Description: Cozy and modern living space\n" +
                 "Title: My Living Room\n" +
                 "Keywords: cozy, warm, natural\n" +
-                "Colors: #FFFFFF, #8B7355\n" +
-                "Description: Cozy and modern living space",
+                "Dominant color: white\n" +
+                "Colors: white, brown",
             );
         });
 
@@ -95,12 +97,13 @@ describe("embeddingService", () => {
                 title: "Minimal Board",
                 description: "Simple design",
                 keywords: [],
-                colorHexCodes: [],
+                dominantColorName: null,
+                colorNames: [],
             });
 
             expect(result).toBe(
-                "Title: Minimal Board\n" +
-                "Description: Simple design",
+                "Description: Simple design\n" +
+                "Title: Minimal Board",
             );
         });
     });
