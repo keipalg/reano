@@ -182,7 +182,7 @@ describe("RecolouringService", () => {
             );
 
             expect(result.tempPath).toMatch(
-                new RegExp(`^recolouring/temp/${FAKE_USER_ID}/\\d+\\.png$`),
+                new RegExp(`^recolouring/temp/${FAKE_USER_ID}/\\d+\\.jpg$`),
             );
             expect(result.url).toBe(FAKE_SIGNED_URL);
         });
@@ -203,7 +203,7 @@ describe("RecolouringService", () => {
             expect(mockUpload).toHaveBeenCalledWith(
                 expect.stringContaining(`recolouring/temp/${FAKE_USER_ID}/`),
                 expect.any(Buffer),
-                { contentType: "image/png" },
+                { contentType: "image/jpeg" },
             );
         });
 
@@ -237,7 +237,7 @@ describe("RecolouringService", () => {
 
             const callArgs = vi.mocked(openai.images.edit).mock.calls[0][0];
             expect(callArgs.prompt).toBe(
-                "Change the color of the floor to the color #ffbbfc. Do NOT change the wall, ceilings, bed, windows, doors, chairs, tables, decorations, or any other parts of the image. All parts except from the floor color must remain exactly the same. Do NOT alter any details that are not related to the color change.",
+                "Change the color of the floor to the color #ffbbfc. Do NOT change anything else in the image except for the floor",
             );
         });
 
@@ -256,7 +256,7 @@ describe("RecolouringService", () => {
 
             const callArgs = vi.mocked(openai.images.edit).mock.calls[0][0];
             expect(callArgs.prompt).toBe(
-                "Change the color of the wall to the color #ee00ff. Do NOT change the floor, ceilings, bed, windows, doors, chairs, tables, decorations, or any other parts of the image. All parts except from the wall color must remain exactly the same. Do NOT alter any details that are not related to the color change.",
+                "Change the color of the wall to the color #ee00ff. Do NOT change anything else in the image except for the wall",
             );
         });
     });

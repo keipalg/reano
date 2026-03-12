@@ -15,6 +15,7 @@ type RecolouringState = {
     sceneId: string | null;
     masks: Masks | null;
     isMaskPending: boolean;
+    isMaskError: boolean;
     suggestedColors: string[] | null;
     isSuggestColorsPending: boolean;
     selectedSurface: Surface | null;
@@ -30,6 +31,7 @@ type RecolouringState = {
     setSceneId: (sceneId: string | null) => void;
     setMasks: (masks: Masks) => void;
     setIsMasksPending: (pending: boolean) => void;
+    setIsMaskError: (error: boolean) => void;
     setIsSuggestColorsPending: (pending: boolean) => void;
     applyColorSuggestions: (colors: string[]) => void;
     setSelectedSurface: (surface: Surface) => void;
@@ -58,7 +60,9 @@ export const useRecolouringStore = create<RecolouringState>()((set) => ({
     recentColors: [],
     manualColors: [],
     enhancedImages: {},
+    isMaskError: false,
     setIsMasksPending: (pending) => set({ isMaskPending: pending }),
+    setIsMaskError: (error) => set({ isMaskError: error }),
     setImageUri: (uri) => set({ imageUri: uri }),
     setImageMimeType: (mimeType) => set({ imageMimeType: mimeType }),
     setSceneId: (sceneId) => set({ sceneId }),
@@ -93,6 +97,7 @@ export const useRecolouringStore = create<RecolouringState>()((set) => ({
             sceneId: null,
             masks: null,
             isMaskPending: false,
+            isMaskError: false,
             suggestedColors: null,
             isSuggestColorsPending: false,
             selectedSurface: null,
