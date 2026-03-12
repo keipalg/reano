@@ -31,7 +31,7 @@ export default function FurnitureCard({
     const name = item.sku.name;
     const category = item.furniture_category?.name ?? "";
     const price = item.sku.price
-        ? `$${parseFloat(item.sku.price).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+        ? `C$${parseFloat(item.sku.price).toLocaleString("en-CA", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
         : "";
 
     function handlePress() {

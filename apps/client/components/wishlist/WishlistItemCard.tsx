@@ -4,6 +4,8 @@ import { Linking, Pressable, View } from "react-native";
 import { Card } from "@/components/ui/card";
 import { Text } from "@/components/ui/text";
 import { ReanoIcon } from "@/components/common/icons/ReanoIcon";
+import { reanoColors } from "@/constants/colors";
+import { reanoShadows } from "@/constants/borders";
 
 export type WishlistItem = {
     id: string;
@@ -39,7 +41,7 @@ export default function WishlistItemCard({
 
     return (
         <Pressable onPress={onPress} className="mb-3">
-            <Card size="sm" variant="outline" className="rounded-lg bg-white">
+            <Card size="sm" variant="outline" className="rounded-lg bg-white border-2">
                 <View className="flex-row gap-3">
                     {/* Thumbnail */}
                     <View className="w-24 aspect-square bg-gray-100 rounded-lg overflow-hidden items-center justify-center">
@@ -114,20 +116,46 @@ export default function WishlistItemCard({
                         <View className="items-center justify-between self-stretch">
                             <Pressable
                                 onPress={onIncrement}
-                                className="w-8 h-8 bg-reano-neutral-30 rounded-s4 items-center justify-center"
+                                className="w-8 h-8 rounded-s4 items-center justify-center"
                                 hitSlop={8}
                             >
-                                <ReanoIcon name="plus" size={10} />
+                                {({ pressed }) => (
+                                    <>
+                                        <View
+                                            style={{
+                                                position: "absolute",
+                                                top: 0, left: 0, right: 0, bottom: 0,
+                                                borderRadius: 4,
+                                                backgroundColor: pressed ? reanoColors.main[0] : reanoColors.neutral[30],
+                                                ...(pressed && reanoShadows.default),
+                                            }}
+                                        />
+                                        <ReanoIcon name="plus" size={10} color={pressed ? reanoColors.main[100] : undefined} />
+                                    </>
+                                )}
                             </Pressable>
                             <Text className="font-medium text-base">
                                 {item.quantity ?? 1}
                             </Text>
                             <Pressable
                                 onPress={onDecrement}
-                                className="w-8 h-8 bg-reano-neutral-30 rounded-s4 items-center justify-center"
+                                className="w-8 h-8 rounded-s4 items-center justify-center"
                                 hitSlop={8}
                             >
-                                <ReanoIcon name="minus" size={10} />
+                                {({ pressed }) => (
+                                    <>
+                                        <View
+                                            style={{
+                                                position: "absolute",
+                                                top: 0, left: 0, right: 0, bottom: 0,
+                                                borderRadius: 4,
+                                                backgroundColor: pressed ? reanoColors.main[0] : reanoColors.neutral[30],
+                                                ...(pressed && reanoShadows.default),
+                                            }}
+                                        />
+                                        <ReanoIcon name="minus" size={10} color={pressed ? reanoColors.main[100] : undefined} />
+                                    </>
+                                )}
                             </Pressable>
                         </View>
                     ) : null}
