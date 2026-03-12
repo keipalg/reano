@@ -1,7 +1,6 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import {
     ActivityIndicator,
-    Alert,
     RefreshControl,
     ScrollView,
 } from "react-native";
@@ -14,8 +13,10 @@ import { HStack } from "@/components/ui/hstack";
 import { useScenes } from "@/hooks/useScenes";
 import { useSceneStore } from "@/store/sceneStore";
 import { useAuthStore } from "@/store/authStore";
+import { useToastStore } from "@/store/toastStore";
 import { deleteScene } from "@/utils/galleryApi";
 import { ThumbnailCardProps } from "@/components/common/cards/ThumbnailCard";
+import ConfirmationModal from "@/components/common/modal/ConfirmationModal";
 
 const GalleryScene = () => {
     const router = useRouter();
@@ -23,6 +24,11 @@ const GalleryScene = () => {
         useScenes();
     const removeScene = useSceneStore((state) => state.removeScene);
     const token = useAuthStore((state) => state.token);
+    const showToast = useToastStore((state) => state.show);
+    const [showConfirmationModal, setShowConfirmationModal] = useState(false);
+    const [selectedSceneIndex, setSelectedSceneIndex] = useState<number | null>(
+        null,
+    );
 
     const gridItems: ThumbnailCardProps[] = useMemo(() => {
         return scenes.map((scene) => ({
@@ -36,35 +42,27 @@ const GalleryScene = () => {
         router.push(`/gallery/scene/${scene.id}`);
     };
 
-    const handleSceneLongPress = async (index: number) => {
-        const scene = scenes[index];
+    const handleSceneLongPress = (index: number) => {
+        setSelectedSceneIndex(index);
+        setShowConfirmationModal(true);
+    };
 
-        Alert.alert(
-            "Delete Scene",
-            `Are you sure you want to delete "${scene.title}"? This will also delete all screenshots and videos in this scene.`,
-            [
-                { text: "Cancel", style: "cancel" },
-                {
-                    text: "Delete",
-                    style: "destructive",
-                    onPress: async () => {
-                        if (!token) return;
+    const handleDeleteConfirm = async () => {
+        if (selectedSceneIndex === null || !token) return;
 
-                        try {
-                            await deleteScene(token, scene.id);
-                            removeScene(scene.id);
-                            Alert.alert(
-                                "Success",
-                                "Scene deleted successfully",
-                            );
-                        } catch (e) {
-                            console.error("Failed to delete scene:", e);
-                            Alert.alert("Error", "Failed to delete scene");
-                        }
-                    },
-                },
-            ],
-        );
+        const scene = scenes[selectedSceneIndex];
+
+        try {
+            await deleteScene(token, scene.id);
+            removeScene(scene.id);
+            showToast("Scene deleted successfully", "success");
+        } catch (e) {
+            console.error("Failed to delete scene:", e);
+            showToast("Failed to delete scene", "warning");
+        } finally {
+            setShowConfirmationModal(false);
+            setSelectedSceneIndex(null);
+        }
     };
 
     return (
@@ -119,6 +117,21 @@ const GalleryScene = () => {
                     </>
                 )}
             </Box>
+            <ConfirmationModal
+                showModal={showConfirmationModal}
+                setShowModal={setShowConfirmationModal}
+                title="Delete Scene"
+                text={
+                    selectedSceneIndex !== null
+                        ? `Are you sure you want to delete "${scenes[selectedSceneIndex]?.title}"? This will also delete all screenshots and videos in this scene.`
+                        : "Are you sure you want to delete this scene?"
+                }
+                confirmLabel="Delete"
+                cancelLabel="Cancel"
+                onConfirm={handleDeleteConfirm}
+                onCancel={() => setSelectedSceneIndex(null)}
+                variant="delete"
+            />
         </ScrollView>
     );
 };
