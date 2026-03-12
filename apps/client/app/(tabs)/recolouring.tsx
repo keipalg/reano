@@ -16,6 +16,7 @@ import { useRouter } from "expo-router";
 import { useMemo } from "react";
 import { ActivityIndicator, ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { ButtonGroup } from "@/components/ui/button";
 
 export default function RecolouringScreen() {
     const router = useRouter();
@@ -89,6 +90,35 @@ export default function RecolouringScreen() {
             setImageMimeType("image/png");
             setSceneId(ss.sceneId ?? null);
         }
+        router.push("/recolouring/preview");
+    }
+
+    async function handleTakePhoto() {
+        const { status } = await ImagePicker.requestCameraPermissionsAsync();
+        if (status !== "granted") return;
+
+        const result = await ImagePicker.launchCameraAsync({
+            mediaTypes: ["images"],
+            allowsEditing: false,
+        });
+
+        if (result.canceled) return;
+
+        const asset = result.assets[0];
+        const MAX = 1920;
+        const resizeBy =
+            asset.width >= asset.height ? { width: MAX } : { height: MAX };
+        const imageRef = await ImageManipulator.manipulate(asset.uri)
+            .resize(resizeBy)
+            .renderAsync();
+        const manipulated = await imageRef.saveAsync({
+            compress: 0.8,
+            format: SaveFormat.JPEG,
+        });
+        const dest = `${FileSystem.cacheDirectory}recolour_${Date.now()}.jpg`;
+        await FileSystem.copyAsync({ from: manipulated.uri, to: dest });
+        setImageUri(dest);
+        setImageMimeType("image/jpeg");
         router.push("/recolouring/preview");
     }
 
@@ -170,11 +200,28 @@ export default function RecolouringScreen() {
 
             <View
                 className="absolute bottom-0 left-0 right-0 px-4 pb-3 pt-3"
-                style={{ backgroundColor: "transparent" }}
+                style={{ backgroundColor: "white" }}
             >
-                <PrimaryButton onPress={handlePickFromDevice} className="h-14">
-                    Take or Choose a Photo
-                </PrimaryButton>
+                <View className="flex-row gap-3">
+                    <PrimaryButton
+                        onPress={handleTakePhoto}
+                        className="h-14 flex-1"
+                        icon="takephoto-primary"
+                        iconPressed="takephoto"
+                        alignLeft
+                    >
+                        Take a Photo
+                    </PrimaryButton>
+                    <PrimaryButton
+                        onPress={handlePickFromDevice}
+                        className="h-14 flex-1"
+                        icon="imagelibrary-primary"
+                        iconPressed="imagelibrary"
+                        alignLeft
+                    >
+                        My Photos
+                    </PrimaryButton>
+                </View>
             </View>
         </View>
     );
