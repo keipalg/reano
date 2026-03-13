@@ -1,7 +1,7 @@
-import {
-    ReanoIcon,
-    type ReanoIconName,
-} from "@/components/common/icons/ReanoIcon";
+import ActionIconButtonClean from "@/components/common/button/ActionIconButtonClean";
+import ActionIconButtonOutlined from "@/components/common/button/ActionIconButtonOutlined";
+import type { ReanoIconName } from "@/components/common/icons/ReanoIcon";
+import { reanoColors } from "@/constants/colors";
 import { Box } from "@/components/ui/box";
 import { HStack } from "@/components/ui/hstack";
 import { Image } from "@/components/ui/image";
@@ -14,15 +14,16 @@ import {
     Animated,
     PanResponder,
     Pressable,
+    StyleSheet,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export type PreviewAction = {
     icon?: keyof typeof Ionicons.glyphMap;
     reanoIcon?: ReanoIconName;
+    reanoIconPressed?: ReanoIconName;
     onPress: () => void;
     disabled?: boolean;
-    circled?: boolean;
     label?: string;
 };
 
@@ -41,36 +42,15 @@ export type PreviewLayoutProps = {
 
 const SWIPE_THRESHOLD = 50;
 
-const ActionButton = ({ action }: { action: PreviewAction }) => {
-    const icon = action.reanoIcon ? (
-        <ReanoIcon name={action.reanoIcon} />
-    ) : action.icon ? (
-        <Ionicons
-            name={action.icon}
-            size={24}
-            color={action.disabled ? "#d1d5db" : "#000"}
-        />
-    ) : null;
-
-    return (
-        <Pressable
-            onPress={action.onPress}
-            disabled={action.disabled}
-            style={{ opacity: action.disabled ? 0.3 : 1 }}
-        >
-            {action.circled ? (
-                <Box
-                    className="w-14 h-14 rounded-full items-center justify-center"
-                    style={{ borderWidth: 1, borderColor: "#000" }}
-                >
-                    {icon}
-                </Box>
-            ) : (
-                icon
-            )}
-        </Pressable>
-    );
-};
+const IoniconsFallback = ({ action }: { action: PreviewAction }) => (
+    <Pressable
+        onPress={action.onPress}
+        disabled={action.disabled}
+        style={{ opacity: action.disabled ? 0.3 : 1 }}
+    >
+        <Ionicons name={action.icon!} size={24} color="#000" />
+    </Pressable>
+);
 
 const PreviewLayout = ({
     title,
@@ -183,38 +163,134 @@ const PreviewLayout = ({
 
             {/* Bottom controls */}
             <Box
-                className="px-4 pt-4 border-t border-gray-200"
+                className="px-8 pt-4 border-t border-gray-200"
                 style={{ paddingBottom: bottom + 16 }}
             >
-                <HStack className="items-center justify-between">
+                <HStack className="items-end justify-between">
                     {/* Left slot */}
                     <Box className="w-[60px] items-start">
-                        {leftAction && <ActionButton action={leftAction} />}
+                        {leftAction?.reanoIcon && (
+                            <VStack className="items-center" style={{ gap: 6 }}>
+                                <ActionIconButtonOutlined
+                                    name={leftAction.reanoIcon}
+                                    namePressed={leftAction.reanoIconPressed}
+                                    disabled={leftAction.disabled}
+                                    onPress={leftAction.onPress}
+                                />
+                                {leftAction.label && (
+                                    <Text style={styles.label}>
+                                        {leftAction.label}
+                                    </Text>
+                                )}
+                            </VStack>
+                        )}
                     </Box>
 
                     {/* Center actions */}
-                    {centerActions &&
-                        (centerActionsEnclosed ? (
-                            <HStack
-                                className="items-center justify-center h-14 px-6 rounded-xl gap-5"
-                                style={{
-                                    borderWidth: 1,
-                                    borderColor: "#000",
-                                }}
-                            >
-                                <ActionButton action={centerActions[0]} />
-                                <ActionButton action={centerActions[1]} />
-                            </HStack>
-                        ) : (
-                            <HStack className="items-center gap-8">
-                                <ActionButton action={centerActions[0]} />
-                                <ActionButton action={centerActions[1]} />
-                            </HStack>
-                        ))}
+                    {centerActions && (
+                        <VStack className="items-center" style={{ gap: 6 }}>
+                            {/* Cosmetic border box — wraps icons only */}
+                            {centerActionsEnclosed ? (
+                                <HStack className="items-center px-6 py-3 rounded-xl gap-8 border-2 border-reano-neutral-100">
+                                    {centerActions[0].reanoIcon && (
+                                        <ActionIconButtonClean
+                                            name={centerActions[0].reanoIcon}
+                                            namePressed={
+                                                centerActions[0]
+                                                    .reanoIconPressed
+                                            }
+                                            disabled={centerActions[0].disabled}
+                                            onPress={centerActions[0].onPress}
+                                        />
+                                    )}
+                                    {centerActions[1].reanoIcon && (
+                                        <ActionIconButtonClean
+                                            name={centerActions[1].reanoIcon}
+                                            namePressed={
+                                                centerActions[1]
+                                                    .reanoIconPressed
+                                            }
+                                            disabled={centerActions[1].disabled}
+                                            onPress={centerActions[1].onPress}
+                                        />
+                                    )}
+                                </HStack>
+                            ) : (
+                                <HStack className="items-center gap-8">
+                                    {centerActions[0].reanoIcon && (
+                                        <ActionIconButtonClean
+                                            name={centerActions[0].reanoIcon}
+                                            namePressed={
+                                                centerActions[0]
+                                                    .reanoIconPressed
+                                            }
+                                            disabled={centerActions[0].disabled}
+                                            onPress={centerActions[0].onPress}
+                                        />
+                                    )}
+                                    {centerActions[1].reanoIcon && (
+                                        <ActionIconButtonClean
+                                            name={centerActions[1].reanoIcon}
+                                            namePressed={
+                                                centerActions[1]
+                                                    .reanoIconPressed
+                                            }
+                                            disabled={centerActions[1].disabled}
+                                            onPress={centerActions[1].onPress}
+                                        />
+                                    )}
+                                </HStack>
+                            )}
+                            {/* Labels row — outside the box, aligned to each icon */}
+                            {(centerActions[0].label ||
+                                centerActions[1].label) && (
+                                <HStack
+                                    className={
+                                        centerActionsEnclosed
+                                            ? "px-6 gap-8"
+                                            : "gap-8"
+                                    }
+                                >
+                                    <Text
+                                        style={[
+                                            styles.label,
+                                            styles.centerLabel,
+                                        ]}
+                                    >
+                                        {centerActions[0].label ?? ""}
+                                    </Text>
+                                    <Text
+                                        style={[
+                                            styles.label,
+                                            styles.centerLabel,
+                                        ]}
+                                    >
+                                        {centerActions[1].label ?? ""}
+                                    </Text>
+                                </HStack>
+                            )}
+                        </VStack>
+                    )}
 
                     {/* Right slot */}
                     <Box className="w-[60px] items-end">
-                        {rightAction && <ActionButton action={rightAction} />}
+                        {rightAction?.reanoIcon ? (
+                            <VStack className="items-center" style={{ gap: 6 }}>
+                                <ActionIconButtonOutlined
+                                    name={rightAction.reanoIcon}
+                                    namePressed={rightAction.reanoIconPressed}
+                                    disabled={rightAction.disabled}
+                                    onPress={rightAction.onPress}
+                                />
+                                {rightAction.label && (
+                                    <Text style={styles.label}>
+                                        {rightAction.label}
+                                    </Text>
+                                )}
+                            </VStack>
+                        ) : rightAction?.icon ? (
+                            <IoniconsFallback action={rightAction} />
+                        ) : null}
                     </Box>
                 </HStack>
             </Box>
@@ -223,3 +299,14 @@ const PreviewLayout = ({
 };
 
 export default PreviewLayout;
+
+const styles = StyleSheet.create({
+    label: {
+        fontSize: 11,
+        color: reanoColors.neutral[100],
+        fontFamily: "RethinkSans_600SemiBold",
+    },
+    centerLabel: {
+        textAlign: "center",
+    },
+});

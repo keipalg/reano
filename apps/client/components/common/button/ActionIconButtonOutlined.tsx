@@ -33,6 +33,7 @@ type Props = {
     /** Explicit circle diameter. When set, overrides padding-based sizing. */
     size?: number;
     iconSize?: number;
+    disabled?: boolean;
     onPress?: () => void;
     hitSlop?: number;
     style?: StyleProp<ViewStyle>;
@@ -47,6 +48,7 @@ const ActionIconButtonOutlined = forwardRef<View, Props>(
             label,
             size,
             iconSize = 24,
+            disabled,
             onPress,
             hitSlop = 8,
             style,
@@ -57,6 +59,7 @@ const ActionIconButtonOutlined = forwardRef<View, Props>(
             <Pressable
                 ref={ref}
                 onPress={onPress}
+                disabled={disabled}
                 hitSlop={hitSlop}
                 style={[styles.wrapper, style]}
             >

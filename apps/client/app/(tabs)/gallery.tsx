@@ -41,9 +41,14 @@ export default function Gallery() {
         () =>
             recolouredImages.slice(0, 5).map((item) => ({
                 title:
-                    item.record.pantoneName ??
-                    item.record.hexCode ??
-                    "Recoloured",
+                    (item.record.area
+                        ? item.record.area.charAt(0).toUpperCase() +
+                          item.record.area.slice(1) +
+                          ": "
+                        : "") +
+                    (item.record.pantoneName ??
+                        item.record.hexCode ??
+                        "Recoloured"),
                 imageUrl: item.thumbnailUrl,
                 onPress: () =>
                     router.push(`/gallery/recolour/${item.record.id}`),
@@ -56,9 +61,14 @@ export default function Gallery() {
             .filter((item) => recolouredImageIds.has(item.record.id))
             .map((item) => ({
                 title:
-                    item.record.pantoneName ??
-                    item.record.hexCode ??
-                    "Recoloured",
+                    (item.record.area
+                        ? item.record.area.charAt(0).toUpperCase() +
+                          item.record.area.slice(1) +
+                          ": "
+                        : "") +
+                    (item.record.pantoneName ??
+                        item.record.hexCode ??
+                        "Recoloured"),
                 imageUrl: item.thumbnailUrl,
                 onPress: () =>
                     router.push(`/gallery/recolour/${item.record.id}`),
