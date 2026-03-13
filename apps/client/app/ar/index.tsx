@@ -234,6 +234,7 @@ export default function ARScreen() {
                     sceneId,
                 );
                 if (furniture.length > 0) {
+                    clearAll();
                     furniture.forEach((item: PlacedFurnitureItem) => {
                         if (item.skuId) {
                             // Look up the full furniture item by skuId
@@ -273,7 +274,7 @@ export default function ARScreen() {
         };
 
         loadPlacedFurniture();
-    }, [scene, sceneId, token, furnitureItems, addFurniture]);
+    }, [scene, sceneId, token, furnitureItems, addFurniture, clearAll]);
 
     useEffect(() => {
         if (vbId) {
