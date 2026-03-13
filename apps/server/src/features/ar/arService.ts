@@ -65,6 +65,7 @@ export class ArService {
             title: sceneJson.title || "Untitled",
             roomType: sceneJson.roomType || null,
             thumbnailPath: sceneJson.thumbnailPath || null,
+            vbId: sceneJson.vbId || null,
         };
         const res = await db.insert(arSceneTable).values(toInsert).returning();
         return res[0];

@@ -34,6 +34,7 @@ export const sceneSchema = v.object({
     title: v.pipe(v.string(), v.minLength(1), v.maxLength(255)),
     roomType: v.optional(v.pipe(v.string(), v.uuid())),
     thumbnailPath: v.optional(v.pipe(v.string(), v.maxLength(1000))),
+    vbId: v.optional(v.pipe(v.string(), v.uuid())),
 });
 
 export const postScreenshotSchema = v.object({

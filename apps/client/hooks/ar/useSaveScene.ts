@@ -89,6 +89,7 @@ export function useSaveScene(
                         title: sceneTitle,
                         roomType: roomTypeId,
                         thumbnailPath,
+                        vbId: selectedVbId || undefined,
                     },
                 });
 
