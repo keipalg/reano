@@ -243,7 +243,6 @@ export default function RecolouringScreen() {
                         className="h-14 flex-1"
                         icon="takephoto-primary"
                         iconPressed="takephoto"
-                        alignLeft
                     >
                         Take a Photo
                     </PrimaryButton>
@@ -252,9 +251,8 @@ export default function RecolouringScreen() {
                         className="h-14 flex-1"
                         icon="imagelibrary-primary"
                         iconPressed="imagelibrary"
-                        alignLeft
                     >
-                        My Photos
+                        Choose from Camera Roll
                     </PrimaryButton>
                 </View>
             </View>
