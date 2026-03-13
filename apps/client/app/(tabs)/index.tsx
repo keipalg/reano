@@ -1,4 +1,4 @@
-import recolouringCard from "@/assets/images/recolouring-card.png";
+import recolouringCard from "@/assets/images/recolouring-card.webp";
 import FeatureCard from "@/components/common/cards/FeatureCard";
 import InfoIcon from "@/components/common/InfoIcon";
 import RoomTypeGrid from "@/components/home/RoomTypeGrid";
@@ -68,7 +68,7 @@ export default function Index() {
                 }}
                 showsVerticalScrollIndicator={false}
             >
-                <Text className="text-base">Welcome {name} </Text>
+                <Text className="text-reano-body-primary">Welcome {name} </Text>
 
                 {/* Heading row with info button to re-trigger the tooltip */}
                 <HStack space="xs" className="items-center mb-4">
@@ -81,7 +81,7 @@ export default function Index() {
                 </HStack>
 
                 {/* Room grid — spotlight target */}
-                <View ref={roomGridRef} collapsable={false} className="mb-6">
+                <View ref={roomGridRef} collapsable={false} className="mb-8">
                     <Heading
                         className="mb-3 text-reano-h2 text-reano-neutral-100"
                         style={{ fontFamily: "RethinkSans_700Bold" }}
