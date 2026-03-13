@@ -98,7 +98,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
     loadAuth: async () => {
         set({ isLoading: true });
-        
+
         const token = await secureStoreClient.getValueFor(AUTH_TOKEN_KEY);
         const refreshToken = await secureStoreClient.getValueFor(AUTH_REFRESH_TOKEN_KEY);
         const userStr = await secureStoreClient.getValueFor(AUTH_USER_KEY);
@@ -109,27 +109,25 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             return;
         }
 
-        // Check if token is expired
-        if (isTokenExpired(token)) {
-            // Token expired, try to refresh
-            if (refreshToken) {
-                const refreshResult = await refreshAccessToken(refreshToken);
-                if (refreshResult) {
-                    // Update stored token
-                    await secureStoreClient.save(AUTH_TOKEN_KEY, refreshResult.token);
-                    await secureStoreClient.save(AUTH_USER_KEY, JSON.stringify(refreshResult.user));
-                    set({ 
-                        token: refreshResult.token, 
-                        refreshToken, 
-                        user: refreshResult.user, 
-                        isLoggedIn: true,
-                        isLoading: false 
-                    });
-                    return;
-                }
+        // Always try to refresh to get fresh signed URLs (profile photo URLs expire after 1 hour)
+        if (refreshToken) {
+            const refreshResult = await refreshAccessToken(refreshToken);
+            if (refreshResult) {
+                await secureStoreClient.save(AUTH_TOKEN_KEY, refreshResult.token);
+                await secureStoreClient.save(AUTH_USER_KEY, JSON.stringify(refreshResult.user));
+                set({
+                    token: refreshResult.token,
+                    refreshToken,
+                    user: refreshResult.user,
+                    isLoggedIn: true,
+                    isLoading: false
+                });
+                return;
             }
-            
-            // Refresh failed or no refresh token, clear auth state
+        }
+
+        // Refresh failed — check if stored token is still valid
+        if (isTokenExpired(token)) {
             await secureStoreClient.delete(AUTH_TOKEN_KEY);
             await secureStoreClient.delete(AUTH_REFRESH_TOKEN_KEY);
             await secureStoreClient.delete(AUTH_USER_KEY);
@@ -137,7 +135,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             return;
         }
 
-        // Token is valid, restore session
+        // Token is valid, restore session (imageUrl may be stale if offline)
         set({ token, refreshToken, user, isLoggedIn: true, isLoading: false });
     },
 
