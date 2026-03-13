@@ -32,21 +32,12 @@ export default function RoomTypeCard({
                 paddingBottom: 4,
             }}
         >
-            <View
-                className="flex-1 w-full rounded-lg bg-white overflow-hidden"
-                style={{ marginBottom: 2 }}
-            >
+            <View className="flex-1 w-full rounded-lg bg-white overflow-hidden mb-1">
                 {imageSource ? (
                     <Image
                         source={imageSource}
                         className="w-full h-full"
                         resizeMode="contain"
-                        style={{
-                            transform: [
-                                { scale: imageScale },
-                                { translateY: imageOffsetY },
-                            ],
-                        }}
                     />
                 ) : (
                     <View className="w-full h-full bg-gray-200" />

@@ -29,7 +29,7 @@ export default function FeatureCard({
                 <Image
                     source={image}
                     resizeMode="cover"
-                    className="w-full rounded-2xl h-48"
+                    className="w-full rounded-xl h-40"
                 />
             )}
             <HStack className="items-center justify-between py-3">

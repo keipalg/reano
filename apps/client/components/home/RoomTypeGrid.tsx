@@ -74,8 +74,8 @@ export default function RoomTypeGrid() {
             keyExtractor={(item) => item.id}
             numColumns={3}
             scrollEnabled={false}
-            columnWrapperStyle={{ gap: 8 }}
-            contentContainerStyle={{ gap: 8 }}
+            columnWrapperStyle={{ gap: 24 }}
+            contentContainerStyle={{ gap: 16 }}
             renderItem={({ item }) => (
                 <RoomTypeCard
                     name={item.name}
