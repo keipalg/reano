@@ -36,10 +36,12 @@ export default function ARFurnitureDetailScreen() {
             onVariantSelect={setSelectedItem}
             actions={
                 <OutlinedIconButton
-                    icon={isInWishList ? "heart-active" : "add-list"}
-                    label={isInWishList ? "In Wish List" : "Add to Wish List"}
+                    icon={isInWishList ? "check" : "add-list"}
+                    label={
+                        isInWishList ? "Added to Wish List" : "Add to Wish List"
+                    }
                     onPress={toggleWishlist}
-                    active={isInWishList}
+                    variant="primary"
                 />
             }
         />

@@ -14,6 +14,7 @@ import { Text } from "@/components/ui/text";
 import { BottomSheetDragIndicator } from "@/components/ui/bottomsheet";
 import { ReanoIcon } from "@/components/common/icons/ReanoIcon";
 import PrimaryButton from "@/components/common/button/PrimaryButton";
+import SecondaryButton from "@/components/common/button/SecondaryButton";
 import AuthInput from "@/components/common/input/AuthInput";
 import IconButtonWithText from "@/components/common/button/IconButtonWithText";
 import createClient from "@/utils/honoClient";
@@ -122,7 +123,9 @@ export default function Profile() {
     // Photo
     const sheetRef = useRef<GorhomBottomSheet>(null);
     const [isSheetOpen, setIsSheetOpen] = useState(false);
-    const [photoUri, setPhotoUri] = useState<string | null>(user?.imageUrl ?? null);
+    const [photoUri, setPhotoUri] = useState<string | null>(
+        user?.imageUrl ?? null,
+    );
 
     // Password sheet
     const passwordSheetRef = useRef<GorhomBottomSheet>(null);
@@ -156,7 +159,12 @@ export default function Profile() {
         const client = createClient(token ?? "");
         const filename = uri.split("/").pop() ?? "photo.jpg";
         const ext = filename.split(".").pop()?.toLowerCase() ?? "jpg";
-        const mimeType = ext === "png" ? "image/png" : ext === "webp" ? "image/webp" : "image/jpeg";
+        const mimeType =
+            ext === "png"
+                ? "image/png"
+                : ext === "webp"
+                  ? "image/webp"
+                  : "image/jpeg";
 
         const formData = new FormData();
         formData.append("file", { uri, name: filename, type: mimeType } as any);
@@ -170,7 +178,10 @@ export default function Profile() {
             },
         );
         if (!res.ok) throw new Error("Photo upload failed");
-        const data = await res.json() as { imagePath: string; imageUrl: string | null };
+        const data = (await res.json()) as {
+            imagePath: string;
+            imageUrl: string | null;
+        };
         await updateUser({ imageUrl: data.imageUrl });
         setPhotoUri(data.imageUrl ?? uri);
         showToast("Profile photo updated");
@@ -264,7 +275,7 @@ export default function Profile() {
                         ? data.error
                         : (data.error?.message ??
                           data.message ??
-                            "Failed to update password");
+                          "Failed to update password");
                 setPasswordError(message);
                 return;
             }
@@ -308,19 +319,9 @@ export default function Profile() {
                             >
                                 Edit Photo
                             </PrimaryButton>
-                            <Pressable
-                                onPress={handleRemovePhoto}
-                                className="rounded-xl border-reano-neutral-100 border-2 px-6 py-3.5 items-center justify-center"
-                            >
-                                <Text
-                                    className="text-sm text-reano-neutral-100"
-                                    style={{
-                                        fontFamily: "RethinkSans_600SemiBold",
-                                    }}
-                                >
-                                    Remove
-                                </Text>
-                            </Pressable>
+                            <SecondaryButton onPress={handleRemovePhoto}>
+                                Remove
+                            </SecondaryButton>
                         </View>
                     </View>
 
@@ -376,7 +377,10 @@ export default function Profile() {
                                 >
                                     ••••••••
                                 </Text>
-                                <Pressable hitSlop={8} onPress={openPasswordSheet}>
+                                <Pressable
+                                    hitSlop={8}
+                                    onPress={openPasswordSheet}
+                                >
                                     <ReanoIcon name="edit" size={20} />
                                 </Pressable>
                             </View>
@@ -438,7 +442,10 @@ export default function Profile() {
                         opacity={0.5}
                     />
                 )}
-                backgroundStyle={{ borderTopLeftRadius: 16, borderTopRightRadius: 16 }}
+                backgroundStyle={{
+                    borderTopLeftRadius: 16,
+                    borderTopRightRadius: 16,
+                }}
                 onClose={() => setIsSheetOpen(false)}
             >
                 <BottomSheetView className="px-8 pt-6 pb-8 gap-3">
@@ -484,7 +491,10 @@ export default function Profile() {
                         opacity={0.5}
                     />
                 )}
-                backgroundStyle={{ borderTopLeftRadius: 16, borderTopRightRadius: 16 }}
+                backgroundStyle={{
+                    borderTopLeftRadius: 16,
+                    borderTopRightRadius: 16,
+                }}
                 onClose={() => setIsPasswordSheetOpen(false)}
             >
                 <BottomSheetView className="px-8 pt-6 pb-8 gap-3">
