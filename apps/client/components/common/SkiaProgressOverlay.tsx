@@ -157,7 +157,11 @@ export default function SkiaProgressOverlay({
                     ]}
                 >
                     {/* Faint ghost so the R shape is always readable */}
-                    <Path path={rPath} color="white" opacity={GHOST_OPACITY} />
+                    <Path
+                        path={rPath}
+                        color="#F4F4F4"
+                        opacity={GHOST_OPACITY}
+                    />
                     {/* Stroke that traces the R outline */}
                     <Path
                         path={rPath}
@@ -170,17 +174,17 @@ export default function SkiaProgressOverlay({
                 </Group>
             </Canvas>
 
-            <Text className="text-white text-sm mt-5 opacity-90 tracking-[0.3px]">
+            <Text className="font-body text-reano-body-secondary text-reano-neutral-0 mt-5">
                 {label}
             </Text>
 
             {/* Fill bar: 0 → FILL_TARGET (simulated), holds, then → 100% on complete */}
             <View
-                className="bg-white/20 rounded-sm mt-[14px] overflow-hidden"
+                className="bg-reano-neutral-20 rounded-sm mt-[14px] overflow-hidden"
                 style={{ width: BAR_W, height: 3 }}
             >
                 <Animated.View
-                    className="h-full bg-white rounded-sm"
+                    className="h-full bg-reano-neutral-0 rounded-sm"
                     style={barStyle}
                 />
             </View>
