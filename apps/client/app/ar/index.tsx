@@ -147,6 +147,7 @@ export default function ARScreen() {
                     title: sceneTitle,
                     roomType: roomTypeId,
                     thumbnailPath,
+                    vbId: selectedVbId || undefined,
                 },
             });
 
