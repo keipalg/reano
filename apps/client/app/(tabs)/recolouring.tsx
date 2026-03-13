@@ -193,7 +193,7 @@ export default function RecolouringScreen() {
                     <HStack className="justify-center py-12">
                         <ActivityIndicator size="large" />
                     </HStack>
-                ) : recolouredImages.length === 0 ? (
+                ) : gridItems.length === 0 ? (
                     <EmptyState
                         title="Your Gallery Is Empty"
                         description="Get started by choosing your own photos or taking screenshots from the AR scene."
