@@ -78,6 +78,7 @@ const Preview = () => {
     const [isLoading, setIsLoading] = useState(true);
     const [isOpeningRecolour, setIsOpeningRecolour] = useState(false);
     const [showRecolourModal, setShowRecolourModal] = useState(false);
+    const [showARModal, setShowARModal] = useState(false);
 
     const initialIndex = parseInt(index || "0", 10);
 
@@ -345,6 +346,14 @@ const Preview = () => {
         }
     };
 
+    const handleOpenAR = () => {
+        setShowARModal(true);
+    };
+
+    const handleConfirmAR = () => {
+        router.push(`/ar?sceneId=${id}`);
+    };
+
     const handlePrevious = () => {
         if (currentIndex > 0) {
             setCurrentIndex((prev) => prev - 1);
@@ -378,7 +387,7 @@ const Preview = () => {
             case "ar-preview":
                 return {
                     icon: "scan-outline",
-                    onPress: () => router.push(`/ar?sceneId=${id}`),
+                    onPress: handleOpenAR,
                 };
             case "visionboard":
                 return {
@@ -458,6 +467,14 @@ const Preview = () => {
                 text={"Preview different paint looks\ndirectly on the room"}
                 confirmLabel="Confirm"
                 onConfirm={handleConfirmRecolour}
+            />
+            <ConfirmationModal
+                showModal={showARModal}
+                setShowModal={setShowARModal}
+                title="Open in AR View?"
+                text="Continue editing your scene in AR"
+                confirmLabel="Confirm"
+                onConfirm={handleConfirmAR}
             />
             {isOpeningRecolour && (
                 <View className="absolute inset-0 bg-black/50 items-center justify-center">
