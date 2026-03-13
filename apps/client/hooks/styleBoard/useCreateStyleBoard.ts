@@ -8,6 +8,7 @@ type CreateStyleBoardInput = {
     roomTypeIds: string[];
     screenshotUri: string;
 };
+
 const useCreateStyleBoard = () => {
     const token = useAuthStore((state) => state.token);
     const queryClient = useQueryClient();
@@ -27,17 +28,7 @@ const useCreateStyleBoard = () => {
 
             const res = await client.api.visionboard.$post({
                 form: {
-                    meta: JSON.stringify(
-                        images.map((img) => ({
-                            id: img.id,
-                            x: img.x,
-                            y: img.y,
-                            width: img.width,
-                            height: img.height,
-                            rotation: img.rotation,
-                            zIndex: img.zIndex,
-                        })),
-                    ),
+                    meta: JSON.stringify(images),
                     imageFiles: images.map((img) => ({
                         uri: img.file.uri,
                         name: img.file.name,
@@ -53,11 +44,21 @@ const useCreateStyleBoard = () => {
             });
 
             if (!res.ok) {
-                console.error("Failed to create StyleBoard:", res);
+                const errorText = await res.text();
+                console.error("Failed to create StyleBoard:", errorText);
                 throw new Error("Failed to create StyleBoard");
             }
             const data = await res.json();
-            console.log("[StyleBoard] Created successfully — id:", data.id, "title:", data.title, "keywords:", data.keywords?.map((k: any) => k.keyword), "colors:", data.colors?.map((c: any) => c.hexCode));
+            console.log(
+                "[StyleBoard] Created successfully — id:",
+                data.id,
+                "title:",
+                data.title,
+                "keywords:",
+                data.keywords?.map((k: any) => k.keyword),
+                "colors:",
+                data.colors?.map((c: any) => c.hexCode),
+            );
             return data;
         },
         onSuccess: () => {

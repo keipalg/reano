@@ -64,7 +64,6 @@ const StyleBoardDetails = () => {
                                 )}
                             </View>
                             <VStack className="gap-3">
-                                {styleBoard.description && <Text className="text-gray-700 mt-2">{styleBoard.description}</Text>}
                                 {
                                     !currentSelectedRoomType && styleBoard.roomTypes.length > 0 && (
                                         <View className="flex-row flex-wrap mt-6 gap-3">

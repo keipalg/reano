@@ -168,6 +168,7 @@ const vbRoutes = new Hono()
                 "png",
                 STYLE_BOARD_IMAGES_DIR,
             );
+
             // Upload Screenshot
             const screenshotPath = await vbService.uploadImages(
                 payload.id,
