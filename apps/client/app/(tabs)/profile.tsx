@@ -14,6 +14,7 @@ import { Text } from "@/components/ui/text";
 import { BottomSheetDragIndicator } from "@/components/ui/bottomsheet";
 import { ReanoIcon } from "@/components/common/icons/ReanoIcon";
 import PrimaryButton from "@/components/common/button/PrimaryButton";
+import SecondaryButton from "@/components/common/button/SecondaryButton";
 import AuthInput from "@/components/common/input/AuthInput";
 import IconButtonWithText from "@/components/common/button/IconButtonWithText";
 import createClient from "@/utils/honoClient";
@@ -274,7 +275,7 @@ export default function Profile() {
                         ? data.error
                         : (data.error?.message ??
                           data.message ??
-                            "Failed to update password");
+                          "Failed to update password");
                 setPasswordError(message);
                 return;
             }
@@ -318,19 +319,9 @@ export default function Profile() {
                             >
                                 Edit Photo
                             </PrimaryButton>
-                            <Pressable
-                                onPress={handleRemovePhoto}
-                                className="rounded-xl border-reano-neutral-100 border-2 px-6 py-3.5 items-center justify-center"
-                            >
-                                <Text
-                                    className="text-sm text-reano-neutral-100"
-                                    style={{
-                                        fontFamily: "RethinkSans_600SemiBold",
-                                    }}
-                                >
-                                    Remove
-                                </Text>
-                            </Pressable>
+                            <SecondaryButton onPress={handleRemovePhoto}>
+                                Remove
+                            </SecondaryButton>
                         </View>
                     </View>
 
@@ -500,7 +491,10 @@ export default function Profile() {
                         opacity={0.5}
                     />
                 )}
-                backgroundStyle={{ borderTopLeftRadius: 16, borderTopRightRadius: 16 }}
+                backgroundStyle={{
+                    borderTopLeftRadius: 16,
+                    borderTopRightRadius: 16,
+                }}
                 onClose={() => setIsPasswordSheetOpen(false)}
             >
                 <BottomSheetView className="px-8 pt-6 pb-8 gap-3">

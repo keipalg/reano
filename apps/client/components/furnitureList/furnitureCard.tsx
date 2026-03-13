@@ -138,7 +138,7 @@ export default function FurnitureCard({
                     {category}
                 </Text>
                 <View style={{ flexDirection: "row", alignItems: "center" }}>
-                    <Text size="md" bold style={{ flex: 1 }} numberOfLines={1}>
+                    <Text className="text-reano-body-primary" style={{ flex: 1 }} numberOfLines={1}>
                         {name}
                     </Text>
                     <ReanoIcon name="right" size={20} />

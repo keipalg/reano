@@ -112,6 +112,7 @@ function SheetContent({
                     icon="see-details"
                     label="See More Details"
                     onPress={handleSeeDetails}
+                    variant="secondary"
                     className="flex-1"
                 />
                 <WishlistButton

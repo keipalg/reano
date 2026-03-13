@@ -79,7 +79,10 @@ export default function FurnitureDetailScreen() {
                     <PrimaryButton onPress={handleTryInRoom} className="flex-1">
                         {isInAR ? "Remove from AR" : "Try in your room"}
                     </PrimaryButton>
-                    <WishlistButton isInWishList={isInWishList} onPress={toggleWishlist} />
+                    <WishlistButton
+                        isInWishList={isInWishList}
+                        onPress={toggleWishlist}
+                    />
                 </View>
             }
         />

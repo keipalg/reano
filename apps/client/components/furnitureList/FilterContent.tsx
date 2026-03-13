@@ -22,6 +22,18 @@ import {
 
 const MAX_PRICE = 5000;
 
+const ROOM_TYPE_ORDER = [
+    "Bedroom",
+    "Living Room",
+    "Dining Room",
+    "Kitchen",
+    "Bathroom",
+    "Home Office",
+    "Entryway",
+    "Baby & Kids",
+    "Home Decor",
+];
+
 export default function FilterContent({ onClose }: { onClose: () => void }) {
     const token = useAuthStore((state) => state.token);
     const activeFilters = useFilterStore();
@@ -202,112 +214,133 @@ export default function FilterContent({ onClose }: { onClose: () => void }) {
                         >
                             <View className="mt-3 gap-1">
                                 {/* Room type sub-sections */}
-                                {roomTypes?.map((room) => {
-                                    const roomCategories = room.roomFurniture
-                                        .map((rf) => rf.furnitureCategory)
-                                        .filter(
-                                            (
-                                                cat,
-                                                i,
-                                                arr,
-                                            ): cat is {
-                                                id: string;
-                                                name: string | null;
-                                            } =>
-                                                cat !== null &&
-                                                arr.findIndex(
-                                                    (c) => c?.id === cat.id,
-                                                ) === i,
+                                {[...(roomTypes ?? [])]
+                                    .sort((a, b) => {
+                                        const ai = ROOM_TYPE_ORDER.indexOf(
+                                            a.name,
                                         );
-                                    if (roomCategories.length === 0)
-                                        return null;
-                                    const roomCategoryIds = roomCategories.map(
-                                        (c) => c.id,
-                                    );
-                                    const isRoomOpen = openRoomSections.has(
-                                        room.id,
-                                    );
-                                    return (
-                                        <View key={room.id} className="mt-1">
-                                            <Pressable
-                                                onPress={() =>
-                                                    toggleRoomSection(room.id)
-                                                }
-                                                className="flex-row items-center justify-between py-2"
+                                        const bi = ROOM_TYPE_ORDER.indexOf(
+                                            b.name,
+                                        );
+                                        if (ai === -1 && bi === -1)
+                                            return a.name.localeCompare(b.name);
+                                        if (ai === -1) return 1;
+                                        if (bi === -1) return -1;
+                                        return ai - bi;
+                                    })
+                                    .map((room) => {
+                                        const roomCategories =
+                                            room.roomFurniture
+                                                .map(
+                                                    (rf) =>
+                                                        rf.furnitureCategory,
+                                                )
+                                                .filter(
+                                                    (
+                                                        cat,
+                                                        i,
+                                                        arr,
+                                                    ): cat is {
+                                                        id: string;
+                                                        name: string | null;
+                                                    } =>
+                                                        cat !== null &&
+                                                        arr.findIndex(
+                                                            (c) =>
+                                                                c?.id ===
+                                                                cat.id,
+                                                        ) === i,
+                                                );
+                                        if (roomCategories.length === 0)
+                                            return null;
+                                        const roomCategoryIds =
+                                            roomCategories.map((c) => c.id);
+                                        const isRoomOpen =
+                                            openRoomSections.has(room.id);
+                                        return (
+                                            <View
+                                                key={room.id}
+                                                className="mt-1"
                                             >
-                                                <Text size="sm" bold>
-                                                    {room.name}
-                                                </Text>
-                                                <Ionicons
-                                                    name={
-                                                        isRoomOpen
-                                                            ? "chevron-up-outline"
-                                                            : "chevron-down-outline"
+                                                <Pressable
+                                                    onPress={() =>
+                                                        toggleRoomSection(
+                                                            room.id,
+                                                        )
                                                     }
-                                                    size={16}
-                                                    color="#6b7280"
-                                                />
-                                            </Pressable>
-                                            {isRoomOpen && (
-                                                <View className="pl-4 gap-3 mb-2">
-                                                    {/* Select all for this room type */}
-                                                    <Pressable
-                                                        onPress={() =>
-                                                            toggleAllIds(
-                                                                "categoryIds",
-                                                                roomCategoryIds,
-                                                            )
+                                                    className="flex-row items-center justify-between py-2"
+                                                >
+                                                    <Text size="sm" bold>
+                                                        {room.name}
+                                                    </Text>
+                                                    <Ionicons
+                                                        name={
+                                                            isRoomOpen
+                                                                ? "chevron-up-outline"
+                                                                : "chevron-down-outline"
                                                         }
-                                                        className="flex-row items-center gap-3"
-                                                    >
-                                                        <FilterCheckbox
-                                                            checked={
-                                                                roomCategoryIds.length >
-                                                                    0 &&
-                                                                roomCategoryIds.every(
-                                                                    (id) =>
-                                                                        draft.categoryIds.includes(
-                                                                            id,
-                                                                        ),
+                                                        size={16}
+                                                        color="#6b7280"
+                                                    />
+                                                </Pressable>
+                                                {isRoomOpen && (
+                                                    <View className="pl-4 gap-3 mb-2">
+                                                        {/* Select all for this room type */}
+                                                        <Pressable
+                                                            onPress={() =>
+                                                                toggleAllIds(
+                                                                    "categoryIds",
+                                                                    roomCategoryIds,
                                                                 )
                                                             }
-                                                            variant="gray"
-                                                        />
-                                                        <Text
-                                                            size="sm"
-                                                            className="text-gray-500"
+                                                            className="flex-row items-center gap-3"
                                                         >
-                                                            Select all
-                                                        </Text>
-                                                    </Pressable>
-                                                    {roomCategories.map(
-                                                        (cat) => (
-                                                            <Pressable
-                                                                key={cat.id}
-                                                                onPress={() =>
-                                                                    toggleId(
-                                                                        "categoryIds",
-                                                                        cat.id,
+                                                            <FilterCheckbox
+                                                                checked={
+                                                                    roomCategoryIds.length >
+                                                                        0 &&
+                                                                    roomCategoryIds.every(
+                                                                        (id) =>
+                                                                            draft.categoryIds.includes(
+                                                                                id,
+                                                                            ),
                                                                     )
                                                                 }
-                                                                className="flex-row items-center gap-3"
-                                                            >
-                                                                <FilterCheckbox
-                                                                    checked={draft.categoryIds.includes(
-                                                                        cat.id,
-                                                                    )}
-                                                                />
-                                                                <Text size="sm">
-                                                                    {cat.name}
-                                                                </Text>
-                                                            </Pressable>
-                                                        ),
-                                                    )}
-                                                </View>
-                                            )}
-                                        </View>
-                                    );
-                                })}
+                                                            />
+                                                            <Text size="sm">
+                                                                All
+                                                            </Text>
+                                                        </Pressable>
+                                                        {roomCategories.map(
+                                                            (cat) => (
+                                                                <Pressable
+                                                                    key={cat.id}
+                                                                    onPress={() =>
+                                                                        toggleId(
+                                                                            "categoryIds",
+                                                                            cat.id,
+                                                                        )
+                                                                    }
+                                                                    className="flex-row items-center gap-3"
+                                                                >
+                                                                    <FilterCheckbox
+                                                                        checked={draft.categoryIds.includes(
+                                                                            cat.id,
+                                                                        )}
+                                                                    />
+                                                                    <Text size="sm">
+                                                                        {
+                                                                            cat.name
+                                                                        }
+                                                                    </Text>
+                                                                </Pressable>
+                                                            ),
+                                                        )}
+                                                    </View>
+                                                )}
+                                            </View>
+                                        );
+                                    })}
                             </View>
                         </AccordionRow>
 
