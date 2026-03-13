@@ -65,13 +65,11 @@ export const useRecolouredImageStore = create<RecolouredImageState>()(
                     current.map((i) => [i.record.id, i.thumbnailUrl]),
                 );
 
-                const merged = incoming.map((i) => ({
-                    ...i,
-                    thumbnailUrl:
-                        // Prefer the existing local file URI; fall back to whatever
-                        // the sync provided (signed URL or undefined).
-                        currentThumbnailMap.get(i.record.id) ?? i.thumbnailUrl,
-                }));
+                const merged = incoming.map((i) => {
+                    const cached = currentThumbnailMap.get(i.record.id);
+                    const thumbnailUrl = i.thumbnailUrl ?? cached;
+                    return { ...i, thumbnailUrl };
+                });
 
                 const sorted = [...merged].sort(
                     (a, b) =>
