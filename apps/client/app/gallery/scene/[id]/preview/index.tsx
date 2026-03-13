@@ -30,7 +30,7 @@ import { Image as ExpoImage } from "expo-image";
 import * as MediaLibrary from "expo-media-library";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, Alert, Linking, View } from "react-native";
+import { ActivityIndicator, Linking, View } from "react-native";
 
 type ItemType =
     | "screenshot"
@@ -79,6 +79,7 @@ const Preview = () => {
     const [isOpeningRecolour, setIsOpeningRecolour] = useState(false);
     const [showRecolourModal, setShowRecolourModal] = useState(false);
     const [showARModal, setShowARModal] = useState(false);
+    const [showDeleteModal, setShowDeleteModal] = useState(false);
 
     const initialIndex = parseInt(index || "0", 10);
 
@@ -208,46 +209,34 @@ const Preview = () => {
 
     const handleDelete = () => {
         if (!currentItem || !token) return;
+        setShowDeleteModal(true);
+    };
+
+    const handleConfirmDelete = async () => {
+        if (!currentItem || !token) return;
 
         const itemType = currentItem.type;
         const itemId = currentItem.id;
 
-        Alert.alert(
-            "Delete Item",
-            `Are you sure you want to delete this ${itemType}?`,
-            [
-                { text: "Cancel", style: "cancel" },
-                {
-                    text: "Delete",
-                    style: "destructive",
-                    onPress: async () => {
-                        try {
-                            if (itemType === "screenshot") {
-                                await deleteScreenshot(token, itemId);
-                                setScreenshots((prev) =>
-                                    prev.filter((s) => s.id !== itemId),
-                                );
-                            } else if (itemType === "video") {
-                                await deleteVideo(token, itemId);
-                                setVideos((prev) =>
-                                    prev.filter((v) => v.id !== itemId),
-                                );
-                            } else if (itemType === "recoloured") {
-                                await deleteRecolouredImage(token, itemId);
-                                setRecolouredImages((prev) =>
-                                    prev.filter((r) => r.id !== itemId),
-                                );
-                            }
-                            if (currentIndex > 0) {
-                                setCurrentIndex((prev) => prev - 1);
-                            }
-                        } catch (e) {
-                            console.error("Failed to delete:", e);
-                        }
-                    },
-                },
-            ],
-        );
+        try {
+            if (itemType === "screenshot") {
+                await deleteScreenshot(token, itemId);
+                setScreenshots((prev) => prev.filter((s) => s.id !== itemId));
+            } else if (itemType === "video") {
+                await deleteVideo(token, itemId);
+                setVideos((prev) => prev.filter((v) => v.id !== itemId));
+            } else if (itemType === "recoloured") {
+                await deleteRecolouredImage(token, itemId);
+                setRecolouredImages((prev) =>
+                    prev.filter((r) => r.id !== itemId),
+                );
+            }
+            if (currentIndex > 0) {
+                setCurrentIndex((prev) => prev - 1);
+            }
+        } catch (e) {
+            console.error("Failed to delete:", e);
+        }
     };
 
     const isFavorite = (() => {
@@ -268,7 +257,9 @@ const Preview = () => {
             return;
         const itemId = currentItem.id;
         const apiType =
-            currentItem.type === "screenshot" ? "screenshot" : "recoloured-image";
+            currentItem.type === "screenshot"
+                ? "screenshot"
+                : "recoloured-image";
         // Optimistic update
         if (isFavorite) {
             removeFavoriteFromStore(apiType, itemId);
@@ -373,25 +364,31 @@ const Preview = () => {
             case "recoloured":
                 return {
                     reanoIcon: "recolour",
+                    reanoIconPressed: "recolour-active",
                     onPress: handleOpenInRecolouring,
                     disabled: isOpeningRecolour,
-                    circled: true,
                     label: "Recolour",
                 };
             case "video":
                 return {
-                    icon: "play-circle-outline",
+                    reanoIcon: "play",
+                    reanoIconPressed: "play-active",
+                    label: "Play",
                     onPress: () =>
                         currentItem.url && Linking.openURL(currentItem.url),
                 };
             case "ar-preview":
                 return {
-                    icon: "scan-outline",
+                    reanoIcon: "ar-view",
+                    reanoIconPressed: "ar-view-active",
                     onPress: handleOpenAR,
+                    label: "Open AR",
                 };
             case "visionboard":
                 return {
-                    icon: "grid-outline",
+                    reanoIcon: "styles-lined",
+                    reanoIconPressed: "styles-solid",
+                    label: "Styles",
                     onPress: () =>
                         vbId &&
                         router.push(
@@ -416,6 +413,7 @@ const Preview = () => {
         return [
             {
                 reanoIcon: "download",
+                reanoIconPressed: "download-active",
                 onPress: handleDownload,
                 disabled: !hasDownload,
                 label: "Download",
@@ -450,8 +448,8 @@ const Preview = () => {
                 }
                 leftAction={{
                     reanoIcon: "delete",
+                    reanoIconPressed: "delete-active",
                     onPress: handleDelete,
-                    circled: true,
                     label: "Delete",
                 }}
                 centerActions={getCenterActions()}
@@ -475,6 +473,15 @@ const Preview = () => {
                 text="Continue editing your scene in AR"
                 confirmLabel="Confirm"
                 onConfirm={handleConfirmAR}
+            />
+            <ConfirmationModal
+                showModal={showDeleteModal}
+                setShowModal={setShowDeleteModal}
+                title="Delete Item"
+                text={`Are you sure you want to delete this ${currentItem.type}?`}
+                confirmLabel="Delete"
+                onConfirm={handleConfirmDelete}
+                variant="delete"
             />
             {isOpeningRecolour && (
                 <View className="absolute inset-0 bg-black/50 items-center justify-center">

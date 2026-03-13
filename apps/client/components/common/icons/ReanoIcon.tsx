@@ -1,6 +1,7 @@
 import type { SvgProps } from "react-native-svg";
 
 import AddListSvg from "@/assets/icons/add-list.svg";
+import ARViewActiveSvg from "@/assets/icons/ar-view-active.svg";
 import ARViewSvg from "@/assets/icons/ar-view.svg";
 import ArSvg from "@/assets/icons/ar.svg";
 import BackActiveSvg from "@/assets/icons/back-active.svg";
@@ -8,8 +9,10 @@ import BackSvg from "@/assets/icons/back.svg";
 import CautionSvg from "@/assets/icons/caution-16px.svg";
 import CheckSvg from "@/assets/icons/Check.svg";
 import CloseSvg from "@/assets/icons/close.svg";
-import DeleteColoredSvg from "@/assets/icons/delete-colored.svg";
+import DeleteActive from "@/assets/icons/delete-active.svg";
+import DeleteRedSvg from "@/assets/icons/delete-red.svg";
 import DeleteSvg from "@/assets/icons/delete.svg";
+import DownloadActiveSvg from "@/assets/icons/download-active.svg";
 import DownloadSvg from "@/assets/icons/download.svg";
 import EditSvg from "@/assets/icons/edit.svg";
 import EmailSvg from "@/assets/icons/email.svg";
@@ -33,6 +36,8 @@ import LogoutSvg from "@/assets/icons/logout.svg";
 import MenuActiveSvg from "@/assets/icons/menu-active.svg";
 import MenuSvg from "@/assets/icons/menu.svg";
 import MinusSvg from "@/assets/icons/minus.svg";
+import PlayActiveSvg from "@/assets/icons/play-active.svg";
+import PlaySvg from "@/assets/icons/play.svg";
 import PlusActiveSvg from "@/assets/icons/plus-active.svg";
 import PlusSvg from "@/assets/icons/plus.svg";
 import PolishActiveSvg from "@/assets/icons/polish-active.svg";
@@ -68,13 +73,16 @@ const REANO_ICONS = {
     "add-list": AddListSvg,
     ar: ArSvg,
     "ar-view": ARViewSvg,
+    "ar-view-active": ARViewActiveSvg,
     back: BackSvg,
     "back-active": BackActiveSvg,
     caution: CautionSvg,
     check: CheckSvg,
     close: CloseSvg,
     delete: DeleteSvg,
-    "delete-colored": DeleteColoredSvg,
+    "delete-active": DeleteActive,
+    "delete-red": DeleteRedSvg,
+    "download-active": DownloadActiveSvg,
     download: DownloadSvg,
     edit: EditSvg,
     email: EmailSvg,
@@ -98,6 +106,8 @@ const REANO_ICONS = {
     menu: MenuSvg,
     "menu-active": MenuActiveSvg,
     minus: MinusSvg,
+    play: PlaySvg,
+    "play-active": PlayActiveSvg,
     plus: PlusSvg,
     "plus-active": PlusActiveSvg,
     polish: PolishSvg,

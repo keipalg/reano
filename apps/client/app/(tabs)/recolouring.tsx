@@ -56,15 +56,12 @@ export default function RecolouringScreen() {
             items.push({
                 imageUrl: thumbnailUrl,
                 title:
-                    [
-                        record.area
-                            ? record.area.charAt(0).toUpperCase() +
-                              record.area.slice(1)
-                            : "",
-                        record.hexCode,
-                    ]
-                        .filter(Boolean)
-                        .join(" ") || "Recoloured",
+                    (record.area
+                        ? record.area.charAt(0).toUpperCase() +
+                          record.area.slice(1) +
+                          ": "
+                        : "") +
+                    (record.pantoneName ?? record.hexCode ?? "Recoloured"),
             });
             sources.push({ kind: "recoloured", index: i });
         });

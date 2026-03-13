@@ -58,7 +58,7 @@ export default function DeleteButton({
                             }}
                         />
                         <ReanoIcon
-                            name={pressed ? "delete" : "delete-colored"}
+                            name={pressed ? "delete" : "delete-red"}
                             size={20}
                         />
                         <Text

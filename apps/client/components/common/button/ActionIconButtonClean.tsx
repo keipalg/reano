@@ -12,13 +12,24 @@ import {
     ReanoIcon,
     type ReanoIconName,
 } from "@/components/common/icons/ReanoIcon";
+import { reanoColors } from "@/constants/colors";
 import { forwardRef } from "react";
-import { Pressable, View, type StyleProp, type ViewStyle } from "react-native";
+import {
+    Pressable,
+    StyleSheet,
+    Text,
+    View,
+    type StyleProp,
+    type ViewStyle,
+} from "react-native";
 
 type Props = {
     name: ReanoIconName;
     namePressed?: ReanoIconName;
+    /** Optional label rendered below the icon. */
+    label?: string;
     iconSize?: number;
+    disabled?: boolean;
     onPress?: () => void;
     hitSlop?: number;
     style?: StyleProp<ViewStyle>;
@@ -26,21 +37,38 @@ type Props = {
 
 const ActionIconButtonClean = forwardRef<View, Props>(
     function ActionIconButtonClean(
-        { name, namePressed, iconSize = 24, onPress, hitSlop = 8, style },
+        {
+            name,
+            namePressed,
+            label,
+            iconSize = 24,
+            disabled,
+            onPress,
+            hitSlop = 8,
+            style,
+        },
         ref,
     ) {
         return (
             <Pressable
                 ref={ref}
                 onPress={onPress}
+                disabled={disabled}
                 hitSlop={hitSlop}
-                style={style}
+                style={({ pressed }) => [
+                    label ? styles.wrapper : undefined,
+                    style,
+                    pressed && !namePressed ? { opacity: 0.5 } : undefined,
+                ]}
             >
                 {({ pressed }) => (
-                    <ReanoIcon
-                        name={pressed && namePressed ? namePressed : name}
-                        size={iconSize}
-                    />
+                    <>
+                        <ReanoIcon
+                            name={pressed && namePressed ? namePressed : name}
+                            size={iconSize}
+                        />
+                        {label && <Text style={styles.label}>{label}</Text>}
+                    </>
                 )}
             </Pressable>
         );
@@ -48,3 +76,15 @@ const ActionIconButtonClean = forwardRef<View, Props>(
 );
 
 export default ActionIconButtonClean;
+
+const styles = StyleSheet.create({
+    wrapper: {
+        alignItems: "center",
+        gap: 4,
+    },
+    label: {
+        fontSize: 11,
+        color: reanoColors.neutral[100],
+        fontFamily: "RethinkSans_600SemiBold",
+    },
+});

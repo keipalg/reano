@@ -255,13 +255,14 @@ const RecolourImagePreview = () => {
                 imageOverlay={paintBadge}
                 leftAction={{
                     reanoIcon: "delete",
+                    reanoIconPressed: "delete-active",
                     onPress: handleDelete,
-                    circled: true,
                     label: "Delete",
                 }}
                 centerActions={[
                     {
                         reanoIcon: "download",
+                        reanoIconPressed: "download-active",
                         onPress: handleSave,
                         label: "Download",
                     },
@@ -274,9 +275,9 @@ const RecolourImagePreview = () => {
                 centerActionsEnclosed
                 rightAction={{
                     reanoIcon: "recolour",
+                    reanoIconPressed: "recolour-active",
                     onPress: handleOpenInRecolouring,
                     disabled: isOpeningRecolour,
-                    circled: true,
                     label: "Recolour",
                 }}
                 onSwipeLeft={handleNext}
