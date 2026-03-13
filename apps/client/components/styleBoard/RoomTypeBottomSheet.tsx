@@ -17,11 +17,13 @@ type RoomTypeBottomSheetProps = {
     isSheetOpen: boolean;
     setIsSheetOpen: (isOpen: boolean) => void;
     currentDraft: draftVb;
+    onPress?: () => void;
 }
 const RoomTypeBottomSheet = ({
     isSheetOpen,
     setIsSheetOpen,
     currentDraft,
+    onPress
 }: RoomTypeBottomSheetProps) => {
     const router = useRouter();
     const sheetRef = useRef<GorhomBottomSheet>(null);
@@ -123,7 +125,8 @@ const RoomTypeBottomSheet = ({
                         <PrimaryButton
                             className="w-full"
                             disabled={!roomTypeForAR}
-                            onPress={() => {
+                            onPress={async () => {
+                                await onPress?.();
                                 router.push(`/ar?vbId=${currentDraft.id}&roomType=${roomTypeForAR}`);
                             }}
                         >
