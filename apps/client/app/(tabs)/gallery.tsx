@@ -4,8 +4,8 @@ import { Heading } from "@/components/ui/heading";
 import { Text } from "@/components/ui/text";
 import { Pressable } from "react-native";
 import { Box } from "@/components/ui/box";
-import Ionicons from "@expo/vector-icons/Ionicons";
-import { Link, useRouter } from "expo-router";
+import { ReanoIcon } from "@/components/common/icons/ReanoIcon";
+import { useRouter } from "expo-router";
 import ThumbnailHorizontalScroll from "@/components/horizontal-scroll/ThumbnailHorizontalScroll";
 import { useScenes } from "@/hooks/useScenes";
 import { useRecolouredImages } from "@/hooks/recolouring/useRecolouredImages";
@@ -83,47 +83,104 @@ export default function Gallery() {
     ]);
 
     return (
-        <SafeAreaView className="p-4 gap-4">
-            <Heading size="2xl">Gallery</Heading>
+        <SafeAreaView className="flex-1 py-4 px-8 gap-4 bg-white">
+            <Heading
+                className="text-reano-h1"
+                style={{ fontFamily: "RethinkSans_700Bold" }}
+            >
+                Gallery
+            </Heading>
             <Box>
-                <Link href="/gallery/scene" asChild>
-                    <Pressable className="flex-row items-center gap-1">
-                        <Heading size="xl">Scenes</Heading>
-                        <Ionicons name="chevron-forward" size={20} />
-                    </Pressable>
-                </Link>
+                <Pressable onPress={() => router.push("/gallery/scene")}>
+                    {({ pressed }) => (
+                        <Box
+                            className="flex-row items-center pb-3"
+                            style={{ opacity: pressed ? 0.5 : 1 }}
+                        >
+                            <Heading
+                                className="text-reano-h2"
+                                style={{ fontFamily: "RethinkSans_700Bold" }}
+                            >
+                                Scenes
+                            </Heading>
+                            <ReanoIcon name="right" size={20} />
+                        </Box>
+                    )}
+                </Pressable>
                 {scenesLoading ? null : scenes.length === 0 ? (
-                    <Text className="text-gray-500 py-4">No scenes yet</Text>
+                    <Text
+                        className="text-gray-500 py-4"
+                        style={{ fontFamily: "RethinkSans_400Regular" }}
+                    >
+                        No scenes yet
+                    </Text>
                 ) : (
-                    <ThumbnailHorizontalScroll items={sceneItems} />
+                    <ThumbnailHorizontalScroll
+                        items={sceneItems}
+                        style={{ marginRight: -32 }}
+                    />
                 )}
             </Box>
             <Box>
-                <Link href="/gallery/recolour" asChild>
-                    <Pressable className="flex-row items-center gap-1">
-                        <Heading size="xl">Recoloured Images</Heading>
-                        <Ionicons name="chevron-forward" size={20} />
-                    </Pressable>
-                </Link>
+                <Pressable onPress={() => router.push("/gallery/recolour")}>
+                    {({ pressed }) => (
+                        <Box
+                            className="flex-row items-center pb-3"
+                            style={{ opacity: pressed ? 0.5 : 1 }}
+                        >
+                            <Heading
+                                className="text-reano-h2"
+                                style={{ fontFamily: "RethinkSans_700Bold" }}
+                            >
+                                Recoloured Images
+                            </Heading>
+                            <ReanoIcon name="right" size={20} />
+                        </Box>
+                    )}
+                </Pressable>
                 {recolouredLoading ? null : recolouredImages.length === 0 ? (
-                    <Text className="text-gray-500 py-4">
+                    <Text
+                        className="text-gray-500 py-4"
+                        style={{ fontFamily: "RethinkSans_400Regular" }}
+                    >
                         No recoloured images yet
                     </Text>
                 ) : (
-                    <ThumbnailHorizontalScroll items={recolouredItems} />
+                    <ThumbnailHorizontalScroll
+                        items={recolouredItems}
+                        style={{ marginRight: -32 }}
+                    />
                 )}
             </Box>
             <Box>
-                <Link href="/gallery/favorites" asChild>
-                    <Pressable className="flex-row items-center gap-1">
-                        <Heading size="xl">Favourites</Heading>
-                        <Ionicons name="chevron-forward" size={20} />
-                    </Pressable>
-                </Link>
+                <Pressable onPress={() => router.push("/gallery/favorites")}>
+                    {({ pressed }) => (
+                        <Box
+                            className="flex-row items-center pb-3"
+                            style={{ opacity: pressed ? 0.5 : 1 }}
+                        >
+                            <Heading
+                                className="text-reano-h2"
+                                style={{ fontFamily: "RethinkSans_700Bold" }}
+                            >
+                                Favourites
+                            </Heading>
+                            <ReanoIcon name="right" size={20} />
+                        </Box>
+                    )}
+                </Pressable>
                 {favoriteItems.length === 0 ? (
-                    <Text className="text-gray-500 py-4">No favorites yet</Text>
+                    <Text
+                        className="text-gray-500 py-4"
+                        style={{ fontFamily: "RethinkSans_400Regular" }}
+                    >
+                        No favorites yet
+                    </Text>
                 ) : (
-                    <ThumbnailHorizontalScroll items={favoriteItems} />
+                    <ThumbnailHorizontalScroll
+                        items={favoriteItems}
+                        style={{ marginRight: -32 }}
+                    />
                 )}
             </Box>
         </SafeAreaView>
