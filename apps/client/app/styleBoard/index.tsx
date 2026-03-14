@@ -1026,7 +1026,22 @@ const StyleBoardEditorScreen = () => {
                             </Pressable>
                         </Modal>
                     </View>
-                    <RoomTypeBottomSheet isSheetOpen={isRoomTypeSheetOpen} setIsSheetOpen={setIsRoomTypeSheetOpen} currentDraft={currentDraft} />
+                    <RoomTypeBottomSheet
+                        isSheetOpen={isRoomTypeSheetOpen}
+                        setIsSheetOpen={setIsRoomTypeSheetOpen}
+                        currentDraft={currentDraft}
+                        onPress={async () => {
+                            const screenShotFileUri = await captureStyleBoard(
+                                editorRef,
+                                false,
+                                setForceDisableEditing,
+                            );
+                            if (!screenShotFileUri || !currentDraft) {
+                                Alert.alert("Error", "Failed to capture style board");
+                                return;
+                            }
+                            await updateStyleBoard(screenShotFileUri);
+                        }} />
                 </>
             )}
 
