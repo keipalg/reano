@@ -14,25 +14,22 @@ interface LoadedModel {
 
 type ARAreaProps = {
     onModelClick: (skuId: string) => void;
+    onPlaneDetected?: (detected: boolean) => void;
 };
 
-const ARArea = ({ onModelClick }: ARAreaProps) => {
+const ARArea = ({ onModelClick, onPlaneDetected }: ARAreaProps) => {
     const {
         ViroARScene,
         ViroAmbientLight,
-        ViroARPlaneSelector,
-        ViroNode,
+        ViroAmbientLightInfo,
+        ViroARPlane,
+        ViroQuad,
         ViroSpotLight,
-        ViroText,
         Viro3DObject,
     } = require("@reactvision/react-viro");
 
     const token = useAuthStore((state) => state.token);
     const placedItems = useARFurnitureStore((state) => state.placedItems);
-    const selectedPlane = useARFurnitureStore((state) => state.selectedPlane);
-    const setSelectedPlane = useARFurnitureStore(
-        (state) => state.setSelectedPlane,
-    );
 
     const [loadedModels, setLoadedModels] = useState<Map<string, LoadedModel>>(
         new Map(),
@@ -43,15 +40,11 @@ const ARArea = ({ onModelClick }: ARAreaProps) => {
     const [modelRotations, setModelRotations] = useState<
         Map<string, [number, number, number]>
     >(new Map());
-
-    type CameraTransform = {
-        position: [number, number, number];
-        rotation: [number, number, number];
-        forward: [number, number, number];
-        up: [number, number, number];
-    };
-    const [cameraTransform, setCameraTransform] =
-        useState<CameraTransform | null>(null);
+    const [ambientLightIntensity, setAmbientLightIntensity] =
+        useState<number>(200);
+    const [ambientLightColor, setAmbientLightColor] =
+        useState<string>("#ffffff");
+    const [isPlaneDetected, setIsPlaneDetected] = useState<boolean>(false);
 
     const startRotations = useRef<Map<string, number>>(new Map());
 
@@ -193,62 +186,24 @@ const ARArea = ({ onModelClick }: ARAreaProps) => {
     useEffect(() => {
         placedItems.forEach((item) => {
             if (!modelPositions.has(item.modelId)) {
-                let position: [number, number, number];
-                let rotation: [number, number, number];
-
-                if (cameraTransform) {
-                    const distance = 1.5; // 1.5 m in front of camera
-                    position = [
-                        cameraTransform.position[0] +
-                            cameraTransform.forward[0] * distance,
-                        selectedPlane
-                            ? selectedPlane.position[1]
-                            : cameraTransform.position[1] - 1.5,
-                        cameraTransform.position[2] +
-                            cameraTransform.forward[2] * distance,
-                    ];
-
-                    // Calculate rotation to face camera
-                    const dx = cameraTransform.position[0] - position[0];
-                    const dz = cameraTransform.position[2] - position[2];
-                    const angleY = Math.atan2(dx, dz) * (180 / Math.PI);
-                    rotation = [0, angleY, 0];
-                } else {
-                    return;
-                }
-
                 setModelPositions((prev) => {
                     const next = new Map(prev);
-                    next.set(item.modelId, position);
+                    next.set(item.modelId, [0, 0.05, 0]);
                     return next;
                 });
                 setModelRotations((prev) => {
                     const next = new Map(prev);
-                    next.set(item.modelId, rotation);
+                    next.set(item.modelId, [0, 0, 0]);
                     return next;
                 });
             }
         });
-    }, [selectedPlane, placedItems, cameraTransform]);
+    }, [placedItems]);
 
-    const onCameraTransformUpdate = (transform: CameraTransform) => {
-        setCameraTransform(transform);
-    };
-
-    const onPlaneSelected = (anchor: any) => {
-        const planePos: [number, number, number] = [
-            anchor.position[0],
-            anchor.position[1],
-            anchor.position[2],
-        ];
-        setSelectedPlane({ position: planePos });
-    };
-
-    const onDrag = (itemId: string, newPosition: [number, number, number]) => {
-        const floorHeight = selectedPlane?.position[1] ?? 0;
+    const onDrag = (itemId: string, dragToPos: [number, number, number]) => {
         setModelPositions((prev) => {
             const next = new Map(prev);
-            next.set(itemId, [newPosition[0], floorHeight, newPosition[2]]);
+            next.set(itemId, [dragToPos[0], 0.05, dragToPos[2]]);
             return next;
         });
     };
@@ -285,108 +240,135 @@ const ARArea = ({ onModelClick }: ARAreaProps) => {
         return require("/assets/models/stool.glb");
     };
 
-    const showPlaneSelector = placedItems.length === 0;
+    const handlePlaneAnchorFound = () => {
+        if (!isPlaneDetected) {
+            setIsPlaneDetected(true);
+            onPlaneDetected?.(true);
+        }
+    };
 
     return (
-        <ViroARScene onCameraTransformUpdate={onCameraTransformUpdate}>
-            <ViroAmbientLight color="#FFFFFF" />
+        <ViroARScene
+            onAmbientLightUpdate={(update: typeof ViroAmbientLightInfo) => {
+                setAmbientLightColor(update.color);
+                setAmbientLightIntensity(update.intensity / 5.0);
+            }}
+            onAnchorFound={() => {}}
+            onAnchorRemoved={() => {}}
+            anchorDetectionTypes="PlanesHorizontal"
+        >
+            <ViroAmbientLight
+                color={ambientLightColor}
+                intensity={ambientLightIntensity}
+            />
             <ViroSpotLight
-                position={[2, 4, 3]}
-                direction={[-0.5, -1, -1]}
+                innerAngle={60}
+                outerAngle={90}
+                direction={[0, -1, -0.2]}
+                position={[0, 3, 1]}
                 color="#ffffff"
                 castsShadow={true}
-                shadowOpacity={0.6}
-                innerAngle={30}
-                outerAngle={60}
+                shadowMapSize={2048}
+                shadowNearZ={2}
+                shadowFarZ={20}
+                shadowOpacity={0.7}
             />
-            {showPlaneSelector ? (
-                <ViroARPlaneSelector
-                    minHeight={0.1}
-                    minWidth={0.1}
-                    onPlaneSelected={onPlaneSelected}
-                />
-            ) : null}
-            {placedItems.map((item) => {
-                const loaded = loadedModels.get(item.modelId);
-                const position = modelPositions.get(item.modelId) || [0, 0, 0];
-                const rotation = modelRotations.get(item.modelId) || [0, 0, 0];
+            <ViroARPlane
+                minHeight={0.1}
+                minWidth={0.1}
+                alignment="Horizontal"
+                onAnchorFound={handlePlaneAnchorFound}
+            >
+                {placedItems.map((item) => {
+                    const loaded = loadedModels.get(item.modelId);
+                    const position = modelPositions.get(item.modelId) || [
+                        0, 0.05, 0,
+                    ];
+                    const rotation = modelRotations.get(item.modelId) || [
+                        0, 0, 0,
+                    ];
 
-                return (
-                    <ViroNode
-                        key={item.modelId}
-                        position={position}
-                        rotation={rotation}
-                        dragType="FixedToWorld"
-                        onDrag={(newPos: [number, number, number]) =>
-                            onDrag(item.modelId, newPos)
-                        }
-                        onRotate={(
-                            rotateState: number,
-                            rotationFactor: number,
-                            _source: number,
-                        ) => {
-                            onRotate(item.modelId, rotateState, rotationFactor);
-                        }}
-                        onClick={() => {
-                            onModelClick(item.skuId);
-                        }}
-                    >
-                        {loaded?.isLoading ? (
-                            <ViroText
-                                text="Loading..."
-                                scale={[0.3, 0.3, 0.3]}
-                                position={[0, 0.3, 0]}
-                                style={{
-                                    fontFamily: "Arial",
-                                    fontSize: 20,
-                                    color: "#FFFFFF",
-                                }}
-                            />
-                        ) : loaded?.error ? (
-                            <ViroText
-                                text={`Error: ${loaded.error}`}
-                                scale={[0.2, 0.2, 0.2]}
-                                position={[0, 0.3, 0]}
-                                style={{
-                                    fontFamily: "Arial",
-                                    fontSize: 15,
-                                    color: "#FF0000",
-                                }}
-                            />
-                        ) : (
-                            <Viro3DObject
-                                source={getModelSource(loaded?.uri ?? null)}
-                                type={item.modelType}
-                                scale={[item.scale, item.scale, item.scale]}
-                            />
-                        )}
-                    </ViroNode>
-                );
-            })}
+                    if (loaded?.error || loaded?.isLoading || !loaded) {
+                        return null;
+                    }
+
+                    return (
+                        <Viro3DObject
+                            key={item.modelId}
+                            source={getModelSource(loaded?.uri ?? null)}
+                            position={position}
+                            scale={[item.scale, item.scale, item.scale]}
+                            rotation={rotation}
+                            type={item.modelType}
+                            dragType="FixedToWorld"
+                            dragPlane={{
+                                planePoint: [0, 0, 0],
+                                planeNormal: [0, 1, 0],
+                                maxDistance: 10,
+                            }}
+                            onDrag={(dragToPos: [number, number, number]) =>
+                                onDrag(item.modelId, dragToPos)
+                            }
+                            onRotate={(
+                                rotateState: number,
+                                rotationFactor: number,
+                            ) => {
+                                onRotate(
+                                    item.modelId,
+                                    rotateState,
+                                    rotationFactor,
+                                );
+                            }}
+                            onClick={() => {
+                                console.log("Model clicked");
+                                onModelClick(item.skuId);
+                            }}
+                        />
+                    );
+                })}
+                <ViroQuad
+                    position={[0, 0, 0]}
+                    rotation={[-90, 0, 0]}
+                    width={50}
+                    height={50}
+                    arShadowReceiver={true}
+                />
+            </ViroARPlane>
         </ViroARScene>
     );
 };
 
 type ARViewProps = {
     onModelClick: (skuId: string) => void;
+    onPlaneDetected?: (detected: boolean) => void;
 };
 
-const ARView = forwardRef(({ onModelClick }: ARViewProps, ref) => {
-    const { ViroARSceneNavigator } = require("@reactvision/react-viro");
+const ARView = forwardRef(
+    ({ onModelClick, onPlaneDetected }: ARViewProps, ref) => {
+        const { ViroARSceneNavigator } = require("@reactvision/react-viro");
 
-    return (
-        <ViroARSceneNavigator
-            ref={ref}
-            initialScene={{
-                scene: () => <ARArea onModelClick={onModelClick} />,
-            }}
-            autofocus={true}
-            videoQuality="high"
-            shadowsEnabled={true}
-            occlusionMode={"peopleOnly"}
-            className="flex-1"
-        />
-    );
-});
+        return (
+            <ViroARSceneNavigator
+                ref={ref}
+                initialScene={{
+                    scene: () => (
+                        <ARArea
+                            onModelClick={onModelClick}
+                            onPlaneDetected={onPlaneDetected}
+                        />
+                    ),
+                }}
+                autofocus={true}
+                videoQuality="high"
+                pbrEnabled={true}
+                shadowsEnabled={true}
+                provider="none"
+                worldAlignment="Gravity"
+                occlusionMode={"peopleOnly"}
+                className="flex-1"
+            />
+        );
+    },
+);
 
 export default ARView;

@@ -173,6 +173,7 @@ export function useSaveScene(
 
     return {
         saveScene,
+        createSceneIfNotExists,
         isSaving,
         hasFurniture: placedItems.length > 0,
     };

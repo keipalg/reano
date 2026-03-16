@@ -39,10 +39,11 @@ const steps: Step[] = [
 ];
 
 type ArGestureGuideProps = {
-    handleEnd: () => void;
+    handleEnd?: () => void;
+    hideContinueButton?: boolean;
 };
 
-export const ArGestureGuide = ({ handleEnd }: ArGestureGuideProps) => {
+export const ArGestureGuide = ({ handleEnd, hideContinueButton = false }: ArGestureGuideProps) => {
     const [step, setStep] = useState<Step>(steps[0]);
 
     const handleContinue = () => {
@@ -50,7 +51,7 @@ export const ArGestureGuide = ({ handleEnd }: ArGestureGuideProps) => {
         if (currentIndex < steps.length - 1) {
             setStep(steps[currentIndex + 1]);
         } else {
-            handleEnd();
+            handleEnd?.();
         }
     };
 
@@ -68,9 +69,11 @@ export const ArGestureGuide = ({ handleEnd }: ArGestureGuideProps) => {
                     {step.text}
                 </Text>
             </Box>
-            <Box className="px-8 pb-32">
-                <PrimaryButton onPress={handleContinue}>Continue</PrimaryButton>
-            </Box>
+            {!hideContinueButton && (
+                <Box className="px-8 pb-32">
+                    <PrimaryButton onPress={handleContinue}>Continue</PrimaryButton>
+                </Box>
+            )}
         </Box>
     );
 };
