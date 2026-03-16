@@ -122,9 +122,9 @@ const StyleBoardNewBottomSheet = () => {
                                                     }
                                                     setIsPicking(false);
                                                 }}
-                                                className="w-full aspect-square border-2 border-gray-300 border-dashed rounded-lg flex items-center justify-center"
+                                                className="w-full aspect-square border-2 border-reano-main-100 border-dashed rounded-lg flex items-center justify-center"
                                             >
-                                                <AntDesign name="plus" size={24} color="#d1d5db" />
+                                                <AntDesign name="plus" size={24} color="#cc5d28" />
                                             </Pressable>
                                         </GridItem>
                                         {isPicking ? (

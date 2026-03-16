@@ -13,7 +13,7 @@ const useStyleBoardCapture = () => {
     const captureStyleBoard = async (
         editorRef: React.RefObject<View | null>,
         isSaveLocal: boolean,
-        setForceDisableEditing: (disable: boolean) => Promise<void> | void,
+        setForceDisableEditing?: (disable: boolean) => Promise<void> | void,
     ) => {
         try {
             if (!editorRef.current) return null;

@@ -21,6 +21,7 @@ import useDeleteStyleBoard from "@/hooks/styleBoard/useDeleteStyleBoard";
 import { useRoomTypeStore } from "@/store/roomTypeStore";
 import { useFilterStore } from "@/store/filterStore";
 import { useVisionBoardStore } from "@/store/visionBoardStore";
+import { ReanoIcon } from "../common/icons/ReanoIcon";
 
 const StyleBoardDetailBottomSheet = ({
     styleboard,
@@ -202,15 +203,11 @@ const StyleBoardDetailBottomSheet = ({
                         </>
                     ) : (
                         <>
-                            <Text className="text-xl font-bold text-center mb-5">{!currentSelectedRoomType ? "Board Styles" : "Decor Styles"}</Text>
+                            <Text className="text-xl font-bold text-center mb-2">{!currentSelectedRoomType ? "Board Styles" : "Decor Styles"}</Text>
                             <IconButtonWithText
                                 text="Edit Board"
                                 icon={
-                                    <FontAwesome
-                                        name="pencil-square-o"
-                                        size={24}
-                                        color="black"
-                                    />
+                                    <ReanoIcon name="editBoard" color="black" />
                                 }
                                 size={32}
                                 onPress={() => {
@@ -228,11 +225,7 @@ const StyleBoardDetailBottomSheet = ({
                                 <IconButtonWithText
                                     text="Change Room Type"
                                     icon={
-                                        <FontAwesome
-                                            name="pencil-square-o"
-                                            size={24}
-                                            color="black"
-                                        />
+                                        <ReanoIcon name="editDetails" color="black" />
                                     }
                                     size={32}
                                     onPress={() => {
@@ -244,22 +237,14 @@ const StyleBoardDetailBottomSheet = ({
                                 text="View in AR"
                                 size={32}
                                 icon={
-                                    <MaterialCommunityIcons
-                                        name="augmented-reality"
-                                        size={24}
-                                        color="black"
-                                    />
+                                    <ReanoIcon name="ar-view" color="black" />
                                 }
                                 onPress={handleViewInAR}
                             />
                             <IconButtonWithText
                                 text="Delete"
                                 icon={
-                                    <FontAwesome
-                                        name="trash-o"
-                                        size={24}
-                                        color="black"
-                                    />
+                                    <ReanoIcon name="delete" color="black" />
                                 }
                                 size={32}
                                 onPress={() => {

@@ -12,6 +12,7 @@ import useStyleBoardCapture from '@/hooks/styleBoard/useStyleBoardCapture';
 import { Spinner } from '../ui/spinner';
 import { useOnboardingStore } from '@/store/onboardingStore';
 import SkiaProgressOverlay from '../common/SkiaProgressOverlay';
+import { ReanoIcon } from '../common/icons/ReanoIcon';
 
 type StyleBoardGenerateBottomSheetProps = {
     editorRef: React.RefObject<View | null>;
@@ -117,8 +118,8 @@ const StyleBoardGenerateBottomSheet = forwardRef<GorhomBottomSheet, StyleBoardGe
                     animationType="fade"
                     visible={confirmAction}>
                     <View className="absolute right-0 left-0 bottom-8 flex justify-center items-center px-10">
-                        <View className='bg-white border rounded-lg shadow py-3 px-5 flex-col items-center gap-3'>
-                            <Text className='font-bold text-xl'>Regenerate Style Board?</Text>
+                        <View className='bg-white border-2 rounded-2xl shadow py-5 px-5 flex-col items-center gap-3'>
+                            <Text className='font-bold text-xl capitalize'>Regenerate {generateType == "title" ? "Style Name" : generateType}?</Text>
                             <View className='flex-row gap-10 justify-center'>
                                 <Pressable
                                     className='flex-col items-center gap-1'
@@ -126,7 +127,7 @@ const StyleBoardGenerateBottomSheet = forwardRef<GorhomBottomSheet, StyleBoardGe
                                         setConfirmAction(false);
                                         handleRegenerateStyleBoard(generateType);
                                     }}>
-                                    <MaterialIcons name="published-with-changes" size={24} color="black" />
+                                    <ReanoIcon name="restart" size={24} color="black" />
                                     <Text>Retry</Text>
                                 </Pressable>
                                 <Pressable
@@ -138,7 +139,7 @@ const StyleBoardGenerateBottomSheet = forwardRef<GorhomBottomSheet, StyleBoardGe
                                             setCurrentStyleBoardTip("ARView");
                                         }
                                     }}>
-                                    <AntDesign name="check" size={24} color="black" />
+                                    <ReanoIcon name="check" size={24} color="black" />
                                     <Text>Keep</Text>
                                 </Pressable>
                             </View>
@@ -180,18 +181,18 @@ const StyleBoardGenerateBottomSheet = forwardRef<GorhomBottomSheet, StyleBoardGe
                 >
 
                     <View className="p-10 flex-col justify-start gap-3 flex-1" ref={targetRef}>
-                        <Text className="text-center text-xl font-bold mb-5">Fill Your Board with AI</Text>
+                        <Text className="text-center text-xl font-bold mb-3">Fill Your Board with AI</Text>
                         <IconButtonWithText
                             text="Suggest Style Board Name"
                             textSize='base'
-                            icon={<MaterialIcons name="title" size={24} color="black" />}
+                            icon={<ReanoIcon name="generateStyleName" size={24} color="black" />}
                             isArrow={false}
                             size={32}
                             onPress={() => { handleRegenerateStyleBoard("title"); }} />
                         <IconButtonWithText
                             text="Extract Colors from Photos"
                             textSize='base'
-                            icon={<Ionicons name="color-palette-outline" size={24} color="black" />}
+                            icon={<ReanoIcon name="generatePalette" size={24} color="black" />}
                             isArrow={false}
                             size={32}
                             onPress={() => { handleRegenerateStyleBoard("colors"); }} />
@@ -199,13 +200,13 @@ const StyleBoardGenerateBottomSheet = forwardRef<GorhomBottomSheet, StyleBoardGe
                             text="Suggest Style Keywords"
                             textSize='base'
                             size={32}
-                            icon={<Ionicons name="text" size={24} color="black" />}
+                            icon={<ReanoIcon name="generateKeywords" size={24} color="black" />}
                             isArrow={false}
                             onPress={() => { handleRegenerateStyleBoard("keywords"); }} />
                         <IconButtonWithText
                             text="Generate All"
                             textSize='base'
-                            icon={<MaterialIcons name="published-with-changes" size={24} color="black" />}
+                            icon={<ReanoIcon name="generate" size={24} color="black" />}
                             size={32}
                             isArrow={false}
                             onPress={() => { handleRegenerateStyleBoard("all"); }} />
