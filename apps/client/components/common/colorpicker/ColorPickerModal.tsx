@@ -61,6 +61,16 @@ function ColorPickerModal({
         pickedColorRef.current = initialColor;
     }
 
+    // Force-remount ColorPicker on each open so its Reanimated gesture handlers
+    // are freshly initialized. Without this, the panel/slider can become
+    // unresponsive after the picker has been opened and closed at least once.
+    const openCountRef = useRef(0);
+    const prevVisibleRef = useRef(visible);
+    if (visible && !prevVisibleRef.current) {
+        openCountRef.current += 1;
+    }
+    prevVisibleRef.current = visible;
+
     const handleComplete = (hex: string) => {
         pickedColorRef.current = hex;
         onColorChange?.(hex);
@@ -83,6 +93,7 @@ function ColorPickerModal({
                  * and doesn't reset the picker's thumb on re-renders.
                  */}
                 <ColorPicker
+                    key={openCountRef.current}
                     value={initialColorRef.current}
                     onComplete={({ hex }) => {
                         "worklet";
