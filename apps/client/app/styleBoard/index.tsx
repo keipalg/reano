@@ -766,33 +766,29 @@ const StyleBoardEditorScreen = () => {
                                         setIsRoomTypeSheetOpen(true);
                                     }}
                                 />
-                                <View className="flex-row px-2 rounded-lg bg-white">
-                                    <Pressable
-                                        className="rounded-full bg-white p-3 flex-col items-center gap-1"
-                                        onPress={undo}
-                                    >
-                                        <AntDesign
-                                            name="undo"
-                                            size={24}
-                                            color="black"
-                                        />
-                                        <Text className="text-sm text-center">
+                                <View className="flex-col px-2 gap-1 rounded-lg">
+                                    <View className="flex-row border-2 rounded-2xl px-3">
+                                        <Pressable
+                                            className="rounded-full p-2 flex-col items-center gap-1"
+                                            onPress={undo}
+                                        >
+                                            <ReanoIcon name="undo" size={24} color="black" />
+                                        </Pressable>
+                                        <Pressable
+                                            className="rounded-full p-2 flex-col items-center gap-1"
+                                            onPress={redo}
+                                        >
+                                            <ReanoIcon name="revert" size={24} color="black" />
+                                        </Pressable>
+                                    </View>
+                                    <View className="flex-row justify-center gap-3">
+                                        <Text className="font-bold text-sm text-center">
                                             Undo
                                         </Text>
-                                    </Pressable>
-                                    <Pressable
-                                        className="rounded-full bg-white p-3 flex-col items-center gap-1"
-                                        onPress={redo}
-                                    >
-                                        <AntDesign
-                                            name="redo"
-                                            size={24}
-                                            color="black"
-                                        />
-                                        <Text className="text-sm text-center">
-                                            Redo
+                                        <Text className="font-bold text-sm text-center">
+                                            Revert
                                         </Text>
-                                    </Pressable>
+                                    </View>
                                 </View>
                                 <IconButton
                                     name="menu"
@@ -1056,7 +1052,7 @@ const StyleBoardEditorScreen = () => {
                 }
                 label={
                     isCreatePending
-                        ? "Generating StyleBoard..."
+                        ? "Generating Style Board..."
                         : isUpdatePending
                             ? "Saving Changes..."
                             : "Loading Images..."
