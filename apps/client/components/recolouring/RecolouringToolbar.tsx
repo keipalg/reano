@@ -1,10 +1,5 @@
-import {
-    ActivityIndicator,
-    Pressable,
-    TouchableOpacity,
-    View,
-} from "react-native";
-import { ReanoIcon } from "@/components/common/icons/ReanoIcon";
+import { ActivityIndicator, View } from "react-native";
+import ActionIconButtonFilled from "@/components/common/button/ActionIconButtonFilled";
 import {
     TopBarControlsContainer,
     ToolbarRow,
@@ -47,58 +42,57 @@ export default function RecolouringToolbar({
 }: Props) {
     return (
         <TopBarControlsContainer>
-            <ToolbarRow label="Hide Menus" showLabel={showLabels} dim={dimButtons}>
-                <TouchableOpacity
-                    className="w-12 h-12 rounded-full bg-reano-neutral-30 items-center justify-center"
+            <ToolbarRow
+                label="Hide Menus"
+                showLabel={showLabels}
+                dim={dimButtons}
+            >
+                <ActionIconButtonFilled
+                    name={isPreviewMode ? "eye-close" : "eye-open"}
                     onPress={onTogglePreview}
-                >
-                    <ReanoIcon
-                        name={isPreviewMode ? "eye-close" : "eye-open"}
-                    />
-                </TouchableOpacity>
+                />
             </ToolbarRow>
             {!isPreviewMode && (
                 <>
-                    <ToolbarRow label="Save Image" showLabel={showLabels} dim={dimButtons || !onSave || isEnhancePending || saveActive}>
-                        <Pressable
-                            className="w-12 h-12 rounded-full bg-reano-neutral-30 items-center justify-center"
-                            onPress={onSave}
-                            disabled={
-                                isSavePending || isEnhancePending || !onSave || saveActive
-                            }
-                        >
-                            {({ pressed }) =>
-                                isSavePending ? (
-                                    <ActivityIndicator
-                                        size="small"
-                                        color="#fff"
-                                    />
-                                ) : (
-                                    <ReanoIcon
-                                        name={pressed || saveActive ? "save-active" : "save"}
-                                    />
-                                )
-                            }
-                        </Pressable>
+                    <ToolbarRow
+                        label="Save Image"
+                        showLabel={showLabels}
+                        dim={dimButtons || !onSave || saveActive}
+                    >
+                        {isSavePending ? (
+                            <View className="p-2 rounded-full bg-reano-neutral-30 items-center justify-center">
+                                <ActivityIndicator size="small" color="#fff" />
+                            </View>
+                        ) : (
+                            <ActionIconButtonFilled
+                                name="save"
+                                onPress={onSave}
+                                disabled={!onSave || saveActive}
+                            />
+                        )}
                     </ToolbarRow>
                     <ToolbarRow
                         label="Polish Image"
                         showLabel={showLabels}
-                        dim={(dimButtons && !polishActive) || !onPolish || polishDone}
+                        dim={
+                            (dimButtons && !polishActive) ||
+                            !onPolish ||
+                            polishDone
+                        }
                         labelRef={polishLabelRef}
                     >
-                        <TouchableOpacity
-                            ref={polishButtonRef}
-                            className="w-12 h-12 rounded-full bg-reano-neutral-30 items-center justify-center"
-                            onPress={onPolish}
-                            disabled={isEnhancePending || !onPolish || polishDone}
-                        >
-                            {isEnhancePending ? (
+                        {isEnhancePending ? (
+                            <View className="p-2 rounded-full bg-reano-neutral-30 items-center justify-center">
                                 <ActivityIndicator size="small" color="#fff" />
-                            ) : (
-                                <ReanoIcon name={polishDone ? "polish-active" : "polish"} />
-                            )}
-                        </TouchableOpacity>
+                            </View>
+                        ) : (
+                            <ActionIconButtonFilled
+                                ref={polishButtonRef}
+                                name="polish"
+                                onPress={onPolish}
+                                disabled={!onPolish || polishDone}
+                            />
+                        )}
                     </ToolbarRow>
                 </>
             )}
