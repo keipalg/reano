@@ -1,5 +1,5 @@
 import BackButton from "@/components/common/button/BackButton";
-import ActionIconButtonClean from "@/components/common/button/ActionIconButtonClean";
+import InfoIcon from "@/components/common/InfoIcon";
 import ColorPickerModal from "@/components/common/colorpicker/ColorPickerModal";
 import ConfirmationModal from "@/components/common/modal/ConfirmationModal";
 import SkiaProgressOverlay from "@/components/common/SkiaProgressOverlay";
@@ -16,7 +16,7 @@ import { useToastStore } from "@/store/toastStore";
 import GorhomBottomSheet from "@gorhom/bottom-sheet";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { View, useWindowDimensions } from "react-native";
+import { Pressable, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function ApplyScreen() {
@@ -204,19 +204,21 @@ export default function ApplyScreen() {
             )}
 
             {!isPreviewMode && (
-                <ActionIconButtonClean
-                    name="info"
+                <Pressable
                     onPress={() => {
                         setIsOnboarding(true);
                         showColorBarTip();
                     }}
+                    hitSlop={8}
                     style={{
                         position: "absolute",
                         left: 40,
                         top: top + 80,
                         zIndex: 10,
                     }}
-                />
+                >
+                    <InfoIcon />
+                </Pressable>
             )}
 
             {isCurrentSaved ? (
