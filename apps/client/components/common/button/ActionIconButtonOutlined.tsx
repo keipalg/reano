@@ -35,6 +35,8 @@ type Props = {
     iconSize?: number;
     disabled?: boolean;
     onPress?: () => void;
+    onPressIn?: () => void;
+    onPressOut?: () => void;
     hitSlop?: number;
     style?: StyleProp<ViewStyle>;
 };
@@ -50,6 +52,8 @@ const ActionIconButtonOutlined = forwardRef<View, Props>(
             iconSize = 24,
             disabled,
             onPress,
+            onPressIn,
+            onPressOut,
             hitSlop = 8,
             style,
         },
@@ -59,6 +63,8 @@ const ActionIconButtonOutlined = forwardRef<View, Props>(
             <Pressable
                 ref={ref}
                 onPress={onPress}
+                onPressIn={onPressIn}
+                onPressOut={onPressOut}
                 disabled={disabled}
                 hitSlop={hitSlop}
                 style={[styles.wrapper, style]}

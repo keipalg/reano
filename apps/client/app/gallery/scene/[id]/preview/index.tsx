@@ -416,7 +416,7 @@ const Preview = () => {
                 reanoIconPressed: "download-active",
                 onPress: handleDownload,
                 disabled: !hasDownload,
-                label: "Download",
+                label: "Save",
             },
             {
                 reanoIcon: isFavorite ? "heart-active" : "heart",

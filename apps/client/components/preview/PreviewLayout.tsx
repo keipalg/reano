@@ -66,6 +66,10 @@ const PreviewLayout = ({
 }: PreviewLayoutProps) => {
     const { top, bottom } = useSafeAreaInsets();
     const [isImageLoading, setIsImageLoading] = useState(false);
+    const [leftActionPressed, setLeftActionPressed] = useState(false);
+    const [centerAction0Pressed, setCenterAction0Pressed] = useState(false);
+    const [centerAction1Pressed, setCenterAction1Pressed] = useState(false);
+    const [rightActionPressed, setRightActionPressed] = useState(false);
     const pan = useRef(new Animated.Value(0)).current;
 
     const panResponder = useRef(
@@ -164,7 +168,7 @@ const PreviewLayout = ({
             {/* Bottom controls */}
             <Box
                 className="px-8 pt-4 border-t border-gray-200"
-                style={{ paddingBottom: bottom + 16 }}
+                style={{ paddingBottom: bottom }}
             >
                 <HStack className="items-end justify-between">
                     {/* Left slot */}
@@ -176,9 +180,19 @@ const PreviewLayout = ({
                                     namePressed={leftAction.reanoIconPressed}
                                     disabled={leftAction.disabled}
                                     onPress={leftAction.onPress}
+                                    onPressIn={() => setLeftActionPressed(true)}
+                                    onPressOut={() =>
+                                        setLeftActionPressed(false)
+                                    }
                                 />
                                 {leftAction.label && (
-                                    <Text style={styles.label}>
+                                    <Text
+                                        style={[
+                                            styles.label,
+                                            leftActionPressed &&
+                                                styles.centerLabelPressed,
+                                        ]}
+                                    >
                                         {leftAction.label}
                                     </Text>
                                 )}
@@ -188,7 +202,7 @@ const PreviewLayout = ({
 
                     {/* Center actions */}
                     {centerActions && (
-                        <VStack className="items-center" style={{ gap: 6 }}>
+                        <VStack style={{ gap: 6 }}>
                             {/* Cosmetic border box — wraps icons only */}
                             {centerActionsEnclosed ? (
                                 <HStack className="items-center px-6 py-3 rounded-xl gap-8 border-2 border-reano-neutral-100">
@@ -201,6 +215,12 @@ const PreviewLayout = ({
                                             }
                                             disabled={centerActions[0].disabled}
                                             onPress={centerActions[0].onPress}
+                                            onPressIn={() =>
+                                                setCenterAction0Pressed(true)
+                                            }
+                                            onPressOut={() =>
+                                                setCenterAction0Pressed(false)
+                                            }
                                         />
                                     )}
                                     {centerActions[1].reanoIcon && (
@@ -212,6 +232,12 @@ const PreviewLayout = ({
                                             }
                                             disabled={centerActions[1].disabled}
                                             onPress={centerActions[1].onPress}
+                                            onPressIn={() =>
+                                                setCenterAction1Pressed(true)
+                                            }
+                                            onPressOut={() =>
+                                                setCenterAction1Pressed(false)
+                                            }
                                         />
                                     )}
                                 </HStack>
@@ -226,6 +252,12 @@ const PreviewLayout = ({
                                             }
                                             disabled={centerActions[0].disabled}
                                             onPress={centerActions[0].onPress}
+                                            onPressIn={() =>
+                                                setCenterAction0Pressed(true)
+                                            }
+                                            onPressOut={() =>
+                                                setCenterAction0Pressed(false)
+                                            }
                                         />
                                     )}
                                     {centerActions[1].reanoIcon && (
@@ -237,6 +269,12 @@ const PreviewLayout = ({
                                             }
                                             disabled={centerActions[1].disabled}
                                             onPress={centerActions[1].onPress}
+                                            onPressIn={() =>
+                                                setCenterAction1Pressed(true)
+                                            }
+                                            onPressOut={() =>
+                                                setCenterAction1Pressed(false)
+                                            }
                                         />
                                     )}
                                 </HStack>
@@ -255,6 +293,9 @@ const PreviewLayout = ({
                                         style={[
                                             styles.label,
                                             styles.centerLabel,
+                                            { flex: 1 },
+                                            centerAction0Pressed &&
+                                                styles.centerLabelPressed,
                                         ]}
                                     >
                                         {centerActions[0].label ?? ""}
@@ -263,6 +304,9 @@ const PreviewLayout = ({
                                         style={[
                                             styles.label,
                                             styles.centerLabel,
+                                            { flex: 1 },
+                                            centerAction1Pressed &&
+                                                styles.centerLabelPressed,
                                         ]}
                                     >
                                         {centerActions[1].label ?? ""}
@@ -281,9 +325,21 @@ const PreviewLayout = ({
                                     namePressed={rightAction.reanoIconPressed}
                                     disabled={rightAction.disabled}
                                     onPress={rightAction.onPress}
+                                    onPressIn={() =>
+                                        setRightActionPressed(true)
+                                    }
+                                    onPressOut={() =>
+                                        setRightActionPressed(false)
+                                    }
                                 />
                                 {rightAction.label && (
-                                    <Text style={styles.label}>
+                                    <Text
+                                        style={[
+                                            styles.label,
+                                            rightActionPressed &&
+                                                styles.centerLabelPressed,
+                                        ]}
+                                    >
                                         {rightAction.label}
                                     </Text>
                                 )}
@@ -308,5 +364,8 @@ const styles = StyleSheet.create({
     },
     centerLabel: {
         textAlign: "center",
+    },
+    centerLabelPressed: {
+        color: reanoColors.main[100],
     },
 });

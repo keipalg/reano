@@ -264,7 +264,7 @@ const RecolourImagePreview = () => {
                         reanoIcon: "download",
                         reanoIconPressed: "download-active",
                         onPress: handleSave,
-                        label: "Download",
+                        label: "Save",
                     },
                     {
                         reanoIcon: isFavorite ? "heart-active" : "heart",
