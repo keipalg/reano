@@ -180,7 +180,7 @@ export default function SkiaProgressOverlay({
 
             {/* Fill bar: 0 → FILL_TARGET (simulated), holds, then → 100% on complete */}
             <View
-                className="bg-reano-neutral-20 rounded-sm mt-[14px] overflow-hidden"
+                className="bg-reano-neutral-20/20 rounded-sm mt-[14px] overflow-hidden"
                 style={{ width: BAR_W, height: 3 }}
             >
                 <Animated.View
