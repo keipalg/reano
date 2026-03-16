@@ -58,10 +58,16 @@ export default function GalleryRecolor() {
                     />
                 }
             >
-                <Box className="p-4" style={{ paddingTop: contentTop }}>
-                    <Heading className="text-2xl font-bold mb-2">
+                <Box className="px-8 p-4" style={{ paddingTop: contentTop }}>
+                    <Heading className="text-reano-h1">
                         Recoloured Images
                     </Heading>
+                    <Text
+                        className="text-reano-body-secondary-regular mb-6"
+                        style={{ fontFamily: "RethinkSans_500Medium" }}
+                    >
+                        Your saved recoloured room images.
+                    </Text>
                     {error && (
                         <Box className="bg-red-100 p-3 rounded-md mb-4">
                             <Text className="text-red-800 text-sm">
