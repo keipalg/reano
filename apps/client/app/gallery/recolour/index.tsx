@@ -51,13 +51,11 @@ export default function GalleryRecolor() {
                     />
                 }
             >
-                <Box className="px-8 p-4" style={{ paddingTop: contentTop }}>
+                <Box className="px-8 py-4" style={{ paddingTop: contentTop }}>
                     <Heading className="text-reano-h1">
                         Recoloured Images
                     </Heading>
-                    <Text
-                        className="text-reano-body-secondary-regular font-reano-medium mb-6"
-                    >
+                    <Text className="text-reano-body-secondary-regular font-reano-medium mb-6">
                         Your saved recoloured room images.
                     </Text>
                     {error && (

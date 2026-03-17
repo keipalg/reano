@@ -52,25 +52,13 @@ export default function RecolouringScreen() {
         const items: ThumbnailCardProps[] = [];
         const sources: GridSource[] = [];
 
-        recolouredImages.forEach(({ record, thumbnailUrl }, i) => {
-            items.push({
-                imageUrl: thumbnailUrl,
-                title:
-                    (record.area
-                        ? record.area.charAt(0).toUpperCase() +
-                          record.area.slice(1) +
-                          ": "
-                        : "") +
-                    (record.pantoneName ?? record.hexCode ?? "Recoloured"),
-            });
+        recolouredImages.forEach(({ thumbnailUrl }, i) => {
+            items.push({ imageUrl: thumbnailUrl });
             sources.push({ kind: "recoloured", index: i });
         });
 
         screenshots.forEach((ss, i) => {
-            items.push({
-                imageUrl: ss.url ?? undefined,
-                title: ss.sceneTitle ?? "Untitled Scene",
-            });
+            items.push({ imageUrl: ss.url ?? undefined });
             sources.push({ kind: "screenshot", index: i });
         });
 
@@ -173,10 +161,10 @@ export default function RecolouringScreen() {
                     edges={["top", "left", "right"]}
                     className="pt-6 pb-2"
                 >
-                    <Heading className="font-body text-reano-h1">
+                    <Heading className="text-reano-h1 font-heading">
                         Image Recolouring
                     </Heading>
-                    <Text className="font-body text-reano-h2 mt-4">
+                    <Text className="text-reano-h2 font-heading mt-4">
                         Gallery Images
                     </Text>
                 </SafeAreaView>

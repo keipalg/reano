@@ -49,7 +49,7 @@ export function ToolbarRow({
                     ref={labelRef}
                     className="bg-reano-neutral-30 rounded-full w-[98px] h-[23px] items-center justify-center"
                 >
-                    <Text className="text-reano-helper text-reano-neutral-100">
+                    <Text className="text-reano-helper font-reano-sans text-reano-neutral-100">
                         {label}
                     </Text>
                 </View>

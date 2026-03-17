@@ -95,8 +95,10 @@ export default function GalleryFavorites() {
                     />
                 }
             >
-                <Box className="px-8 p-4" style={{ paddingTop: contentTop }}>
-                    <Heading className="text-reano-h1 mb-6">Favourites</Heading>
+                <Box className="px-8 py-4" style={{ paddingTop: contentTop }}>
+                    <Heading className="text-reano-h1 font-heading mb-6">
+                        Favourites
+                    </Heading>
                     {isLoading ? (
                         <HStack className="justify-center py-8">
                             <ActivityIndicator size="large" />
