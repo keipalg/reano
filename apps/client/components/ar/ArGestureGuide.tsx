@@ -12,29 +12,24 @@ const imageRotate = require("@/assets/images/ar/gesture-guide/rotate.webp");
 
 type Step = {
     image: string;
-    imageAspectRatio: number;
     text: string;
 };
 
 const steps: Step[] = [
     {
         image: imageScanRoom,
-        imageAspectRatio: 4 / 3,
         text: "Move phone to scan room",
     },
     {
         image: imageTapToPlace,
-        imageAspectRatio: 1,
         text: "Tap to place furniture",
     },
     {
         image: imageDragToMove,
-        imageAspectRatio: 5 / 3,
         text: "Drag to move furniture",
     },
     {
         image: imageRotate,
-        imageAspectRatio: 1 / 1,
         text: "Pinch to rotate furniture",
     },
 ];
@@ -60,7 +55,7 @@ export const ArGestureGuide = ({
     };
 
     return (
-        <Box className="absolute inset-0 flex justify-between">
+        <Box className="absolute inset-0">
             {!hideContinueButton && (
                 <TouchableOpacity
                     className="absolute top-12 right-4"
@@ -71,20 +66,16 @@ export const ArGestureGuide = ({
                     </Text>
                 </TouchableOpacity>
             )}
-            <Box className="flex-1 flex-col items-center justify-center">
-                <Image
-                    source={step.image}
-                    style={{
-                        height: "40%",
-                        aspectRatio: step.imageAspectRatio,
-                    }}
-                />
-                <Text className="text-center text-xl font-medium">
-                    {step.text}
-                </Text>
+            <Box className="absolute inset-0 flex items-center justify-center">
+                <Box className="bg-reano-neutral-0/60 px-2 py-4 w-[80%] aspect-[4/3] rounded-2xl">
+                    <Image source={step.image} style={{ flex: 1 }} />
+                    <Text className="text-center text-xl font-medium">
+                        {step.text}
+                    </Text>
+                </Box>
             </Box>
             {!hideContinueButton && (
-                <Box className="px-8 pb-32">
+                <Box className="absolute bottom-0 left-0 right-0 px-8 pb-32">
                     <PrimaryButton onPress={handleContinue}>
                         Continue
                     </PrimaryButton>
