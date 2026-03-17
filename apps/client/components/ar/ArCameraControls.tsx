@@ -5,6 +5,7 @@ import * as FileSystem from "expo-file-system/legacy";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import * as Haptics from "expo-haptics";
 import Ionicons from "@expo/vector-icons/Ionicons";
+import { ReanoIcon } from "@/components/common/icons/ReanoIcon";
 import { Box } from "@/components/ui/box";
 import { useAuthStore } from "@/store/authStore";
 import { useRecolouringStore } from "@/store/recolouringStore";
@@ -36,9 +37,11 @@ type RecordingStopResult = {
     errorCode?: number;
 };
 
-export const ArCameraControls = forwardRef<ArCameraControlsRef, ArCameraControlsProps>(
-    ({ navigatorRef, scene, createSceneId, isVisible, onPreviewOpen }, ref) => {
-        const token = useAuthStore((state) => state.token);
+export const ArCameraControls = forwardRef<
+    ArCameraControlsRef,
+    ArCameraControlsProps
+>(({ navigatorRef, scene, createSceneId, isVisible, onPreviewOpen }, ref) => {
+    const token = useAuthStore((state) => state.token);
     const userId = useAuthStore((state) => state.user?.id);
     const setImageUri = useRecolouringStore((state) => state.setImageUri);
     const setImageMimeType = useRecolouringStore(
@@ -311,7 +314,7 @@ export const ArCameraControls = forwardRef<ArCameraControlsRef, ArCameraControls
                 </Box>
             ) : (
                 <TouchableOpacity
-                    className="absolute bottom-28 self-center justify-center items-center w-16 h-16 rounded-full bg-black/40"
+                    className="absolute bottom-32 self-center justify-center items-center w-16 h-16 rounded-full bg-reano-neutral-20/20 border-2 border-reano-neutral-100"
                     onPress={
                         isRecording
                             ? handleStopVideoRecording
@@ -320,9 +323,9 @@ export const ArCameraControls = forwardRef<ArCameraControlsRef, ArCameraControls
                     onLongPress={handleStartVideoRecording}
                 >
                     {isRecording ? (
-                        <Ionicons name="stop" size={32} color="red" />
+                        <Ionicons name="stop" size={28} color="red" />
                     ) : (
-                        <Ionicons name="camera" size={32} color="white" />
+                        <ReanoIcon name="camera" size={28} />
                     )}
                 </TouchableOpacity>
             )}
