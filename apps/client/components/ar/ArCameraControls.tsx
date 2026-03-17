@@ -56,6 +56,7 @@ export const ArCameraControls = forwardRef<ArCameraControlsRef, ArCameraControls
     );
     const [isVideoPreview, setIsVideoPreview] = useState(false);
     const [isUploading, setIsUploading] = useState(false);
+    const [isSaved, setIsSaved] = useState(false);
     const [previewSheetHeight, setPreviewSheetHeight] = useState(0);
     const previewSheetRef = useRef<BottomSheet>(null);
 
@@ -118,6 +119,7 @@ export const ArCameraControls = forwardRef<ArCameraControlsRef, ArCameraControls
         setCapturedFilename("");
         setCapturedVideoUri(null);
         setIsVideoPreview(false);
+        setIsSaved(false);
         onPreviewOpen?.(false);
     };
 
@@ -195,7 +197,7 @@ export const ArCameraControls = forwardRef<ArCameraControlsRef, ArCameraControls
 
                 console.log("Screenshot saved and uploaded successfully");
 
-                resetPreview();
+                setIsSaved(true);
             } catch (error) {
                 console.error("Error uploading screenshot:", error);
             } finally {
@@ -328,6 +330,7 @@ export const ArCameraControls = forwardRef<ArCameraControlsRef, ArCameraControls
             <ArScreenshotBottomSheet
                 previewSheetRef={previewSheetRef}
                 isUploading={isUploading}
+                isSaved={isSaved}
                 handleRecolourRoom={handleRecolourRoom}
                 handleRetakePhoto={handleRetakePhoto}
                 handleSaveToGallery={handleSaveToGallery}

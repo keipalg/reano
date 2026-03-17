@@ -309,7 +309,7 @@ export default function ARScreen() {
                             onVariantSelect={handleARVariantSelect}
                             onClose={handleObjectSelectedClose}
                         />
-                        {!isFurnitureSheetOpen && (
+                        {!isFurnitureSheetOpen && !isPreviewOpen && (
                             <ArToolBar
                                 onSaveScene={handleSaveScene}
                                 onReset={handleReset}
