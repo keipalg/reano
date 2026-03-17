@@ -252,6 +252,11 @@ export default function ARScreen() {
         setIsPlaneDetected(detected);
     }, []);
 
+    const handleEmptySpaceClick = useCallback(() => {
+        setSelectedARItem(null);
+        objectSelectedSheetRef.current?.close();
+    }, []);
+
     return (
         <Box className="flex-1 bg-gray-100 relative">
             <Box className="flex-1 bg-black relative">
@@ -260,6 +265,7 @@ export default function ARScreen() {
                         ref={navigatorRef}
                         onModelClick={handleModelClick}
                         onPlaneDetected={handlePlaneDetected}
+                        onEmptySpaceClick={handleEmptySpaceClick}
                     />
                 ) : (
                     <Box className="flex-1 justify-center items-center">

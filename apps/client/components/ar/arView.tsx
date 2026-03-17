@@ -15,9 +15,14 @@ interface LoadedModel {
 type ARAreaProps = {
     onModelClick: (skuId: string) => void;
     onPlaneDetected?: (detected: boolean) => void;
+    onEmptySpaceClick?: () => void;
 };
 
-const ARArea = ({ onModelClick, onPlaneDetected }: ARAreaProps) => {
+const ARArea = ({
+    onModelClick,
+    onPlaneDetected,
+    onEmptySpaceClick,
+}: ARAreaProps) => {
     const {
         ViroARScene,
         ViroAmbientLight,
@@ -247,6 +252,10 @@ const ARArea = ({ onModelClick, onPlaneDetected }: ARAreaProps) => {
         }
     };
 
+    const handleEmptySpaceClick = () => {
+        onEmptySpaceClick?.();
+    };
+
     return (
         <ViroARScene
             onAmbientLightUpdate={(update: typeof ViroAmbientLightInfo) => {
@@ -256,6 +265,9 @@ const ARArea = ({ onModelClick, onPlaneDetected }: ARAreaProps) => {
             onAnchorFound={() => {}}
             onAnchorRemoved={() => {}}
             anchorDetectionTypes="PlanesHorizontal"
+            onClick={() => {
+                handleEmptySpaceClick();
+            }}
         >
             <ViroAmbientLight
                 color={ambientLightColor}
@@ -320,7 +332,6 @@ const ARArea = ({ onModelClick, onPlaneDetected }: ARAreaProps) => {
                                 );
                             }}
                             onClick={() => {
-                                console.log("Model clicked");
                                 onModelClick(item.skuId);
                             }}
                         />
@@ -341,10 +352,14 @@ const ARArea = ({ onModelClick, onPlaneDetected }: ARAreaProps) => {
 type ARViewProps = {
     onModelClick: (skuId: string) => void;
     onPlaneDetected?: (detected: boolean) => void;
+    onEmptySpaceClick?: () => void;
 };
 
 const ARView = forwardRef(
-    ({ onModelClick, onPlaneDetected }: ARViewProps, ref) => {
+    (
+        { onModelClick, onPlaneDetected, onEmptySpaceClick }: ARViewProps,
+        ref,
+    ) => {
         const { ViroARSceneNavigator } = require("@reactvision/react-viro");
 
         return (
@@ -355,6 +370,7 @@ const ARView = forwardRef(
                         <ARArea
                             onModelClick={onModelClick}
                             onPlaneDetected={onPlaneDetected}
+                            onEmptySpaceClick={onEmptySpaceClick}
                         />
                     ),
                 }}
