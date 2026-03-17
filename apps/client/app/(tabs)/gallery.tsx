@@ -95,8 +95,7 @@ export default function Gallery() {
     return (
         <SafeAreaView className="flex-1 py-4 px-8 gap-4 bg-white">
             <Heading
-                className="text-reano-h1"
-                style={{ fontFamily: "RethinkSans_700Bold" }}
+                className="text-reano-h1 font-heading"
             >
                 Gallery
             </Heading>
@@ -108,8 +107,7 @@ export default function Gallery() {
                             style={{ opacity: pressed ? 0.5 : 1 }}
                         >
                             <Heading
-                                className="text-reano-h2"
-                                style={{ fontFamily: "RethinkSans_700Bold" }}
+                                className="text-reano-h2 font-heading"
                             >
                                 Scenes
                             </Heading>
@@ -119,8 +117,7 @@ export default function Gallery() {
                 </Pressable>
                 {scenesLoading ? null : scenes.length === 0 ? (
                     <Text
-                        className="text-gray-500 py-4"
-                        style={{ fontFamily: "RethinkSans_400Regular" }}
+                        className="text-gray-500 font-body py-4"
                     >
                         No scenes yet
                     </Text>
@@ -139,8 +136,7 @@ export default function Gallery() {
                             style={{ opacity: pressed ? 0.5 : 1 }}
                         >
                             <Heading
-                                className="text-reano-h2"
-                                style={{ fontFamily: "RethinkSans_700Bold" }}
+                                className="text-reano-h2 font-heading"
                             >
                                 Recoloured Images
                             </Heading>
@@ -150,8 +146,7 @@ export default function Gallery() {
                 </Pressable>
                 {recolouredLoading ? null : recolouredImages.length === 0 ? (
                     <Text
-                        className="text-gray-500 py-4"
-                        style={{ fontFamily: "RethinkSans_400Regular" }}
+                        className="text-gray-500 font-body py-4"
                     >
                         No recoloured images yet
                     </Text>
@@ -170,8 +165,7 @@ export default function Gallery() {
                             style={{ opacity: pressed ? 0.5 : 1 }}
                         >
                             <Heading
-                                className="text-reano-h2"
-                                style={{ fontFamily: "RethinkSans_700Bold" }}
+                                className="text-reano-h2 font-heading"
                             >
                                 Favourites
                             </Heading>
@@ -181,8 +175,7 @@ export default function Gallery() {
                 </Pressable>
                 {favoriteItems.length === 0 ? (
                     <Text
-                        className="text-gray-500 py-4"
-                        style={{ fontFamily: "RethinkSans_400Regular" }}
+                        className="text-gray-500 font-body py-4"
                     >
                         No favorites yet
                     </Text>

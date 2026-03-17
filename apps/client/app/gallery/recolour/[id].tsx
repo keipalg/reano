@@ -214,8 +214,7 @@ const RecolourImagePreview = () => {
             />
             <View className="justify-center">
                 <Text
-                    className="text-reano-body-secondary-regular color-reano-neutral-100"
-                    style={{ fontFamily: "RethinkSans_500Medium" }}
+                    className="text-reano-body-secondary-regular font-reano-medium color-reano-neutral-100"
                 >
                     Sherwin-Williams
                 </Text>
@@ -228,8 +227,7 @@ const RecolourImagePreview = () => {
                     </Text>
                 )}
                 <Text
-                    className="text-reano-body-secondary-regular color-reano-neutral-100"
-                    style={{ fontFamily: "RethinkSans_500Medium" }}
+                    className="text-reano-body-secondary-regular font-reano-medium color-reano-neutral-100"
                 >
                     {currentItem.record.pantoneName}
                 </Text>

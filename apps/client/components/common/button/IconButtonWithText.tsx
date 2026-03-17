@@ -38,7 +38,7 @@ export default function IconButtonWithText({
                 {icon}
             </View>
             {text && (
-                <Text className={`text-${textSize} font-semibold mr-auto`}>
+                <Text className={`text-${textSize} font-reano-semibold mr-auto`}>
                     {text}
                 </Text>
             )}

@@ -225,16 +225,18 @@ module.exports = {
                 },
             },
             fontFamily: {
-                heading: undefined,
-                body: ["Rethink Sans", "sans-serif"],
+                heading: ["RethinkSans_700Bold"],
+                body: ["RethinkSans_400Regular"],
                 mono: undefined,
                 jakarta: ["var(--font-plus-jakarta-sans)"],
                 roboto: ["var(--font-roboto)"],
                 code: ["var(--font-source-code-pro)"],
                 inter: ["var(--font-inter)"],
                 "space-mono": ["var(--font-space-mono)"],
-                // Reano UI Kit font
-                "reano-sans": ["Rethink Sans", "sans-serif"],
+                // Reano UI Kit fonts
+                "reano-sans": ["RethinkSans_400Regular"],
+                "reano-medium": ["RethinkSans_500Medium"],
+                "reano-semibold": ["RethinkSans_600SemiBold"],
             },
             fontWeight: {
                 extrablack: "950",

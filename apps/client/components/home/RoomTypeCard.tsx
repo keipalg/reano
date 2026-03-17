@@ -44,8 +44,7 @@ export default function RoomTypeCard({
                 )}
             </View>
             <Text
-                className="text-center text-reano-body-secondary-regular text-reano-neutral-100"
-                style={{ fontFamily: "RethinkSans_400Regular" }}
+                className="text-center text-reano-body-secondary-regular font-body text-reano-neutral-100"
             >
                 {name}
             </Text>

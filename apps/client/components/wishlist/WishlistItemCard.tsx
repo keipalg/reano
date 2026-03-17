@@ -65,8 +65,7 @@ export default function WishlistItemCard({
                         <View className="gap-1">
                             {item.skuName ? (
                                 <Text
-                                    className="text-reano-body-secondary-regular"
-                                    style={{ fontFamily: "RethinkSans_400Regular" }}
+                                    className="text-reano-body-secondary-regular font-body"
                                     numberOfLines={2}
                                 >
                                     {item.skuName}
@@ -103,8 +102,7 @@ export default function WishlistItemCard({
                         </View>
                         {price ? (
                             <Text
-                                className="text-reano-body-primary text-reano-neutral-100"
-                                style={{ fontFamily: "RethinkSans_500Medium" }}
+                                className="text-reano-body-primary font-reano-medium text-reano-neutral-100"
                             >
                                 {price}
                             </Text>

@@ -50,7 +50,7 @@ const ConfirmationModal = ({
             <ModalBackdrop />
             <ModalContent className="rounded-xl p-7">
                 <ModalHeader>
-                    <Heading className="font-body text-reano-h2 text-center w-full leading-6 tracking-[0.1px]">
+                    <Heading className="font-heading text-reano-h2 text-center w-full leading-6 tracking-[0.1px]">
                         {title}
                     </Heading>
                 </ModalHeader>

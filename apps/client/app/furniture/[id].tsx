@@ -22,9 +22,13 @@ export default function FurnitureDetailScreen() {
         item?.sku.id ?? "",
     );
     const addFurniture = useARFurnitureStore((state) => state.addFurniture);
-    const removeFurniture = useARFurnitureStore((state) => state.removeFurniture);
+    const removeFurniture = useARFurnitureStore(
+        (state) => state.removeFurniture,
+    );
     const placedItems = useARFurnitureStore((state) => state.placedItems);
-    const setFurnitureSheetOpen = useARFurnitureStore((state) => state.setFurnitureSheetOpen);
+    const setFurnitureSheetOpen = useARFurnitureStore(
+        (state) => state.setFurnitureSheetOpen,
+    );
 
     const isInAR = placedItems.some((p) => p.skuId === item?.sku.id);
 

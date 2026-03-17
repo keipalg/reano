@@ -93,10 +93,10 @@ const RoomTypeBottomSheet = ({
                 }}
             >
                 <View className="p-6 flex-col gap-3">
-                    <Text className="text-2xl font-bold text-center">
+                    <Text className="text-2xl font-heading text-center">
                         Select Room Type
                     </Text>
-                    <Text className="font-semibold">Tag by room or space</Text>
+                    <Text className="font-reano-semibold">Tag by room or space</Text>
                     <View className="flex-row flex-wrap gap-3">
                         {
                             roomTypeIds.length > 0

@@ -36,16 +36,14 @@ export default function FeatureCard({
                 <VStack space="xs">
                     {description && (
                         <Text
-                            className="text-reano-body-primary text-reano-neutral-100"
-                            style={{ fontFamily: "RethinkSans_500Medium" }}
+                            className="text-reano-body-primary font-reano-medium text-reano-neutral-100"
                         >
                             {description}
                         </Text>
                     )}
                     {subtext && (
                         <Text
-                            className="text-reano-body-tertiary text-reano-neutral-100"
-                            style={{ fontFamily: "RethinkSans_400Regular" }}
+                            className="text-reano-body-tertiary font-body text-reano-neutral-100"
                         >
                             {subtext}
                         </Text>

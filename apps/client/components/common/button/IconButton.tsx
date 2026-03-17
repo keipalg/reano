@@ -40,7 +40,7 @@ const IconButton = forwardRef<View, IconButtonProps>(({
             <View className={`border-2 rounded-full p-2 ${active ? `border-reano-main-100 ${activeClassName}` : ""}`}>
                 <ReanoIcon name={iconName} size={size} />
             </View>
-            <Text className={`text-sm font-bold ${active ? "text-reano-main-100" : ""}`}>{text}</Text>
+            <Text className={`text-sm font-heading ${active ? "text-reano-main-100" : ""}`}>{text}</Text>
         </Pressable>
     );
 });

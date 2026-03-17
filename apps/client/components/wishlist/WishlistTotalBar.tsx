@@ -15,14 +15,12 @@ export default function WishlistTotalBar({ items }: Props) {
     return (
         <View className="mx-4 border-t-2 border-black bg-white py-5 flex-row justify-between items-center">
             <Text
-                className="text-reano-body-primary text-reano-neutral-100"
-                style={{ fontFamily: "RethinkSans_500Medium" }}
+                className="text-reano-body-primary font-reano-medium text-reano-neutral-100"
             >
                 Total Estimated Cost
             </Text>
             <Text
-                className="text-reano-body-primary  text-reano-neutral-100"
-                style={{ fontFamily: "RethinkSans_600SemiBold" }}
+                className="text-reano-body-primary font-reano-semibold text-reano-neutral-100"
             >
                 C$
                 {total.toLocaleString("en-CA", {

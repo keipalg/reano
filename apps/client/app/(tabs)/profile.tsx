@@ -328,8 +328,7 @@ export default function Profile() {
                     {/* Username */}
                     <View className="px-6 mb-6">
                         <Text
-                            className="text-reano-h1 font-bold text-reano-neutral-100"
-                            style={{ fontFamily: "RethinkSans_700Bold" }}
+                            className="text-reano-h1 font-heading text-reano-neutral-100"
                         >
                             {user?.name}
                         </Text>
