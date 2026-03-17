@@ -31,19 +31,21 @@ type Props = {
     size?: number;
     iconSize?: number;
     onPress?: () => void;
+    disabled?: boolean;
     hitSlop?: number;
     style?: StyleProp<ViewStyle>;
 };
 
 const ActionIconButtonFilled = forwardRef<View, Props>(
     function ActionIconButtonFilled(
-        { name, namePressed, size, iconSize = 24, onPress, hitSlop = 8, style },
+        { name, namePressed, size, iconSize = 24, onPress, disabled, hitSlop = 8, style },
         ref,
     ) {
         return (
             <Pressable
                 ref={ref}
                 onPress={onPress}
+                disabled={disabled}
                 hitSlop={hitSlop}
                 style={style}
             >
