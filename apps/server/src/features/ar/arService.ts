@@ -166,8 +166,8 @@ export class ArService {
      */
     async getVideosBySceneId(sceneId: string) {
         const screenshots = await db.query.screenshotTable.findMany({
-            where: (table, { eq, like }) =>
-                eq(table.sceneId, sceneId) && like(table.type, "video/%"),
+            where: (table, { and, eq, like }) =>
+                and(eq(table.sceneId, sceneId), like(table.type, "video/%")),
             orderBy: (table, { desc }) => desc(table.createdAt),
         });
 
