@@ -367,9 +367,7 @@ export default function FilterContent({ onClose }: { onClose: () => void }) {
                                         }
                                         variant="gray"
                                     />
-                                    <Text size="sm" className="text-gray-500">
-                                        Select all
-                                    </Text>
+                                    <Text size="sm">All</Text>
                                 </Pressable>
 
                                 {options?.brands.map((brand) => (
