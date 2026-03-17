@@ -56,8 +56,7 @@ export default function GalleryRecolor() {
                         Recoloured Images
                     </Heading>
                     <Text
-                        className="text-reano-body-secondary-regular mb-6"
-                        style={{ fontFamily: "RethinkSans_500Medium" }}
+                        className="text-reano-body-secondary-regular font-reano-medium mb-6"
                     >
                         Your saved recoloured room images.
                     </Text>

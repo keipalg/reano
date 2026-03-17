@@ -47,7 +47,7 @@ const StyleBoardTopTab = ({ state, navigation }: MaterialTopTabBarProps) => {
                                 onPress={() => navigation.navigate(route.name)}
                                 className={`flex-1 rounded-full px-3 py-3 ${isFocused ? "text-reano-main-100" : "text-reano-neutral-100"}`}
                             >
-                                <Text className={`text-center text-lg font-bold ${isFocused ? "text-reano-main-100" : "text-reano-neutral-100"}`}>
+                                <Text className={`text-center text-lg font-heading ${isFocused ? "text-reano-main-100" : "text-reano-neutral-100"}`}>
                                     {route.name}
                                 </Text>
                             </TouchableOpacity>

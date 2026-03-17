@@ -50,7 +50,7 @@ const StyleBoardCardList = ({ styleBoards, isPending, error, showAddNewButton = 
     if (error) {
         return (
             <View className="flex-1 justify-center items-center bg-white">
-                <Text className="text-red-500 font-bold text-2xl">Failed to load Vision Boards</Text>
+                <Text className="text-red-500 font-heading text-2xl">Failed to load Vision Boards</Text>
             </View>);
     }
 
@@ -60,7 +60,7 @@ const StyleBoardCardList = ({ styleBoards, isPending, error, showAddNewButton = 
 
     return (
         <ScrollView className="bg-white">
-            <Text className="px-4 text-2xl font-bold mb-2 mt-5">{title}</Text>
+            <Text className="px-4 text-2xl font-heading mb-2 mt-5">{title}</Text>
             <Text className="px-4 text-gray-500 mb-2">{subTitle}</Text>
             <Grid _extra={{ className: 'grid-cols-2' }} gap={0} padding={0}>
                 {gridEntries.map((entry) => {
@@ -76,8 +76,8 @@ const StyleBoardCardList = ({ styleBoards, isPending, error, showAddNewButton = 
                                     <Card className="rounded-lg bg-transparent">
                                         <View className="w-full h-48 flex items-center justify-center border-2 border-reano-main-100 border-dashed rounded-lg">
                                             <AntDesign name="plus" size={32} color="#cc5d28" />
-                                            <Text className="font-semibold text-lg text-reano-main-100 mt-2 text-center">Create</Text>
-                                            <Text className="font-semibold text-lg text-reano-main-100 text-center">Style Board</Text>
+                                            <Text className="text-lg font-reano-semibold text-reano-main-100 mt-2 text-center">Create</Text>
+                                            <Text className="text-lg font-reano-semibold text-reano-main-100 text-center">Style Board</Text>
                                         </View>
                                     </Card>
                                 </TouchableOpacity>
@@ -119,7 +119,7 @@ const StyleBoardCardList = ({ styleBoards, isPending, error, showAddNewButton = 
                                             </View>
                                         )
                                     }
-                                    <Text className="text-center capitalize font-bold">{item.title}</Text>
+                                    <Text className="text-center font-heading capitalize">{item.title}</Text>
                                 </Card>
                             </TouchableOpacity>
                         </GridItem>

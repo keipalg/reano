@@ -161,7 +161,7 @@ const styles = StyleSheet.create({
     },
     sectionTitle: {
         fontSize: 13,
-        fontWeight: "600",
+        fontFamily: "RethinkSans_600SemiBold",
         color: "#6b7280",
         marginTop: 8,
         letterSpacing: 0.5,
@@ -185,7 +185,7 @@ const styles = StyleSheet.create({
     },
     boardTitle: {
         fontSize: 15,
-        fontWeight: "500",
+        fontFamily: "RethinkSans_500Medium",
         color: "#111827",
     },
     emptyText: {

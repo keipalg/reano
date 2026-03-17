@@ -138,12 +138,12 @@ export default function FurnitureCard({
                     {category}
                 </Text>
                 <View style={{ flexDirection: "row", alignItems: "center" }}>
-                    <Text className="text-reano-body-primary" style={{ flex: 1 }} numberOfLines={1}>
+                    <Text className="font-reano-medium text-reano-body-primary" style={{ flex: 1 }} numberOfLines={1}>
                         {name}
                     </Text>
                     <ReanoIcon name="right" size={20} />
                 </View>
-                <Text size="sm">{price}</Text>
+                <Text size="sm" className="font-reano-medium">{price}</Text>
             </Pressable>
         </View>
     );

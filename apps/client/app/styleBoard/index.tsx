@@ -782,10 +782,10 @@ const StyleBoardEditorScreen = () => {
                                         </Pressable>
                                     </View>
                                     <View className="flex-row justify-center gap-3">
-                                        <Text className="font-bold text-sm text-center">
+                                        <Text className="text-sm text-center font-heading">
                                             Undo
                                         </Text>
-                                        <Text className="font-bold text-sm text-center">
+                                        <Text className="text-sm text-center font-heading">
                                             Revert
                                         </Text>
                                     </View>

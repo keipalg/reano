@@ -29,7 +29,9 @@ export default function AccordionRow({
                 className="flex-row items-center justify-between"
             >
                 <View className="flex-row items-center gap-2">
-                    <Text bold size="md">{label}</Text>
+                    <Text size="md" className="font-reano-medium">
+                        {label}
+                    </Text>
                     {count !== undefined && count > 0 && (
                         <View
                             className="bg-gray-900 rounded-full items-center justify-center"
@@ -37,17 +39,18 @@ export default function AccordionRow({
                         >
                             <Text
                                 className="text-white font-bold"
-                                style={{ fontSize: 9, lineHeight: 16, textAlign: "center" }}
+                                style={{
+                                    fontSize: 9,
+                                    lineHeight: 16,
+                                    textAlign: "center",
+                                }}
                             >
                                 {count}
                             </Text>
                         </View>
                     )}
                 </View>
-                <ReanoIcon
-                    name={open ? "minus" : "plus"}
-                    size={20}
-                />
+                <ReanoIcon name={open ? "minus" : "plus"} size={20} />
             </Pressable>
             {open ? children : null}
         </View>

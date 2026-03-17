@@ -149,10 +149,13 @@ export default function FurnitureDetailLayout({
                         {category}
                     </Text>
                     <View className="flex-row items-start justify-between mt-1">
-                        <Text bold size="lg" className="flex-1 pr-4">
+                        <Text
+                            size="lg"
+                            className="font-reano-medium flex-1 pr-4"
+                        >
                             {name}
                         </Text>
-                        <Text bold size="lg">
+                        <Text size="lg" className="font-reano-medium">
                             {price}
                         </Text>
                     </View>
@@ -220,7 +223,10 @@ export default function FurnitureDetailLayout({
                     {/* Colour swatches */}
                     {showColourSection ? (
                         <View className="mt-5">
-                            <Text size="sm" className="text-black mb-2">
+                            <Text
+                                size="sm"
+                                className="font-reano-medium text-black mb-2"
+                            >
                                 Colour
                             </Text>
                             <View className="flex-row gap-3">

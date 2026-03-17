@@ -144,7 +144,7 @@ const StyleBoardDetailBottomSheet = ({
                             {
                                 <>
                                     <View className="flex-row flex-wrap gap-3 mb-5">
-                                        <Text className="text-lg font-bold">
+                                        <Text className="text-lg font-heading">
                                             Change & Select Room Type
                                         </Text>
                                         {roomTypes?.map((roomType) => (
@@ -203,7 +203,7 @@ const StyleBoardDetailBottomSheet = ({
                         </>
                     ) : (
                         <>
-                            <Text className="text-xl font-bold text-center mb-2">{!currentSelectedRoomType ? "Board Styles" : "Decor Styles"}</Text>
+                            <Text className="text-xl font-heading text-center mb-2">{!currentSelectedRoomType ? "Board Styles" : "Decor Styles"}</Text>
                             <IconButtonWithText
                                 text="Edit Board"
                                 icon={

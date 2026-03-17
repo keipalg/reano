@@ -72,7 +72,7 @@ const StyleBoardNewBottomSheet = () => {
                 }}
             >
                 <View className="py-8">
-                    <Text className='text-2xl font-bold mb-5 px-8'>Create New Style Board</Text>
+                    <Text className='text-2xl font-heading mb-5 px-8'>Create New Style Board</Text>
                     {
                         isLoading ? (
                             <View className="flex-1 justify-center items-center">
@@ -87,7 +87,7 @@ const StyleBoardNewBottomSheet = () => {
                                 {
                                     !currentSelectedRoomType && (
                                         <View className='flex-row flex-wrap gap-3 mb-5'>
-                                            <Text className="mb-2 w-full font-semibold">Select Room Types</Text>
+                                            <Text className="mb-2 w-full font-reano-semibold">Select Room Types</Text>
                                             {
                                                 roomTypes.map((roomType) => (
                                                     <LabeledCheckBox
@@ -110,7 +110,7 @@ const StyleBoardNewBottomSheet = () => {
                                     )
                                 }
                                 <View>
-                                    <Text className="mb-2 w-full font-semibold">Add Images</Text>
+                                    <Text className="mb-2 w-full font-reano-semibold">Add Images</Text>
                                     <Grid className="gap-4" _extra={{ className: 'grid-cols-3 aspect-square' }}>
                                         <GridItem _extra={{ className: 'col-span-1' }}>
                                             <Pressable

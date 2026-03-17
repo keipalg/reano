@@ -119,7 +119,7 @@ const StyleBoardGenerateBottomSheet = forwardRef<GorhomBottomSheet, StyleBoardGe
                     visible={confirmAction}>
                     <View className="absolute right-0 left-0 bottom-8 flex justify-center items-center px-10">
                         <View className='bg-white border-2 rounded-2xl shadow py-5 px-5 flex-col items-center gap-3'>
-                            <Text className='font-bold text-xl capitalize'>Regenerate {generateType == "title" ? "Style Name" : generateType}?</Text>
+                            <Text className='text-xl font-heading capitalize'>Regenerate {generateType == "title" ? "Style Name" : generateType}?</Text>
                             <View className='flex-row gap-10 justify-center'>
                                 <Pressable
                                     className='flex-col items-center gap-1'
@@ -181,7 +181,7 @@ const StyleBoardGenerateBottomSheet = forwardRef<GorhomBottomSheet, StyleBoardGe
                 >
 
                     <View className="p-10 flex-col justify-start gap-3 flex-1" ref={targetRef}>
-                        <Text className="text-center text-xl font-bold mb-3">Fill Your Board with AI</Text>
+                        <Text className="text-center text-xl font-heading mb-3">Fill Your Board with AI</Text>
                         <IconButtonWithText
                             text="Suggest Style Board Name"
                             textSize='base'

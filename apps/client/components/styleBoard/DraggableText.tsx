@@ -267,7 +267,7 @@ const DraggableText = ({ keyword, containerWidth, containerHeight }: DraggableTe
 
 const styles = StyleSheet.create({
     text: {
-        fontWeight: 'bold',
+        fontFamily: 'RethinkSans_700Bold',
         color: '#333',
         backgroundColor: 'white',
         padding: 8,

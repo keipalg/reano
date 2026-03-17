@@ -83,8 +83,7 @@ export default function Index() {
                 {/* Room grid — spotlight target */}
                 <View ref={roomGridRef} collapsable={false} className="mb-8">
                     <Heading
-                        className="mb-3 text-reano-h2 text-reano-neutral-100"
-                        style={{ fontFamily: "RethinkSans_700Bold" }}
+                        className="mb-3 text-reano-h2 text-reano-neutral-100 font-heading"
                     >
                         Start by selecting your room
                     </Heading>
@@ -99,8 +98,7 @@ export default function Index() {
                 >
                     <HStack space="xs" className="items-center mb-1">
                         <Heading
-                            className="text-reano-h2 text-reano-neutral-100"
-                            style={{ fontFamily: "RethinkSans_700Bold" }}
+                            className="text-reano-h2 text-reano-neutral-100 font-heading"
                         >
                             Recolour your space
                         </Heading>
