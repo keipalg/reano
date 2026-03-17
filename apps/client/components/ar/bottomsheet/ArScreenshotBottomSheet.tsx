@@ -1,6 +1,6 @@
 import IconButtonWithText from "@/components/common/button/IconButtonWithText";
+import { ReanoIcon } from "@/components/common/icons/ReanoIcon";
 import { Box } from "@/components/ui/box";
-import { Ionicons } from "@expo/vector-icons";
 import BottomSheet, { BottomSheetView } from "@gorhom/bottom-sheet";
 import { RefObject } from "react";
 import { Text } from "react-native";
@@ -8,6 +8,7 @@ import { Text } from "react-native";
 type ArScreenshotBottomSheetProps = {
     previewSheetRef: RefObject<BottomSheet | null>;
     isUploading: boolean;
+    isSaved?: boolean;
     handleRecolourRoom: () => void;
     handleRetakePhoto: () => void;
     handleSaveToGallery: () => void;
@@ -19,6 +20,7 @@ type ArScreenshotBottomSheetProps = {
 export const ArScreenshotBottomSheet = ({
     previewSheetRef,
     isUploading,
+    isSaved = false,
     handleRecolourRoom,
     handleRetakePhoto,
     handleSaveToGallery,
@@ -65,13 +67,7 @@ export const ArScreenshotBottomSheet = ({
                     {!isVideoPreview && (
                         <IconButtonWithText
                             text="Recolour Your Room"
-                            icon={
-                                <Ionicons
-                                    name="color-palette-outline"
-                                    size={24}
-                                    color="#374151"
-                                />
-                            }
+                            icon={<ReanoIcon name="recolour" size={24} />}
                             onPress={handleRecolourRoom}
                             disabled={isUploading}
                             isArrow={false}
@@ -81,13 +77,7 @@ export const ArScreenshotBottomSheet = ({
                     {/* Retake Button */}
                     <IconButtonWithText
                         text={isVideoPreview ? "Retake Video" : "Retake Photo"}
-                        icon={
-                            <Ionicons
-                                name="camera-outline"
-                                size={24}
-                                color="#374151"
-                            />
-                        }
+                        icon={<ReanoIcon name="takephoto" size={24} />}
                         onPress={handleRetakePhoto}
                         disabled={isUploading}
                         isArrow={false}
@@ -96,19 +86,21 @@ export const ArScreenshotBottomSheet = ({
                     {/* Save Button */}
                     <IconButtonWithText
                         text={
-                            isUploading
+                            isSaved
+                                ? "Saved"
+                                : isUploading
                                 ? "Saving..."
                                 : "Save to your App Gallery"
                         }
                         icon={
-                            <Ionicons
-                                name="images-outline"
-                                size={24}
-                                color="#374151"
-                            />
+                            isSaved ? (
+                                <ReanoIcon name="check" size={24} />
+                            ) : (
+                                <ReanoIcon name="gallery-lined" size={24} />
+                            )
                         }
                         onPress={handleSaveToGallery}
-                        disabled={isUploading}
+                        disabled={isUploading || isSaved}
                         isArrow={false}
                     />
                 </Box>
