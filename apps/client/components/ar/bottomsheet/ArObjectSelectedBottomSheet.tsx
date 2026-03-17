@@ -9,6 +9,7 @@ import ColorSwatch from "@/components/furnitureDetail/ColorSwatch";
 import type { FurnitureItem } from "@/components/furnitureList/types";
 import { Text } from "@/components/ui/text";
 import { useFurnitureWishlist } from "@/hooks/wishlist/useFurnitureWishlist";
+import { hexToColorName } from "@/utils/colorUtils";
 import { useFurnitureStore } from "@/store/furnitureStore";
 
 function DragHandle() {
@@ -85,9 +86,16 @@ function SheetContent({
                 {/* Colour swatches */}
                 {showColourSection ? (
                     <View className="mt-3">
-                        <Text className="text-black text-sm mb-2 font-medium">
-                            Colour
-                        </Text>
+                        <View className="flex-row items-center gap-2 mb-2">
+                            <Text className="text-black text-sm font-medium">Colour</Text>
+                            {color ? (
+                                <Text
+                                    className="text-reano-body-tertiary text-black"
+                                >
+                                    {hexToColorName(color)}
+                                </Text>
+                            ) : null}
+                        </View>
                         <View className="flex-row gap-3">
                             {color ? (
                                 <ColorSwatch color={color} selected />

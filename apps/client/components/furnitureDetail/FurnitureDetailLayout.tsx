@@ -16,6 +16,7 @@ import ColorSwatch from "@/components/furnitureDetail/ColorSwatch";
 import type { FurnitureItem } from "@/components/furnitureList/types";
 import { Text } from "@/components/ui/text";
 import { reanoColors } from "@/constants/colors";
+import { hexToColorName } from "@/utils/colorUtils";
 
 type Props = {
     item: FurnitureItem;
@@ -223,12 +224,14 @@ export default function FurnitureDetailLayout({
                     {/* Colour swatches */}
                     {showColourSection ? (
                         <View className="mt-5">
-                            <Text
-                                size="sm"
-                                className="font-reano-medium text-black mb-2"
-                            >
-                                Colour
-                            </Text>
+                            <View className="flex-row items-center gap-2 mb-2">
+                                <Text size="sm" className="text-black">Colour</Text>
+                                {color ? (
+                                    <Text className="text-reano-body-tertiary text-black">
+                                        {hexToColorName(color)}
+                                    </Text>
+                                ) : null}
+                            </View>
                             <View className="flex-row gap-3">
                                 {color ? (
                                     <ColorSwatch color={color} selected />
