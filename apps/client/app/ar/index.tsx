@@ -67,6 +67,7 @@ export default function ARScreen() {
         useSaveScene(navigatorRef, scene, vbId, roomType);
 
     const objectSelectedSheetRef = useRef<BottomSheet>(null);
+    const arCameraControlsRef = useRef<{ closePreview: () => void }>(null);
     const [selectedARItem, setSelectedARItem] = useState<FurnitureItem | null>(
         null,
     );
@@ -188,7 +189,11 @@ export default function ARScreen() {
     const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
     const handleBack = () => {
-        setExitModalVisible(true);
+        if (isPreviewOpen) {
+            arCameraControlsRef.current?.closePreview();
+        } else {
+            setExitModalVisible(true);
+        }
     };
 
     const handleExitCancel = () => {
@@ -281,6 +286,7 @@ export default function ARScreen() {
                 )}
                 {!isFurnitureSheetOpen && <BackButton onPress={handleBack} />}
                 <ArCameraControls
+                    ref={arCameraControlsRef}
                     navigatorRef={navigatorRef}
                     scene={scene}
                     createSceneId={createSceneIfNotExists}

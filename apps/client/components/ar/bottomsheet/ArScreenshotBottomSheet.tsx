@@ -1,7 +1,7 @@
 import IconButtonWithText from "@/components/common/button/IconButtonWithText";
 import { Box } from "@/components/ui/box";
 import { Ionicons } from "@expo/vector-icons";
-import BottomSheet, { BottomSheetBackdrop, BottomSheetView } from "@gorhom/bottom-sheet";
+import BottomSheet, { BottomSheetView } from "@gorhom/bottom-sheet";
 import { RefObject } from "react";
 import { Text } from "react-native";
 
@@ -38,14 +38,6 @@ export const ArScreenshotBottomSheet = ({
             enableDynamicSizing
             enablePanDownToClose={true}
             enableContentPanningGesture={false}
-            backdropComponent={(props) => (
-                <BottomSheetBackdrop
-                    {...props}
-                    disappearsOnIndex={-1}
-                    appearsOnIndex={0}
-                    opacity={0.5}
-                />
-            )}
             backgroundStyle={{
                 borderTopLeftRadius: 16,
                 borderTopRightRadius: 16,
