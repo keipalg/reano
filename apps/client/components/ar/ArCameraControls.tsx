@@ -9,6 +9,7 @@ import { ReanoIcon } from "@/components/common/icons/ReanoIcon";
 import { Box } from "@/components/ui/box";
 import { useAuthStore } from "@/store/authStore";
 import { useRecolouringStore } from "@/store/recolouringStore";
+import { useToastStore } from "@/store/toastStore";
 import { ArScreenshotBottomSheet } from "@/components/ar/bottomsheet/ArScreenshotBottomSheet";
 import { uploadVideo } from "@/utils/galleryApi";
 import createClient from "@/utils/honoClient";
@@ -48,6 +49,7 @@ export const ArCameraControls = forwardRef<
         (state) => state.setImageMimeType,
     );
     const setSceneId = useRecolouringStore((state) => state.setSceneId);
+    const showToast = useToastStore((state) => state.show);
 
     const [isRecording, setIsRecording] = useState(false);
     const [capturedImageUri, setCapturedImageUri] = useState<string | null>(
@@ -150,7 +152,7 @@ export const ArCameraControls = forwardRef<
 
                 try {
                     await uploadVideo(token!, currentSceneId, capturedVideoUri);
-                    console.log("Video uploaded successfully");
+                    showToast("Video saved to gallery", "success");
                 } catch (uploadError) {
                     console.error("Failed to upload video:", uploadError);
                 }
@@ -201,7 +203,7 @@ export const ArCameraControls = forwardRef<
                     return;
                 }
 
-                console.log("Screenshot saved and uploaded successfully");
+                showToast("Screenshot saved to gallery", "success");
 
                 setIsSaved(true);
             } catch (error) {
