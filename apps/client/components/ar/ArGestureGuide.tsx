@@ -2,6 +2,7 @@ import { Box } from "../ui/box";
 import { Text } from "../ui/text";
 import PrimaryButton from "../common/button/PrimaryButton";
 import { Image } from "expo-image";
+import { TouchableOpacity } from "react-native";
 import { useState } from "react";
 
 const imageScanRoom = require("@/assets/images/ar/gesture-guide/scan-room.webp");
@@ -43,7 +44,10 @@ type ArGestureGuideProps = {
     hideContinueButton?: boolean;
 };
 
-export const ArGestureGuide = ({ handleEnd, hideContinueButton = false }: ArGestureGuideProps) => {
+export const ArGestureGuide = ({
+    handleEnd,
+    hideContinueButton = false,
+}: ArGestureGuideProps) => {
     const [step, setStep] = useState<Step>(steps[0]);
 
     const handleContinue = () => {
@@ -57,6 +61,16 @@ export const ArGestureGuide = ({ handleEnd, hideContinueButton = false }: ArGest
 
     return (
         <Box className="absolute inset-0 flex justify-between">
+            {!hideContinueButton && (
+                <TouchableOpacity
+                    className="absolute top-12 right-4"
+                    onPress={handleEnd}
+                >
+                    <Text className="text-reano-neutral-100 text-reano-body-secondary-regular font-semibold px-3">
+                        Skip
+                    </Text>
+                </TouchableOpacity>
+            )}
             <Box className="flex-1 flex-col items-center justify-center">
                 <Image
                     source={step.image}
@@ -71,7 +85,9 @@ export const ArGestureGuide = ({ handleEnd, hideContinueButton = false }: ArGest
             </Box>
             {!hideContinueButton && (
                 <Box className="px-8 pb-32">
-                    <PrimaryButton onPress={handleContinue}>Continue</PrimaryButton>
+                    <PrimaryButton onPress={handleContinue}>
+                        Continue
+                    </PrimaryButton>
                 </Box>
             )}
         </Box>

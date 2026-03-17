@@ -274,7 +274,7 @@ export default function ARScreen() {
                         </Text>
                     </Box>
                 )}
-                {!isPlaneDetected && (
+                {!isPlaneDetected && hasSeenARGestureGuide && (
                     <Box className="absolute inset-0" pointerEvents="none">
                         <ArGestureGuide hideContinueButton={true} />
                     </Box>
