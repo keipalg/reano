@@ -23,7 +23,6 @@ export default function Index() {
 
     const { ref: roomGridRef, trigger: showRoomTooltip } = useSpotlightTarget(
         {
-            title: "Begin with Your Room",
             text: "See how furniture looks and fits in your real space using Augmented Reality.",
         },
         { borderRadius: 8 },
@@ -32,8 +31,7 @@ export default function Index() {
     const { ref: recolouringCardRef, trigger: showRecolouringTooltip } =
         useSpotlightTarget(
             {
-                title: "Explore Colour Options",
-                text: "Experiment with wall colours and\npreview changes instantly through\nyour camera.",
+                text: "See new wall and floor colours in your space directly from your phone.",
             },
             {
                 borderRadius: 8,

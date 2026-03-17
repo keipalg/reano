@@ -34,7 +34,7 @@ export default function AccordionRow({
                     </Text>
                     {count !== undefined && count > 0 && (
                         <View
-                            className="bg-gray-900 rounded-full items-center justify-center"
+                            className="bg-reano-main-100 rounded-full items-center justify-center"
                             style={{ width: 16, height: 16 }}
                         >
                             <Text
