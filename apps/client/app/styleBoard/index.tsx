@@ -403,7 +403,7 @@ const StyleBoardEditorScreen = () => {
     const bottomSheetTarget = useSpotlightTarget(
         { text: "Generate style suggestions based on your photos" },
         {
-            borderRadius: 8,
+            borderRadius: 32,
             tooltipPosition: "above",
             beforeShow: async () => {
                 openGenerateBottomSheet();
@@ -493,7 +493,7 @@ const StyleBoardEditorScreen = () => {
                         {/* Custmize Top Bar */}
                         <SafeAreaView
                             edges={["top"]}
-                            className="bg-gray-100 pb-2 gap-1"
+                            className="bg-reano-neutral-20 pb-2 gap-1"
                         >
                             {/* Back Button & Tool Tip */}
                             <View className="flex-row items-center justify-between px-6">
@@ -561,7 +561,7 @@ const StyleBoardEditorScreen = () => {
                         </SafeAreaView>
                         <View className="flex-1 bg-white relative">
                             {/* Style Board Editor */}
-                            <GestureHandlerRootView className="flex-1">
+                            <GestureHandlerRootView className="flex-1 px-4 py-2">
                                 <View
                                     className="flex-1 items-center p-3"
                                     ref={gestureTarget.ref}
@@ -623,81 +623,83 @@ const StyleBoardEditorScreen = () => {
                                 </View>
                             </GestureHandlerRootView>
                             {/* Color Swatches */}
-                            <View
-                                className="flex-row gap-2 justify-center rounded-xl"
-                                ref={colorTarget.ref}
-                            >
-                                {currentDraft &&
-                                    currentDraft?.colors.length < 5 && (
-                                        <Pressable
-                                            style={{
-                                                width: 50,
-                                                height: 50,
-                                                borderRadius: 25,
-                                                margin: 5,
-                                                borderColor: "black",
-                                                borderWidth: 1,
-                                                alignItems: "center",
-                                                justifyContent: "center",
-                                            }}
-                                            onPress={() => {
-                                                setShowColorPickerModal(true);
-                                                setPickedColor(null);
-                                            }}
-                                        >
-                                            <AntDesign
-                                                name="plus"
-                                                size={24}
-                                                color="black"
-                                            />
-                                        </Pressable>
-                                    )}
-                                {currentDraft.colors.map((color, index) => (
-                                    <ColorSwatch
-                                        key={index}
-                                        color={color}
-                                        setShowColorPickerModal={
-                                            setShowColorPickerModal
-                                        }
-                                        setPickedColor={setPickedColor}
-                                        onColorChange={(color) => {
-                                            if (currentDraft) {
-                                                const updatedColors =
-                                                    currentDraft.colors.map(
-                                                        (c) =>
-                                                            c.id === color.id
-                                                                ? color
-                                                                : c,
-                                                    );
-                                                const updatedDraft = {
-                                                    ...currentDraft,
-                                                    colors: updatedColors,
-                                                };
-                                                addDraftStyleBoard(
-                                                    updatedDraft,
-                                                    false,
-                                                );
+                            <View className="px-5 py-2">
+                                <View
+                                    className="flex-row gap-2 justify-center rounded-xl"
+                                    ref={colorTarget.ref}
+                                >
+                                    {currentDraft &&
+                                        currentDraft?.colors.length < 5 && (
+                                            <Pressable
+                                                style={{
+                                                    width: 50,
+                                                    height: 50,
+                                                    borderRadius: 25,
+                                                    margin: 5,
+                                                    borderColor: "black",
+                                                    borderWidth: 1,
+                                                    alignItems: "center",
+                                                    justifyContent: "center",
+                                                }}
+                                                onPress={() => {
+                                                    setShowColorPickerModal(true);
+                                                    setPickedColor(null);
+                                                }}
+                                            >
+                                                <AntDesign
+                                                    name="plus"
+                                                    size={24}
+                                                    color="black"
+                                                />
+                                            </Pressable>
+                                        )}
+                                    {currentDraft.colors.map((color, index) => (
+                                        <ColorSwatch
+                                            key={index}
+                                            color={color}
+                                            setShowColorPickerModal={
+                                                setShowColorPickerModal
                                             }
-                                        }}
-                                        onDeleteColor={(color) => {
-                                            if (currentDraft) {
-                                                const updatedColors =
-                                                    currentDraft.colors.filter(
-                                                        (c) =>
-                                                            c.id !== color.id,
+                                            setPickedColor={setPickedColor}
+                                            onColorChange={(color) => {
+                                                if (currentDraft) {
+                                                    const updatedColors =
+                                                        currentDraft.colors.map(
+                                                            (c) =>
+                                                                c.id === color.id
+                                                                    ? color
+                                                                    : c,
+                                                        );
+                                                    const updatedDraft = {
+                                                        ...currentDraft,
+                                                        colors: updatedColors,
+                                                    };
+                                                    addDraftStyleBoard(
+                                                        updatedDraft,
+                                                        false,
                                                     );
-                                                const updatedDraft = {
-                                                    ...currentDraft,
-                                                    colors: updatedColors,
-                                                };
-                                                addDraftStyleBoard(
-                                                    updatedDraft,
-                                                    false,
-                                                );
-                                            }
-                                        }}
-                                    />
-                                ))}
+                                                }
+                                            }}
+                                            onDeleteColor={(color) => {
+                                                if (currentDraft) {
+                                                    const updatedColors =
+                                                        currentDraft.colors.filter(
+                                                            (c) =>
+                                                                c.id !== color.id,
+                                                        );
+                                                    const updatedDraft = {
+                                                        ...currentDraft,
+                                                        colors: updatedColors,
+                                                    };
+                                                    addDraftStyleBoard(
+                                                        updatedDraft,
+                                                        false,
+                                                    );
+                                                }
+                                            }}
+                                        />
+                                    ))}
+                                </View>
                             </View>
                             {/* Overlay for Color Picker */}
                             {showColorPickerModal && (
@@ -757,15 +759,17 @@ const StyleBoardEditorScreen = () => {
                                 onDismiss={() => setShowColorPickerModal(false)}
                             />
                             {/* Bottom Menu */}
-                            <View className="flex-row gap-5 justify-between items-center pb-6 pt-5 px-10 bg-gray-100">
-                                <IconButton
-                                    ref={ARViewTarget.ref}
-                                    name="ar-view"
-                                    text="AR View"
-                                    onPress={() => {
-                                        setIsRoomTypeSheetOpen(true);
-                                    }}
-                                />
+                            <View className="flex-row gap-5 justify-between items-center pb-6 pt-3 px-10 bg-reano-neutral-20">
+                                <View className="w-20 py-2">
+                                    <IconButton
+                                        ref={ARViewTarget.ref}
+                                        name="ar-view"
+                                        text="AR View"
+                                        onPress={() => {
+                                            setIsRoomTypeSheetOpen(true);
+                                        }}
+                                    />
+                                </View>
                                 <View className="flex-col px-2 gap-1 rounded-lg">
                                     <View className="flex-row border-2 rounded-2xl px-3">
                                         <Pressable
@@ -790,14 +794,19 @@ const StyleBoardEditorScreen = () => {
                                         </Text>
                                     </View>
                                 </View>
-                                <IconButton
-                                    name="menu"
-                                    nameActive="menu-active"
-                                    activeClassName="bg-reano-main-100"
-                                    active={showSubMenu}
-                                    text="Menu"
-                                    onPress={() => setShowSubMenu(true)}
-                                />
+                                <View
+                                    ref={menuTarget.secondaryRef}
+                                    className={`w-20 py-2 rounded-b-2xl ${currentStyleBoardTip === "menu" || showSubMenu ? "z-50 bg-white" : ""}`}>
+                                    <IconButton
+                                        name="menu"
+                                        nameActive="menu-active"
+                                        activeClassName="bg-reano-main-100"
+                                        active={showSubMenu}
+                                        text="Menu"
+                                        className={currentStyleBoardTip === "menu" || showSubMenu ? "z-50" : ""}
+                                        onPress={() => setShowSubMenu(true)}
+                                    />
+                                </View>
                             </View>
                         </View>
                         {/* Sub Menu */}
@@ -809,7 +818,7 @@ const StyleBoardEditorScreen = () => {
                                     onPress={() => setShowSubMenu(false)}
                                 />
                                 <View
-                                    className="absolute right-7 bottom-28 bg-white rounded-2xl px-3 py-5 z-50"
+                                    className="absolute right-10 bottom-28 bg-white rounded-t-2xl pl-1.5 pr-2 py-5 z-50"
                                     ref={menuTarget.ref}
                                 >
                                     <View className="flex-col gap-5">
@@ -950,10 +959,7 @@ const StyleBoardEditorScreen = () => {
                                 </View>
                             </>
                         )}
-                        <StyleBoardGenerateBottomSheet
-                            editorRef={editorRef}
-                            targetRef={bottomSheetTarget.ref}
-                        />
+
                         {/* Modal for Adding New Text */}
                         <Modal
                             transparent
@@ -1022,6 +1028,11 @@ const StyleBoardEditorScreen = () => {
                             </Pressable>
                         </Modal>
                     </View>
+
+                    <StyleBoardGenerateBottomSheet
+                        editorRef={editorRef}
+                        targetRef={bottomSheetTarget.ref}
+                    />
                     <RoomTypeBottomSheet
                         isSheetOpen={isRoomTypeSheetOpen}
                         setIsSheetOpen={setIsRoomTypeSheetOpen}

@@ -90,7 +90,7 @@ const StyleBoardGenerateBottomSheet = forwardRef<GorhomBottomSheet, StyleBoardGe
                         id: `tmp-${Math.random()}`,
                         vbId: currentDraft.id,
                         keyword: keyword,
-                        fontSize: 16,
+                        fontSize: currentDraft.keywords[index]?.fontSize || 16,
                         rotation: currentDraft.keywords[index]?.rotation || 0,
                         x: currentDraft.keywords[index]?.x || 0,
                         y: currentDraft.keywords[index]?.y || 0,
@@ -180,36 +180,38 @@ const StyleBoardGenerateBottomSheet = forwardRef<GorhomBottomSheet, StyleBoardGe
                     }}
                 >
 
-                    <View className="p-10 flex-col justify-start gap-3 flex-1" ref={targetRef}>
-                        <Text className="text-center text-xl font-heading mb-3">Fill Your Board with AI</Text>
-                        <IconButtonWithText
-                            text="Suggest Style Board Name"
-                            textSize='base'
-                            icon={<ReanoIcon name="generateStyleName" size={24} color="black" />}
-                            isArrow={false}
-                            size={32}
-                            onPress={() => { handleRegenerateStyleBoard("title"); }} />
-                        <IconButtonWithText
-                            text="Extract Colors from Photos"
-                            textSize='base'
-                            icon={<ReanoIcon name="generatePalette" size={24} color="black" />}
-                            isArrow={false}
-                            size={32}
-                            onPress={() => { handleRegenerateStyleBoard("colors"); }} />
-                        <IconButtonWithText
-                            text="Suggest Style Keywords"
-                            textSize='base'
-                            size={32}
-                            icon={<ReanoIcon name="generateKeywords" size={24} color="black" />}
-                            isArrow={false}
-                            onPress={() => { handleRegenerateStyleBoard("keywords"); }} />
-                        <IconButtonWithText
-                            text="Generate All"
-                            textSize='base'
-                            icon={<ReanoIcon name="generate" size={24} color="black" />}
-                            size={32}
-                            isArrow={false}
-                            onPress={() => { handleRegenerateStyleBoard("all"); }} />
+                    <View className='flex-1 -my-2 mx-2 rounded-t-2xl'>
+                        <View className="p-10 flex-col justify-start gap-3 flex-1 z-60" ref={targetRef}>
+                            <Text className="text-center text-xl font-heading mb-3">Fill Your Board with AI</Text>
+                            <IconButtonWithText
+                                text="Suggest Style Board Name"
+                                textSize='base'
+                                icon={<ReanoIcon name="generateStyleName" size={24} color="black" />}
+                                isArrow={false}
+                                size={32}
+                                onPress={() => { handleRegenerateStyleBoard("title"); }} />
+                            <IconButtonWithText
+                                text="Extract Colors from Photos"
+                                textSize='base'
+                                icon={<ReanoIcon name="generatePalette" size={24} color="black" />}
+                                isArrow={false}
+                                size={32}
+                                onPress={() => { handleRegenerateStyleBoard("colors"); }} />
+                            <IconButtonWithText
+                                text="Suggest Style Keywords"
+                                textSize='base'
+                                size={32}
+                                icon={<ReanoIcon name="generateKeywords" size={24} color="black" />}
+                                isArrow={false}
+                                onPress={() => { handleRegenerateStyleBoard("keywords"); }} />
+                            <IconButtonWithText
+                                text="Generate All"
+                                textSize='base'
+                                icon={<ReanoIcon name="generate" size={24} color="black" />}
+                                size={32}
+                                isArrow={false}
+                                onPress={() => { handleRegenerateStyleBoard("all"); }} />
+                        </View>
                     </View>
                 </GorhomBottomSheet >
             </>
