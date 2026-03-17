@@ -75,6 +75,7 @@ const Preview = () => {
     const [arPreviewUrl, setArPreviewUrl] = useState<string | null>(null);
     const [vbId, setVbId] = useState<string | null>(null);
     const [vbTitle, setVbTitle] = useState<string | null>(null);
+    const [vbImageUrl, setVbImageUrl] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [isOpeningRecolour, setIsOpeningRecolour] = useState(false);
     const [showRecolourModal, setShowRecolourModal] = useState(false);
@@ -111,6 +112,7 @@ const Preview = () => {
                         );
                         setVbId(vbDetail.id);
                         setVbTitle(vbDetail.title);
+                        setVbImageUrl(vbDetail.url || null);
                     } catch (e) {
                         console.error("Failed to load vision board:", e);
                     }
@@ -175,6 +177,7 @@ const Preview = () => {
             items.push({
                 id: vbId,
                 type: "visionboard",
+                url: vbImageUrl || undefined,
                 createdAt: scene?.createdAt || new Date().toISOString(),
                 title: vbTitle,
             });
@@ -192,6 +195,7 @@ const Preview = () => {
         arPreviewUrl,
         vbId,
         vbTitle,
+        vbImageUrl,
         scene,
     ]);
 
@@ -392,7 +396,7 @@ const Preview = () => {
                     onPress: () =>
                         vbId &&
                         router.push(
-                            `/ar?vbId=${vbId}&roomType=${scene?.roomType}`,
+                            `/styleBoard?id=${vbId}&roomType=${scene?.roomType}`,
                         ),
                 };
         }
@@ -441,11 +445,7 @@ const Preview = () => {
             <PreviewLayout
                 title={scene?.title}
                 subtitle={formatDateTime(currentItem.createdAt)}
-                imageUrl={
-                    currentItem.type === "visionboard"
-                        ? undefined
-                        : currentItem.url
-                }
+                imageUrl={currentItem.url}
                 leftAction={{
                     reanoIcon: "delete",
                     reanoIconPressed: "delete-active",

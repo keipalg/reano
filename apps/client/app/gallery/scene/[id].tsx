@@ -8,7 +8,9 @@ import { HStack } from "@/components/ui/hstack";
 import { Grid, GridItem } from "@/components/ui/grid";
 import { Image } from "@/components/ui/image";
 import { Pressable } from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import { ReanoIcon } from "@/components/common/icons/ReanoIcon";
+import { ReanoIconName } from "@/components/common/icons/ReanoIcon";
+import BackButton from "@/components/common/button/BackButton";
 import { useAuthStore } from "@/store/authStore";
 import { useSceneStore } from "@/store/sceneStore";
 import {
@@ -40,6 +42,7 @@ const SceneDetail = () => {
     const [recolouredImages, setRecolouredImages] = useState<
         RecolouredImageItem[]
     >([]);
+    const [vbImageUrl, setVbImageUrl] = useState<string | null>(null);
     const [vbTitle, setVbTitle] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(true);
 
@@ -67,6 +70,7 @@ const SceneDetail = () => {
                             scene.vbId,
                         );
                         setVbTitle(vbDetail.title);
+                        setVbImageUrl(vbDetail.url || null);
                     } catch (e) {
                         console.error("Failed to load vision board:", e);
                     }
@@ -105,10 +109,11 @@ const SceneDetail = () => {
             });
         });
 
-        if (scene?.thumbnailPath) {
+        if (scene?.thumbnailUrl) {
             items.push({
                 id: "ar-preview",
                 type: "ar-preview",
+                url: scene.thumbnailUrl,
                 createdAt: scene.updatedAt || scene.createdAt,
                 title: "AR Preview",
             });
@@ -128,6 +133,7 @@ const SceneDetail = () => {
             items.push({
                 id: scene.vbId,
                 type: "visionboard",
+                url: vbImageUrl || undefined,
                 createdAt: scene.createdAt,
                 title: vbTitle,
             });
@@ -138,24 +144,22 @@ const SceneDetail = () => {
                 new Date(b.createdAt).getTime() -
                 new Date(a.createdAt).getTime(),
         );
-    }, [screenshots, videos, recolouredImages, scene, vbTitle]);
+    }, [screenshots, videos, recolouredImages, scene, vbTitle, vbImageUrl]);
 
-    const getItemIcon = (
-        type: GalleryItem["type"],
-    ): keyof typeof Ionicons.glyphMap => {
+    const getItemIcon = (type: GalleryItem["type"]): ReanoIconName => {
         switch (type) {
             case "screenshot":
-                return "image-outline";
+                return "gallery-lined";
             case "video":
-                return "videocam-outline";
+                return "play";
             case "ar-preview":
-                return "scan-outline";
+                return "ar-view";
             case "recoloured":
-                return "color-palette-outline";
+                return "recolour";
             case "visionboard":
-                return "grid-outline";
+                return "styles-lined";
             default:
-                return "image-outline";
+                return "gallery-lined";
         }
     };
 
@@ -164,7 +168,7 @@ const SceneDetail = () => {
         type: item.type,
         title: item.title,
         imageUrl: item.url,
-        icon: getItemIcon(item.type) as keyof typeof Ionicons.glyphMap,
+        icon: getItemIcon(item.type),
     }));
 
     const handleItemPress = (index: number) => {
@@ -173,19 +177,10 @@ const SceneDetail = () => {
 
     return (
         <ScrollView className="flex-1 bg-white">
-            <Pressable
-                onPress={() => router.back()}
-                className="p-4"
-                hitSlop={12}
-            >
-                <HStack className="items-center gap-2">
-                    <Ionicons name="arrow-back-outline" size={24} />
-                    <Text>Back</Text>
-                </HStack>
-            </Pressable>
+            <BackButton />
 
-            <Box className="px-4 pb-4">
-                <Heading className="text-2xl font-bold mb-2">
+            <Box className="px-4 pb-4 pt-24">
+                <Heading className="text-2xl text-black font-bold mb-2">
                     {scene?.title || "Scene"}
                 </Heading>
                 <Text className="text-gray-600 mb-4">
@@ -225,17 +220,19 @@ const SceneDetail = () => {
                                             />
                                         ) : (
                                             <Box className="flex-1 justify-center items-center">
-                                                <Ionicons
+                                                <ReanoIcon
                                                     name={item.icon}
                                                     size={32}
                                                     color="#6b7280"
                                                 />
                                             </Box>
                                         )}
-                                        <Box className="absolute bottom-0 left-0 right-0 bg-black/50 p-1">
-                                            <Text className="text-white text-xs text-center">
-                                                {item.title}
-                                            </Text>
+                                        <Box className="absolute bottom-2 right-2">
+                                            <ReanoIcon
+                                                name={item.icon}
+                                                size={20}
+                                                color="white"
+                                            />
                                         </Box>
                                     </Box>
                                 </Pressable>
