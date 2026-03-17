@@ -1,6 +1,6 @@
 import GorhomBottomSheet, { BottomSheetScrollView } from "@gorhom/bottom-sheet";
 import { forwardRef } from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Text, TouchableOpacity, View } from "react-native";
 
 import { useVbColorPalettes } from "@/hooks/recolouring/useVbColorPalettes";
 import { useRecolouringStore } from "@/store/recolouringStore";
@@ -9,8 +9,8 @@ const PLACEHOLDER_COUNT = 5;
 
 function DragHandle() {
     return (
-        <View style={styles.dragHandleContainer}>
-            <View style={styles.dragHandle} />
+        <View className="bg-white pt-s12 pb-s4 rounded-tl-[28px] rounded-tr-[28px]">
+            <View className="w-14 h-1 bg-reano-neutral-100 rounded-xl self-center" />
         </View>
     );
 }
@@ -44,23 +44,34 @@ const PalettePickerSheet = forwardRef<GorhomBottomSheet>((_, ref) => {
             handleComponent={DragHandle}
             enableDynamicSizing={false}
             enablePanDownToClose={true}
+            backgroundStyle={{
+                borderTopLeftRadius: 28,
+                borderTopRightRadius: 28,
+            }}
         >
-            <BottomSheetScrollView contentContainerStyle={styles.content}>
+            {/* contentContainerStyle is a special ScrollView prop — not a plain View */}
+            <BottomSheetScrollView
+                contentContainerStyle={{
+                    paddingHorizontal: 32,
+                    paddingBottom: 32,
+                    gap: 12,
+                }}
+            >
                 {/* Recently Added — hidden when empty */}
                 {manualColors.length > 0 && (
                     <>
-                        <Text style={styles.sectionTitle}>Recently Added</Text>
+                        <Text className="text-reano-body-secondary-medium font-reano-medium text-reano-neutral-100 mt-s8 tracking-wide">
+                            Recently Added
+                        </Text>
                         <TouchableOpacity
-                            style={styles.paletteRow}
+                            className="flex-row gap-[10px] flex-wrap"
                             onPress={() => handleSelectPalette(manualColors)}
                         >
                             {manualColors.map((hex) => (
                                 <View
                                     key={hex}
-                                    style={[
-                                        styles.swatch,
-                                        { backgroundColor: hex },
-                                    ]}
+                                    className="w-[55px] h-[55px] rounded-full"
+                                    style={{ backgroundColor: hex }}
                                 />
                             ))}
                         </TouchableOpacity>
@@ -68,64 +79,61 @@ const PalettePickerSheet = forwardRef<GorhomBottomSheet>((_, ref) => {
                 )}
 
                 {/* Suggested Colors */}
-                <Text style={styles.sectionTitle}>Suggested Colors</Text>
+                <Text className="text-reano-body-secondary-medium font-reano-medium text-reano-neutral-100 mt-8 tracking-wide">
+                    Suggested Colors
+                </Text>
                 {!suggestedColors || suggestedColors.length === 0 ? (
-                    <View style={styles.paletteRow}>
+                    <View className="flex-row gap-[10px] flex-wrap">
                         {Array.from({ length: PLACEHOLDER_COUNT }).map(
                             (_, i) => (
                                 <View
                                     key={i}
-                                    style={[
-                                        styles.swatch,
-                                        styles.swatchPlaceholder,
-                                    ]}
+                                    className="w-[55px] h-[55px] rounded-full"
                                 />
                             ),
                         )}
                     </View>
                 ) : (
                     <TouchableOpacity
-                        style={styles.paletteRow}
+                        className="flex-row gap-[10px] flex-wrap"
                         onPress={() => handleSelectPalette(suggestedColors)}
                     >
                         {suggestedColors.map((hex) => (
                             <View
                                 key={hex}
-                                style={[
-                                    styles.swatch,
-                                    { backgroundColor: hex },
-                                ]}
+                                className="w-[55px] h-[55px] rounded-full"
+                                style={{ backgroundColor: hex }}
                             />
                         ))}
                     </TouchableOpacity>
                 )}
 
                 {/* Style Board Palettes */}
-                <Text style={styles.boardTitle}>Style Board Palettes</Text>
+                <Text className="text-reano-h2 font-heading text-reano-neutral-100">
+                    Style Board Palettes
+                </Text>
                 {isLoading ? (
-                    <Text style={styles.emptyText}>Loading...</Text>
+                    <Text className="text-sm text-gray-400">Loading...</Text>
                 ) : !boards || boards.length === 0 ? (
-                    <Text style={styles.emptyText}>
+                    <Text className="text-sm text-gray-400">
                         No style boards with colors yet.
                     </Text>
                 ) : (
                     boards.map((board) => (
                         <TouchableOpacity
                             key={board.id}
-                            style={styles.boardRow}
+                            className="gap-s8 py-s4"
                             onPress={() => handleSelectPalette(board.colors)}
                         >
-                            <Text style={styles.sectionTitle}>
+                            <Text className="text-reano-body-secondary-medium font-reano-medium text-reano-neutral-100 mt-s8 tracking-wide">
                                 {board.title}
                             </Text>
-                            <View style={styles.paletteRow}>
+                            <View className="flex-row gap-[10px] flex-wrap">
                                 {board.colors.map((hex) => (
                                     <View
                                         key={hex}
-                                        style={[
-                                            styles.swatch,
-                                            { backgroundColor: hex },
-                                        ]}
+                                        className="w-[55px] h-[55px] rounded-full"
+                                        style={{ backgroundColor: hex }}
                                     />
                                 ))}
                             </View>
@@ -140,56 +148,3 @@ const PalettePickerSheet = forwardRef<GorhomBottomSheet>((_, ref) => {
 PalettePickerSheet.displayName = "PalettePickerSheet";
 
 export default PalettePickerSheet;
-
-const styles = StyleSheet.create({
-    dragHandleContainer: {
-        backgroundColor: "#fff",
-        paddingTop: 12,
-        paddingBottom: 4,
-    },
-    dragHandle: {
-        width: 40,
-        height: 4,
-        backgroundColor: "#d1d5db",
-        borderRadius: 2,
-        alignSelf: "center",
-    },
-    content: {
-        paddingHorizontal: 20,
-        paddingBottom: 32,
-        gap: 12,
-    },
-    sectionTitle: {
-        fontSize: 13,
-        fontFamily: "RethinkSans_600SemiBold",
-        color: "#6b7280",
-        marginTop: 8,
-        letterSpacing: 0.5,
-    },
-    paletteRow: {
-        flexDirection: "row",
-        gap: 10,
-        flexWrap: "wrap",
-    },
-    swatch: {
-        width: 36,
-        height: 36,
-        borderRadius: 18,
-    },
-    swatchPlaceholder: {
-        backgroundColor: "#e5e7eb",
-    },
-    boardRow: {
-        gap: 8,
-        paddingVertical: 4,
-    },
-    boardTitle: {
-        fontSize: 15,
-        fontFamily: "RethinkSans_500Medium",
-        color: "#111827",
-    },
-    emptyText: {
-        fontSize: 14,
-        color: "#9ca3af",
-    },
-});

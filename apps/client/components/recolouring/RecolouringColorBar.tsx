@@ -1,5 +1,5 @@
 import { useRecolouringStore } from "@/store/recolouringStore";
-import { forwardRef } from "react";
+import { forwardRef, useMemo, useState } from "react";
 import {
     Pressable,
     StyleSheet,
@@ -45,11 +45,47 @@ const RecolouringColorBar = forwardRef<View, Props>(
         );
         const recentColors = useRecolouringStore((state) => state.recentColors);
 
+        const [barWidth, setBarWidth] = useState(0);
+        const [paletteWidth, setPaletteWidth] = useState(0);
+
+        // When all 5 swatches are showing, shrink the gap so the row always
+        // has exactly 10 px of padding on each side. Otherwise use the default 8.
+        const computedGap = useMemo(() => {
+            if (
+                recentColors.length !== 5 ||
+                barWidth === 0 ||
+                paletteWidth === 0
+            )
+                return 8;
+            // 7 items (+ btn + 5 swatches + palette) → 6 gaps
+            const available = barWidth - 20 - 6 * ITEM_SIZE - paletteWidth;
+            return Math.min(8, Math.max(0, available / 6));
+        }, [recentColors.length, barWidth, paletteWidth]);
+
+        const computedPaddingH = recentColors.length === 5 ? 10 : 12;
+
         return (
-            <View style={[styles.wrapper, { bottom: bottomInset }]}>
+            <View
+                style={[styles.wrapper, { bottom: Math.min(bottomInset, 32) }]}
+            >
                 {/* Visual container — owns the background, borderRadius, and margins */}
-                <View ref={ref} style={styles.bar}>
-                    <View style={styles.barContent}>
+                <View
+                    ref={ref}
+                    style={[
+                        styles.bar,
+                        recentColors.length === 5 && { alignSelf: "stretch" },
+                    ]}
+                    onLayout={(e) => setBarWidth(e.nativeEvent.layout.width)}
+                >
+                    <View
+                        style={[
+                            styles.barContent,
+                            {
+                                gap: computedGap,
+                                paddingHorizontal: computedPaddingH,
+                            },
+                        ]}
+                    >
                         {/* + button opens color picker modal */}
                         <ActionIconButtonOutlined
                             ref={addButtonRef}
@@ -92,6 +128,9 @@ const RecolouringColorBar = forwardRef<View, Props>(
                             ref={paletteButtonRef}
                             style={styles.paletteButton}
                             onPress={onOpenPalette}
+                            onLayout={(e) =>
+                                setPaletteWidth(e.nativeEvent.layout.width)
+                            }
                         >
                             {({ pressed }) => (
                                 <>
@@ -133,7 +172,7 @@ const RecolouringColorBar = forwardRef<View, Props>(
 
 export default RecolouringColorBar;
 
-const ITEM_SIZE = 40;
+const ITEM_SIZE = 44;
 
 const styles = StyleSheet.create({
     wrapper: {
@@ -144,7 +183,6 @@ const styles = StyleSheet.create({
         alignItems: "center",
     },
     bar: {
-        marginBottom: 8,
         borderRadius: 12,
         backgroundColor: "rgba(255,255,255,0.9)",
         overflow: "hidden",
