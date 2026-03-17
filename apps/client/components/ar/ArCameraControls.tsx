@@ -61,6 +61,7 @@ export const ArCameraControls = forwardRef<
     const [isUploading, setIsUploading] = useState(false);
     const [isSaved, setIsSaved] = useState(false);
     const [previewSheetHeight, setPreviewSheetHeight] = useState(0);
+    const [justCaptured, setJustCaptured] = useState(false);
     const previewSheetRef = useRef<BottomSheet>(null);
 
     const handleTakeScreenshot = async () => {
@@ -80,6 +81,7 @@ export const ArCameraControls = forwardRef<
 
             setCapturedImageUri(result.url);
             setCapturedFilename(filename);
+            setJustCaptured(true);
             previewSheetRef.current?.snapToIndex(0);
             onPreviewOpen?.(true);
         } catch (error) {
@@ -123,6 +125,7 @@ export const ArCameraControls = forwardRef<
         setCapturedVideoUri(null);
         setIsVideoPreview(false);
         setIsSaved(false);
+        setJustCaptured(false);
         onPreviewOpen?.(false);
     };
 
@@ -334,6 +337,7 @@ export const ArCameraControls = forwardRef<
                 previewSheetRef={previewSheetRef}
                 isUploading={isUploading}
                 isSaved={isSaved}
+                justCaptured={justCaptured}
                 handleRecolourRoom={handleRecolourRoom}
                 handleRetakePhoto={handleRetakePhoto}
                 handleSaveToGallery={handleSaveToGallery}

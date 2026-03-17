@@ -17,6 +17,7 @@ type OnboardingStore = {
     hasSeenRecolouringTip: boolean;
     hasSeenStyleBoardTip: boolean;
     hasSeenARGestureGuide: boolean;
+    hasSeenScreenshotTip: boolean;
     currentStyleBoardTip: CurrentStyleBoardTip;
     _hydrated: boolean;
     completeOnboarding: () => void;
@@ -27,6 +28,8 @@ type OnboardingStore = {
     markStyleBoardTipSeen: () => void;
     markARGestureGuideSeen: () => void;
     resetARGestureGuide: () => void;
+    markScreenshotTipSeen: () => void;
+    resetScreenshotTip: () => void;
     setCurrentStyleBoardTip: (tip: CurrentStyleBoardTip) => void;
     resetStyleBoardTip: () => void;
     _setHydrated: () => void;
@@ -40,6 +43,7 @@ export const useOnboardingStore = create<OnboardingStore>()(
             hasSeenRecolouringTip: false,
             hasSeenStyleBoardTip: false,
             hasSeenARGestureGuide: false,
+            hasSeenScreenshotTip: false,
             currentStyleBoardTip: null,
             _hydrated: false,
             completeOnboarding: () => set({ hasSeenOnboarding: true }),
@@ -50,6 +54,7 @@ export const useOnboardingStore = create<OnboardingStore>()(
                     hasSeenRecolouringTip: false,
                     hasSeenStyleBoardTip: false,
                     hasSeenARGestureGuide: false,
+                    hasSeenScreenshotTip: false,
                     currentStyleBoardTip: null,
                 }),
             markHomeTipSeen: () => set({ hasSeenHomeTip: true }),
@@ -58,6 +63,8 @@ export const useOnboardingStore = create<OnboardingStore>()(
             markStyleBoardTipSeen: () => set({ hasSeenStyleBoardTip: true }),
             markARGestureGuideSeen: () => set({ hasSeenARGestureGuide: true }),
             resetARGestureGuide: () => set({ hasSeenARGestureGuide: false }),
+            markScreenshotTipSeen: () => set({ hasSeenScreenshotTip: true }),
+            resetScreenshotTip: () => set({ hasSeenScreenshotTip: false }),
             setCurrentStyleBoardTip: (tip) =>
                 set((state) => ({
                     currentStyleBoardTip: tip,
@@ -76,6 +83,7 @@ export const useOnboardingStore = create<OnboardingStore>()(
                 hasSeenRecolouringTip: state.hasSeenRecolouringTip,
                 hasSeenStyleBoardTip: state.hasSeenStyleBoardTip,
                 hasSeenARGestureGuide: state.hasSeenARGestureGuide,
+                hasSeenScreenshotTip: state.hasSeenScreenshotTip,
                 currentStyleBoardTip: state.currentStyleBoardTip,
             }),
             onRehydrateStorage: () => (state) => {
