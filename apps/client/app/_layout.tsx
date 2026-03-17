@@ -116,7 +116,23 @@ export default function RootLayout() {
                                 options={{ headerShown: false }}
                             />
                             <Stack.Screen
+                                name="gallery/scene/index"
+                                options={{ headerShown: false }}
+                            />
+                            <Stack.Screen
+                                name="gallery/scene/[id]"
+                                options={{ headerShown: false }}
+                            />
+                            <Stack.Screen
                                 name="gallery/scene/[id]/preview/index"
+                                options={{ headerShown: false }}
+                            />
+                            <Stack.Screen
+                                name="styleBoard/index"
+                                options={{ headerShown: false }}
+                            />
+                            <Stack.Screen
+                                name="styleBoard/StyleBoardDetails"
                                 options={{ headerShown: false }}
                             />
                             <Stack.Screen
