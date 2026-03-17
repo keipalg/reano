@@ -1,9 +1,5 @@
 import { useMemo, useState } from "react";
-import {
-    ActivityIndicator,
-    RefreshControl,
-    ScrollView,
-} from "react-native";
+import { ActivityIndicator, RefreshControl, ScrollView } from "react-native";
 import { useRouter } from "expo-router";
 import ThumbnailGrid from "@/components/grid/ThumbnailGrid";
 import { Box } from "@/components/ui/box";
@@ -17,6 +13,7 @@ import { useToastStore } from "@/store/toastStore";
 import { deleteScene } from "@/utils/galleryApi";
 import { ThumbnailCardProps } from "@/components/common/cards/ThumbnailCard";
 import ConfirmationModal from "@/components/common/modal/ConfirmationModal";
+import BackButton from "@/components/common/button/BackButton";
 
 const GalleryScene = () => {
     const router = useRouter();
@@ -76,7 +73,8 @@ const GalleryScene = () => {
                 />
             }
         >
-            <Box className="p-4">
+            <BackButton />
+            <Box className="p-4 pt-24">
                 <Heading className="text-2xl font-bold mb-2">Scenes</Heading>
                 <Text className="text-gray-600 mb-4">
                     Your saved AR spaces, images, and videos.
