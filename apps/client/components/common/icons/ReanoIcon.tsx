@@ -6,6 +6,7 @@ import ARViewSvg from "@/assets/icons/ar-view.svg";
 import ArSvg from "@/assets/icons/ar.svg";
 import BackActiveSvg from "@/assets/icons/back-active.svg";
 import BackSvg from "@/assets/icons/back.svg";
+import CameraSvg from "@/assets/icons/camera.svg";
 import CautionSvg from "@/assets/icons/caution-16px.svg";
 import CheckSvg from "@/assets/icons/Check.svg";
 import CloseSvg from "@/assets/icons/close.svg";
@@ -82,6 +83,7 @@ const REANO_ICONS = {
     "ar-view-active": ARViewActiveSvg,
     back: BackSvg,
     "back-active": BackActiveSvg,
+    camera: CameraSvg,
     caution: CautionSvg,
     check: CheckSvg,
     close: CloseSvg,
