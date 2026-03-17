@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { View } from "react-native";
 import { Pressable, Text } from "react-native";
+import { ReanoIcon } from "../icons/ReanoIcon";
 
 type IconButtonWithTextProps = {
     text?: string;
@@ -43,7 +44,7 @@ export default function IconButtonWithText({
                 </Text>
             )}
             {isArrow && (
-                <Ionicons name="chevron-forward" size={size} color={color} />
+                <ReanoIcon name="arrow-right" size={size} color={color} />
             )}
         </Pressable>
     );

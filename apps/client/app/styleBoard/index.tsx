@@ -9,7 +9,7 @@ import {
     MaterialIcons,
 } from "@expo/vector-icons";
 import useCreateStyleBoard from "@/hooks/styleBoard/useCreateStyleBoard";
-import { Color, Keyword, useStyleBoardStore } from "@/store/styleBoardStore";
+import { Color, draftVb, Keyword, localImage, useStyleBoardStore } from "@/store/styleBoardStore";
 import { useSearchParams } from "expo-router/build/hooks";
 import pickImageHandler from "@/components/styleBoard/pickImageHandler";
 import { router, Stack } from "expo-router";
@@ -41,6 +41,7 @@ import { useFilterStore } from "@/store/filterStore";
 import useRoomType from "@/hooks/styleBoard/useRoomType";
 import { useRoomTypes } from "@/hooks/useRoomTypes";
 import RoomTypeBottomSheet from "@/components/styleBoard/RoomTypeBottomSheet";
+import { useToastStore } from "@/store/toastStore";
 
 type ConfirmAction = "download" | "saveBoardChanges" | "moveToAR";
 type ConfirmActionConfig = {
@@ -55,6 +56,7 @@ const StyleBoardEditorScreen = () => {
     const presetId = params.get("presetId");
     const isNew = params.get("isNew") === "true";
 
+    const showToast = useToastStore((s) => s.show);
     const { fetchStyleBoard } = useFetchStyleBoardById();
     const {
         createStyleBoard,
@@ -66,8 +68,7 @@ const StyleBoardEditorScreen = () => {
         isPending: isUpdatePending,
         isError: isUpdateError,
     } = useUpdateStyleBoard();
-    const { createPresetStyleBoard } = usePresetStyleBoard();
-
+    const { createPresetStyleBoard, isPending: isPresetPending } = usePresetStyleBoard();
     const { captureStyleBoard } = useStyleBoardCapture();
     const [forceDisableEditing, setForceDisableEditing] = useState(false);
     const [isBoardReady, setIsBoardReady] = useState(false);
@@ -122,6 +123,7 @@ const StyleBoardEditorScreen = () => {
                 if (!editorRef.current) return;
                 captureStyleBoard(editorRef, true, setForceDisableEditing);
                 setShowConfirmationModal(false);
+                showToast("Style Board saved to device");
             },
             cancelLabel: "Cancel",
             onCancel: () => {
@@ -145,16 +147,48 @@ const StyleBoardEditorScreen = () => {
                     return;
                 }
                 updateStyleBoardScreenshot(currentDraft?.id, screenShotFileUri);
-                await updateStyleBoard(screenShotFileUri);
 
+                if (presetId) {
+                    try {
+                        if (!currentDraft) return;
+                        const localImages = currentDraft.images.filter(
+                            (img): img is localImage => "file" in img
+                        );
+                        const preset = STYLEBOARD_TEMPLATE.find(
+                            (template) => template.id === currentDraft.id
+                        );
+                        if (!preset) throw new Error("Preset not found");
+                        const editedPreset: PresetStyleBoard = {
+                            id: currentDraft.id ?? presetId ?? "",
+                            title: currentDraft.title,
+                            screenshot: {
+                                uri: screenShotFileUri,
+                                name: `${new Date().getTime()}.png`,
+                                type: "image/png",
+                            },
+                            description: currentDraft.description ?? "",
+                            colors: currentDraft.colors,
+                            images: localImages,
+                            keywords: currentDraft.keywords,
+                            characters: []
+                        };
+
+                        await createPresetStyleBoard(editedPreset);
+                    } catch (error) {
+                        console.error("Error creating preset style board:", error);
+                    }
+                } else {
+                    await updateStyleBoard(screenShotFileUri);
+                }
                 resetCreateVb();
                 resetRemoteVbDetail();
                 setShowConfirmationModal(false);
                 resetDraftStyleBoards();
+                showToast("Style Board saved");
                 router.back();
             },
             cancelLabel: "Exit",
-            onCancel: () => {
+            onCancel: async () => {
                 setShowConfirmationModal(false);
                 resetDraftStyleBoards();
                 router.back();
@@ -290,6 +324,7 @@ const StyleBoardEditorScreen = () => {
                         addDraftStyleBoard(result, true);
                         resetCreateVb();
                         setIsBoardReady(true);
+                        showToast("Board generated");
                     } catch (error) {
                         Alert.alert("Error", "Failed to create style board");
                     }
@@ -327,12 +362,20 @@ const StyleBoardEditorScreen = () => {
 
             if (presetId) {
                 try {
-                    const result = await createPresetStyleBoard(
-                        STYLEBOARD_TEMPLATE.find(
-                            (sb) => sb.id === presetId,
-                        ) as PresetStyleBoard,
+                    const preset = STYLEBOARD_TEMPLATE.find(
+                        (sb) => sb.id === presetId,
                     );
-                    addDraftStyleBoard(result, true);
+                    if (!preset) return;
+                    const tmpStyleBoard: draftVb = {
+                        id: preset.id,
+                        title: preset.title,
+                        description: preset.description,
+                        colors: preset.colors,
+                        images: preset.images,
+                        keywords: preset.keywords,
+                        roomTypes: [],
+                    };
+                    addDraftStyleBoard(tmpStyleBoard, true);
                     setIsBoardReady(true);
                 } catch (error) {
                     Alert.alert("Error", "Failed to create preset style board");
@@ -776,13 +819,27 @@ const StyleBoardEditorScreen = () => {
                                             className="rounded-full p-2 flex-col items-center gap-1"
                                             onPress={undo}
                                         >
-                                            <ReanoIcon name="undo" size={24} color="black" />
+                                            {
+                                                ({ pressed }) => (
+                                                    <ReanoIcon
+                                                        name={pressed ? "undo-active" : "undo"}
+                                                        size={24}
+                                                    />
+                                                )
+                                            }
                                         </Pressable>
                                         <Pressable
                                             className="rounded-full p-2 flex-col items-center gap-1"
                                             onPress={redo}
                                         >
-                                            <ReanoIcon name="revert" size={24} color="black" />
+                                            {
+                                                ({ pressed }) => (
+                                                    <ReanoIcon
+                                                        name={pressed ? "revert-active" : "revert"}
+                                                        size={24}
+                                                    />
+                                                )
+                                            }
                                         </Pressable>
                                     </View>
                                     <View className="flex-row justify-center gap-3">
@@ -823,24 +880,18 @@ const StyleBoardEditorScreen = () => {
                                 >
                                     <View className="flex-col gap-5">
                                         <Pressable
-                                            disabled={
-                                                currentDraft.keywords.length >=
-                                                LIMIT_KEYWORDS
-                                            }
                                             className="items-center"
                                             onPress={() => {
                                                 if (
                                                     currentDraft.keywords
                                                         .length >= 3
                                                 ) {
-                                                    Alert.alert(
-                                                        "Limit Reached",
-                                                        "You can only add up to 3 text elements.",
-                                                    );
+                                                    showToast(`Maximum ${LIMIT_KEYWORDS} keywords`, "warning");
                                                     return;
                                                 }
                                                 setShowAddTextModal(true);
                                                 setShowSubMenu(false);
+
                                             }}
                                         >
                                             <View
@@ -866,19 +917,12 @@ const StyleBoardEditorScreen = () => {
                                         </Pressable>
                                         <Pressable
                                             className={`items-center`}
-                                            disabled={
-                                                currentDraft.images.length >=
-                                                LIMIT_IMAGES
-                                            }
                                             onPress={async () => {
                                                 if (
                                                     currentDraft.images
                                                         .length >= LIMIT_IMAGES
                                                 ) {
-                                                    Alert.alert(
-                                                        "Limit Reached",
-                                                        "You can only add up to 3 images.",
-                                                    );
+                                                    showToast(`Maximum ${LIMIT_IMAGES} images`, "warning");
                                                     return;
                                                 }
                                                 try {
@@ -1032,6 +1076,7 @@ const StyleBoardEditorScreen = () => {
                     <StyleBoardGenerateBottomSheet
                         editorRef={editorRef}
                         targetRef={bottomSheetTarget.ref}
+                        setForceDisableEditing={setForceDisableEditing}
                     />
                     <RoomTypeBottomSheet
                         isSheetOpen={isRoomTypeSheetOpen}
@@ -1058,6 +1103,7 @@ const StyleBoardEditorScreen = () => {
                 visible={
                     isCreatePending ||
                     isUpdatePending ||
+                    isPresetPending ||
                     (!initialLoadDone &&
                         loadedCount !== currentDraft?.images.length)
                 }

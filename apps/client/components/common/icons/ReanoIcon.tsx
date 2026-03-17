@@ -57,7 +57,9 @@ import StylesSolidSvg from "@/assets/icons/styles-solid.svg";
 import TakePhotoPrimarySvg from "@/assets/icons/takephoto-primary.svg";
 import TakePhotoSvg from "@/assets/icons/takephoto.svg";
 import UndoSvg from "@/assets/icons/undo.svg";
+import UndoActiveAvg from "@/assets/icons/undo-active.svg";
 import RevertSvg from "@/assets/icons/revert.svg";
+import RevertActiveSvg from "@/assets/icons/revert-active.svg";
 import UnlockSvg from "@/assets/icons/unlock.svg";
 import UserSvg from "@/assets/icons/user.svg";
 import WishlistLinedSvg from "@/assets/icons/wishlist-lined.svg";
@@ -67,6 +69,7 @@ import GeneratePaletteSvg from "@/assets/icons/generatepalette.svg";
 import GenerateStyleNameSVG from "@/assets/icons/generatestylename.svg";
 import EditBoardSvg from "@/assets/icons/editboard.svg";
 import EditDetailsSvg from "@/assets/icons/editdetails.svg";
+import ArrowRightSvg from "@/assets/icons/arrow-right.svg";
 
 // ----- Registry -----------------------------------------------------------------
 // To add a new icon:
@@ -134,7 +137,9 @@ const REANO_ICONS = {
     takephoto: TakePhotoSvg,
     "takephoto-primary": TakePhotoPrimarySvg,
     undo: UndoSvg,
+    "undo-active": UndoActiveAvg,
     revert: RevertSvg,
+    "revert-active": RevertActiveSvg,
     unlock: UnlockSvg,
     user: UserSvg,
     "wishlist-lined": WishlistLinedSvg,
@@ -144,6 +149,7 @@ const REANO_ICONS = {
     generateStyleName: GenerateStyleNameSVG,
     editBoard: EditBoardSvg,
     editDetails: EditDetailsSvg,
+    "arrow-right": ArrowRightSvg,
 } as const;
 
 // ----- Types & Component ----------------------------------------------
