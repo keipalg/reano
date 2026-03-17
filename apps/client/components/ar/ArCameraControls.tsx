@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, forwardRef, useImperativeHandle } from "react";
 import { TouchableOpacity, Dimensions } from "react-native";
 import { Image } from "expo-image";
 import * as FileSystem from "expo-file-system/legacy";
@@ -14,6 +14,10 @@ import createClient from "@/utils/honoClient";
 import { getPlatformFilePath } from "@/utils/filePath";
 import BottomSheet from "@gorhom/bottom-sheet";
 import type { SceneItem } from "@/utils/galleryApi";
+
+type ArCameraControlsRef = {
+    closePreview: () => void;
+};
 
 type ArCameraControlsProps = {
     navigatorRef: React.RefObject<any>;
@@ -32,14 +36,9 @@ type RecordingStopResult = {
     errorCode?: number;
 };
 
-export function ArCameraControls({
-    navigatorRef,
-    scene,
-    createSceneId,
-    isVisible,
-    onPreviewOpen,
-}: ArCameraControlsProps) {
-    const token = useAuthStore((state) => state.token);
+export const ArCameraControls = forwardRef<ArCameraControlsRef, ArCameraControlsProps>(
+    ({ navigatorRef, scene, createSceneId, isVisible, onPreviewOpen }, ref) => {
+        const token = useAuthStore((state) => state.token);
     const userId = useAuthStore((state) => state.user?.id);
     const setImageUri = useRecolouringStore((state) => state.setImageUri);
     const setImageMimeType = useRecolouringStore(
@@ -121,6 +120,10 @@ export function ArCameraControls({
         setIsVideoPreview(false);
         onPreviewOpen?.(false);
     };
+
+    useImperativeHandle(ref, () => ({
+        closePreview: resetPreview,
+    }));
 
     const handleSaveToGallery = async () => {
         if (isVideoPreview) {
@@ -228,7 +231,9 @@ export function ArCameraControls({
         if (!navigatorRef.current) return;
         if (!isRecording) return;
 
-        const { ViroRecordingErrorConstants } = require("@reactvision/react-viro");
+        const {
+            ViroRecordingErrorConstants,
+        } = require("@reactvision/react-viro");
 
         try {
             console.log("Stopping video recording...");
@@ -293,7 +298,7 @@ export function ArCameraControls({
                     <Image
                         source={{ uri: capturedImageUri }}
                         className="mt-8 w-full h-full object-cover rounded-md"
-                        resizeMode="contain"
+                        contentFit="contain"
                         style={{
                             height:
                                 (Dimensions.get("window").height -
@@ -332,4 +337,4 @@ export function ArCameraControls({
             />
         </>
     );
-}
+});
