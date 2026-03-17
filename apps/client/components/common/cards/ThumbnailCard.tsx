@@ -12,7 +12,7 @@ import Svg, {
 export type ThumbnailCardProps = {
     imageUrl?: string;
     link?: string;
-    title: string;
+    title?: string;
     onPress?: () => void;
     onLongPress?: () => void;
 };
@@ -42,47 +42,49 @@ const ThumbnailCard = ({
                         alt="Sample Image"
                         className="w-full h-full object-cover"
                     ></Image>
-                    <Box className="absolute bottom-0 left-0 right-0 pt-4 px-2 pb-2">
-                        <Svg
-                            style={{
-                                position: "absolute",
-                                top: 0,
-                                left: 0,
-                                right: 0,
-                                bottom: 0,
-                            }}
-                            pointerEvents="none"
-                        >
-                            <Defs>
-                                <SvgLinearGradient
-                                    id="fade"
-                                    x1="0"
-                                    y1="0"
-                                    x2="0"
-                                    y2="1"
-                                >
-                                    <Stop
-                                        offset="0"
-                                        stopColor="white"
-                                        stopOpacity="0"
-                                    />
-                                    <Stop
-                                        offset="1"
-                                        stopColor="white"
-                                        stopOpacity="0.9"
-                                    />
-                                </SvgLinearGradient>
-                            </Defs>
-                            <Rect
-                                width="100%"
-                                height="100%"
-                                fill="url(#fade)"
-                            />
-                        </Svg>
-                        <Text className="text-reano-body-secondary-medium text-left">
-                            {title}
-                        </Text>
-                    </Box>
+                    {title && (
+                        <Box className="absolute bottom-0 left-0 right-0 pt-4 px-2 pb-2">
+                            <Svg
+                                style={{
+                                    position: "absolute",
+                                    top: 0,
+                                    left: 0,
+                                    right: 0,
+                                    bottom: 0,
+                                }}
+                                pointerEvents="none"
+                            >
+                                <Defs>
+                                    <SvgLinearGradient
+                                        id="fade"
+                                        x1="0"
+                                        y1="0"
+                                        x2="0"
+                                        y2="1"
+                                    >
+                                        <Stop
+                                            offset="0"
+                                            stopColor="white"
+                                            stopOpacity="0"
+                                        />
+                                        <Stop
+                                            offset="0.5"
+                                            stopColor="white"
+                                            stopOpacity="0.95"
+                                        />
+                                    </SvgLinearGradient>
+                                </Defs>
+                                <Rect
+                                    width="100%"
+                                    height="100%"
+                                    fill="url(#fade)"
+                                />
+                            </Svg>
+                            <Text className="text-reano-body-secondary-medium text-left">
+                                {title}
+                            </Text>
+                        </Box>
+                    )}
                 </Box>
             )}
         </Pressable>

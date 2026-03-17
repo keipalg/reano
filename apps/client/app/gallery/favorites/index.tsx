@@ -58,16 +58,6 @@ export default function GalleryFavorites() {
                 type: "recoloured" as const,
                 id: item.record.id,
                 imageUrl: item.thumbnailUrl,
-                title:
-                    [
-                        item.record.area
-                            ? item.record.area.charAt(0).toUpperCase() +
-                              item.record.area.slice(1)
-                            : "",
-                        item.record.hexCode,
-                    ]
-                        .filter(Boolean)
-                        .join(" ") || "Recoloured",
             }));
 
         const screenshotFavorites = screenshots
@@ -77,15 +67,13 @@ export default function GalleryFavorites() {
                 id: ss.id,
                 sceneId: ss.sceneId,
                 imageUrl: ss.url,
-                title: ss.sceneTitle ?? "Screenshot",
             }));
 
         return [...recoloured, ...screenshotFavorites];
     }, [recolouredImages, recolouredImageIds, screenshots, screenshotIds]);
 
     const gridItems: ThumbnailCardProps[] = useMemo(
-        () =>
-            favoriteEntries.map(({ imageUrl, title }) => ({ imageUrl, title })),
+        () => favoriteEntries.map(({ imageUrl }) => ({ imageUrl })),
         [favoriteEntries],
     );
 
