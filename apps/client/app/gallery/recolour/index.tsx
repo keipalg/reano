@@ -30,15 +30,8 @@ export default function GalleryRecolor() {
     };
 
     const gridItems: ThumbnailCardProps[] = useMemo(() => {
-        return recolouredImages.map(({ record, thumbnailUrl }) => ({
+        return recolouredImages.map(({ thumbnailUrl }) => ({
             imageUrl: thumbnailUrl,
-            title:
-                (record.area
-                    ? record.area.charAt(0).toUpperCase() +
-                      record.area.slice(1) +
-                      ": "
-                    : "") +
-                (record.pantoneName ?? record.hexCode ?? "Recoloured"),
         }));
     }, [recolouredImages]);
 

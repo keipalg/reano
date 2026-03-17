@@ -40,15 +40,6 @@ export default function Gallery() {
     const recolouredItems: ThumbnailCardProps[] = useMemo(
         () =>
             recolouredImages.slice(0, 5).map((item) => ({
-                title:
-                    (item.record.area
-                        ? item.record.area.charAt(0).toUpperCase() +
-                          item.record.area.slice(1) +
-                          ": "
-                        : "") +
-                    (item.record.pantoneName ??
-                        item.record.hexCode ??
-                        "Recoloured"),
                 imageUrl: item.thumbnailUrl,
                 onPress: () =>
                     router.push(`/gallery/recolour/${item.record.id}`),
@@ -60,15 +51,6 @@ export default function Gallery() {
         const recolouredFavorites = recolouredImages
             .filter((item) => recolouredImageIds.has(item.record.id))
             .map((item) => ({
-                title:
-                    (item.record.area
-                        ? item.record.area.charAt(0).toUpperCase() +
-                          item.record.area.slice(1) +
-                          ": "
-                        : "") +
-                    (item.record.pantoneName ??
-                        item.record.hexCode ??
-                        "Recoloured"),
                 imageUrl: item.thumbnailUrl,
                 onPress: () =>
                     router.push(`/gallery/recolour/${item.record.id}`),
@@ -76,7 +58,6 @@ export default function Gallery() {
         const screenshotFavorites = screenshots
             .filter((ss) => screenshotIds.has(ss.id))
             .map((ss) => ({
-                title: ss.sceneTitle ?? "Screenshot",
                 imageUrl: ss.url,
                 onPress: () =>
                     ss.sceneId
