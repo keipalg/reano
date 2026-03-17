@@ -33,6 +33,15 @@ export default function SignUp() {
     const [verifyPassword, setVerifyPassword] = useState("");
     const [showPassword, setShowPassword] = useState(false);
     const [showVerify, setShowVerify] = useState(false);
+
+    const fillDemo = () => {
+        setName("Kanta");
+        setEmail("kankan@reano.com");
+        setPassword("demo1234");
+        setVerifyPassword("demo1234");
+        setPasswordError(null);
+        setSubmitted(false);
+    };
     const [passwordError, setPasswordError] = useState<string | null>(null);
     const [submitted, setSubmitted] = useState(false);
 
@@ -108,7 +117,9 @@ export default function SignUp() {
             >
                 <FormControl className="flex-1 px-8 pt-9 pb-8">
                     <VStack className="gap-8">
-                        <ReanoLogoFull width={80.789} height={18.385} />
+                        <Pressable onPress={fillDemo}>
+                            <ReanoLogoFull width={80.789} height={18.385} />
+                        </Pressable>
                         <VStack className="mt-3">
                             <Text className="text-reano-h1 text-reano-neutral-100">
                                 Get started
@@ -122,6 +133,7 @@ export default function SignUp() {
                             <AuthInput
                                 placeholder="Name"
                                 autoCapitalize="words"
+                                value={name}
                                 onChangeText={setName}
                                 isInvalid={isNameInvalid}
                                 leftIcon={<UserSvgIcon />}
@@ -130,6 +142,7 @@ export default function SignUp() {
                                 placeholder="Email"
                                 autoCapitalize="none"
                                 keyboardType="email-address"
+                                value={email}
                                 onChangeText={setEmail}
                                 isInvalid={isEmailInvalid}
                                 leftIcon={<MailSvgIcon />}
@@ -138,6 +151,7 @@ export default function SignUp() {
                                 placeholder="Password"
                                 autoCapitalize="none"
                                 secureTextEntry={!showPassword}
+                                value={password}
                                 onChangeText={setPassword}
                                 isInvalid={isPasswordInvalid}
                                 leftIcon={<LockSvgIcon />}
@@ -159,6 +173,7 @@ export default function SignUp() {
                                 placeholder="Verify Password"
                                 autoCapitalize="none"
                                 secureTextEntry={!showVerify}
+                                value={verifyPassword}
                                 onChangeText={setVerifyPassword}
                                 isInvalid={isVerifyInvalid}
                                 leftIcon={<LockSvgIcon />}

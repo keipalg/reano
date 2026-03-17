@@ -33,7 +33,7 @@ export default function Index() {
         useSpotlightTarget(
             {
                 title: "Explore Colour Options",
-                text: "Experiment with wall colors and\npreview changes instantly through\nyour camera.",
+                text: "Experiment with wall colours and\npreview changes instantly through\nyour camera.",
             },
             {
                 borderRadius: 8,
