@@ -104,7 +104,7 @@ export default function SelectSurfaceScreen() {
                     </Box>
 
                     <VStack space="sm" className="pt-4 px-8">
-                        <Text className="text-center text-reano-h2">
+                        <Text className="text-reano-h2 font-heading text-center">
                             Select the surface to recolour
                         </Text>
                         <View className="flex-row gap-2 pt-4">
