@@ -31,7 +31,7 @@ import { Image as ExpoImage } from "expo-image";
 import * as MediaLibrary from "expo-media-library";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, Linking, View } from "react-native";
+import { ActivityIndicator, View } from "react-native";
 
 type ItemType =
     | "screenshot"
@@ -448,8 +448,12 @@ const Preview = () => {
                 ref={previewRef}
                 title={scene?.title}
                 subtitle={formatDateTime(currentItem.createdAt)}
-                imageUrl={currentItem.type !== "video" ? currentItem.url : undefined}
-                videoUrl={currentItem.type === "video" ? currentItem.url : undefined}
+                imageUrl={
+                    currentItem.type !== "video" ? currentItem.url : undefined
+                }
+                videoUrl={
+                    currentItem.type === "video" ? currentItem.url : undefined
+                }
                 leftAction={{
                     reanoIcon: "delete",
                     reanoIconPressed: "delete-active",
@@ -473,8 +477,8 @@ const Preview = () => {
             <ConfirmationModal
                 showModal={showARModal}
                 setShowModal={setShowARModal}
-                title="Open in AR View?"
-                text="Continue editing your scene in AR"
+                title="Open in AR?"
+                text="Jump back into this scene and keep exploring your space."
                 confirmLabel="Confirm"
                 onConfirm={handleConfirmAR}
             />
