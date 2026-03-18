@@ -2,13 +2,430 @@
 <html lang="en">
 
 <head>
-    <meta charset="UTF-8">
-    <title>Reano</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Reano – Design Your Space</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Rethink+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
 </head>
 
 <body>
-    <h1>Reano</h1>
-    <p>Design your dream space without the guesswork</p>
+
+    <!-- ─── NAV ─────────────────────────────────────────────────── -->
+    <header class="nav">
+        <div class="nav__inner container">
+            <a href="#" class="nav__logo">
+                <img src="assets/header-logo.svg" alt="Reano" height="38" />
+            </a>
+            <button class="nav__burger" aria-label="Open menu">
+                <span></span><span></span><span></span>
+            </button>
+            <nav class="nav__links">
+                <button class="nav__close" aria-label="Close menu">&times;</button>
+                <a href="#features">Features</a>
+                <a href="#team">Team</a>
+                <a href="#contact">Contact</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ─── HERO ─────────────────────────────────────────────────── -->
+    <section class="hero">
+        <div class="hero__content container">
+            <h1 class="hero__heading">
+                Your inspiration is everywhere.<br />
+                Now bring it to life in your room.
+            </h1>
+            <p class="hero__sub">
+                With Reano, try colors, explore styles, and place furniture in your room using AR — all from your phone.
+            </p>
+            <div class="hero__actions">
+                <a href="https://langara-my.sharepoint.com/shared?listurl=https%3A%2F%2Flangara-my.sharepoint.com%2Fpersonal%2Facalija00_mylangara_ca%2FDocuments&id=%2Fpersonal%2Facalija00_mylangara_ca%2FDocuments%2FCourses%2FTerm+4%2FCaptsone+Project+-+Group+Files%2F02_Work+Areas%2FDesign%2FReano+Project+Proposal.pdf&parent=%2Fpersonal%2Facalija00_mylangara_ca%2FDocuments%2FCourses%2FTerm+4%2FCaptsone+Project+-+Group+Files%2F02_Work+Areas%2FDesign"
+                    class="btn btn--ghost" target="_blank">View Project Proposal</a>
+            </div>
+            <div class="hero__mockups">
+                <img src="assets/mockup-ar.png" alt="Reano app" class="hero__mockup hero__mockup--left" />
+                <img src="assets/mockup-home.png" alt="Reano home screen" class="hero__mockup hero__mockup--center" />
+                <img src="assets/mockup-style-board.png" alt="Reano AI editor"
+                    class="hero__mockup hero__mockup--right" />
+            </div>
+        </div>
+    </section>
+
+    <!-- ─── PROBLEM ───────────────────────────────────────────────── -->
+    <section class="problem" id="features">
+        <div class="container container--narrow">
+            <h2 class="section-heading text-center">The Problem Reano Solves</h2>
+            <p class="section-body text-center">
+                You've got hundreds of saved images, styling plans you never finish, and a room that still doesn't feel
+                right.
+                You have the ideas. Reano connects them.
+            </p>
+        </div>
+    </section>
+
+    <!-- ─── FEATURE CARDS ─────────────────────────────────────────── -->
+    <section class="feature-cards">
+        <div class="container">
+            <div class="feature-cards__grid">
+
+                <div class="feature-card">
+                    <img src="assets/style-board.svg" alt="Style Board" />
+                    <h3 class="feature-card__title">Build your Style Board</h3>
+                    <p class="feature-card__body">Upload inspiration images. AI finds your palette and style.</p>
+                </div>
+
+                <div class="feature-card">
+                    <img src="assets/ar.svg" alt="AR Room" />
+                    <h3 class="feature-card__title">Visualize in your room</h3>
+                    <p class="feature-card__body">Place AI-recommended furniture in AR, to scale, in your actual space.
+                    </p>
+                </div>
+
+                <div class="feature-card">
+                    <img src="assets/colour.svg" alt="Colour" />
+                    <h3 class="feature-card__title">Design with confidence</h3>
+                    <p class="feature-card__body">Recolour surfaces, save your layout, and shop knowing exactly what
+                        you're getting.</p>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ─── FEATURE DETAIL HEADER ─────────────────────────────────── -->
+    <section class="feature-detail-intro">
+        <div class="container container--narrow">
+            <h2 class="section-heading text-center">
+                Everything you need to go from<br />
+                "I love this vibe" to "I live in this room."
+            </h2>
+        </div>
+    </section>
+
+    <!-- ─── FEATURE CAROUSEL ──────────────────────────────────────── -->
+    <section class="feature-carousel-section">
+        <div class="container">
+            <div class="carousel" id="featureCarousel">
+                <div class="carousel__track">
+
+                    <!-- Slide 1: Style Board -->
+                    <div class="carousel__slide">
+                        <div class="feature-detail__media">
+                            <video class="feature-video" autoplay muted loop playsinline>
+                                <source src="assets/videos/style-board.mp4" type="video/mp4" />
+                            </video>
+                        </div>
+                        <div class="feature-detail__text">
+                            <h3 class="feature-detail__heading">
+                                Your photos have been trying to tell you something.
+                            </h3>
+                            <ul class="feature-detail__list">
+                                <li>AI extracts your colour palette automatically</li>
+                                <li>Identifies recurring furniture styles and design themes</li>
+                                <li>Generates titles and keywords that capture your aesthetic</li>
+                                <li>Fully editable — your taste, your final say</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Slide 2: AR -->
+                    <div class="carousel__slide">
+                        <div class="feature-detail__media">
+                            <video class="feature-video" autoplay muted loop playsinline>
+                                <source src="assets/videos/room-visualization.mp4" type="video/mp4" />
+                            </video>
+                        </div>
+                        <div class="feature-detail__text">
+                            <h3 class="feature-detail__heading">
+                                Stop imagining. Start seeing
+                            </h3>
+                            <p class="feature-detail__body">
+                                Point your camera at your room. Reano places true-to-scale 3D furniture — recommended
+                                based on your Style Board — directly into your real environment. Move it, rotate it,
+                                swap it out. Compare pieces side by side. Save your layout and capture it before you buy
+                                anything.
+                            </p>
+                            <ul class="feature-detail__list">
+                                <li>AI recommends furniture matched to your Style Board</li>
+                                <li>AR placement with real-world scale and positioning</li>
+                                <li>Mix pieces from multiple brands in one view</li>
+                                <li>Save arrangements and capture screenshots or video</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Slide 3: Colour -->
+                    <div class="carousel__slide">
+                        <div class="feature-detail__media">
+                            <video class="feature-video" autoplay muted loop playsinline>
+                                <source src="assets/videos/recolouring.mp4" type="video/mp4" />
+                            </video>
+                        </div>
+                        <div class="feature-detail__text">
+                            <h3 class="feature-detail__heading">
+                                Test every colour before the paint tin opens
+                            </h3>
+                            <p class="feature-detail__body">
+                                Select any photo — from your AR session or your gallery — and recolour walls and floors
+                                instantly. Colour suggestions pull from your Style Board palette so everything stays
+                                cohesive. When you find the one, save the colour code and name so shopping for the real
+                                thing is effortless.
+                            </p>
+                            <ul class="feature-detail__list">
+                                <li>Recolour walls and floors on any room photo</li>
+                                <li>Colour suggestions drawn from your Style Board</li>
+                                <li>Save paint colour codes and names for easy reference</li>
+                                <li>Works on AR captures or your existing gallery photos</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ─── TEAM ───────────────────────────────────────────────────── -->
+    <section class="team" id="team">
+        <div class="container">
+            <h2 class="team__heading text-center">
+                The People Behind
+                <img src="assets/logo-black.svg" alt="Reano" class="team__logo" />
+            </h2>
+
+            <!-- Row 1: Full Stack Developers -->
+            <div class="team__grid">
+                <div class="team__member">
+                    <div class="team__photo-wrap">
+                        <img src="assets/member-keita-otsuka.png" alt="Keita Otsuka" class="team__photo" />
+                        <div class="team__badges"><span class="badge">Lead</span></div>
+                    </div>
+                    <p class="team__name">Keita Otsuka</p>
+                    <p class="team__role">Full Stack Developer</p>
+                    <a href="https://linkedin.com/in/keita-otsuka" class="team__linkedin" target="_blank">
+                        <img src="assets/linkedin-icon.png" alt="LinkedIn" width="16" height="16" />
+                        /keita-otsuka
+                    </a>
+                </div>
+
+                <div class="team__member">
+                    <div class="team__photo-wrap">
+                        <img src="assets/member-kanako-taga.png" alt="Kanako Taga" class="team__photo" />
+                        <div class="team__badges"><span class="badge">Co-PM</span></div>
+                    </div>
+                    <p class="team__name">Kanako Taga</p>
+                    <p class="team__role">Full Stack Developer</p>
+                    <a href="https://linkedin.com/in/kanako-taga" class="team__linkedin" target="_blank">
+                        <img src="assets/linkedin-icon.png" alt="LinkedIn" width="16" height="16" />
+                        /kanako-taga
+                    </a>
+                </div>
+
+                <div class="team__member">
+                    <div class="team__photo-wrap">
+                        <img src="assets/member-anne-calija.png" alt="Anne Calija" class="team__photo" />
+                        <div class="team__badges"></div>
+                    </div>
+                    <p class="team__name">Anne Calija</p>
+                    <p class="team__role">Full Stack Developer</p>
+                    <a href="https://linkedin.com/in/annecalija" class="team__linkedin" target="_blank">
+                        <img src="assets/linkedin-icon.png" alt="LinkedIn" width="16" height="16" />
+                        /annecalija
+                    </a>
+                </div>
+
+                <div class="team__member">
+                    <div class="team__photo-wrap">
+                        <img src="assets/member-kanta-nagai.png" alt="Kanta Nagai" class="team__photo" />
+                        <div class="team__badges"></div>
+                    </div>
+                    <p class="team__name">Kanta Nagai</p>
+                    <p class="team__role">Full Stack Developer</p>
+                    <a href="https://linkedin.com/in/kanta-nagai" class="team__linkedin" target="_blank">
+                        <img src="assets/linkedin-icon.png" alt="LinkedIn" width="16" height="16" />
+                        /kanta-nagai
+                    </a>
+                </div>
+
+            </div>
+
+            <!-- Row 2: UI/UX Designers -->
+            <div class="team__grid">
+
+                <div class="team__member">
+                    <div class="team__photo-wrap">
+                        <img src="assets/member-unna-regino.png" alt="Unna Regino" class="team__photo" />
+                        <div class="team__badges"><span class="badge">Co-Lead</span></div>
+                    </div>
+                    <p class="team__name">Unna Regino</p>
+                    <p class="team__role">UI/UX Designer</p>
+                    <a href="https://linkedin.com/in/unna-regino" class="team__linkedin" target="_blank">
+                        <img src="assets/linkedin-icon.png" alt="LinkedIn" width="16" height="16" />
+                        /unna-regino
+                    </a>
+                </div>
+
+                <div class="team__member">
+                    <div class="team__photo-wrap">
+                        <img src="assets/member-jan-kristine-oducayen.png" alt="Jan Kristine Oducayen"
+                            class="team__photo" />
+                        <div class="team__badges"><span class="badge">Co-Lead</span></div>
+                    </div>
+                    <p class="team__name">Jan Kristine Oducayen</p>
+                    <p class="team__role">UI/UX Designer</p>
+                    <a href="https://linkedin.com/in/jankristine" class="team__linkedin" target="_blank">
+                        <img src="assets/linkedin-icon.png" alt="LinkedIn" width="16" height="16" />
+                        /jankristine
+                    </a>
+                </div>
+
+                <div class="team__member">
+                    <div class="team__photo-wrap">
+                        <img src="assets/member-pinkaew-%20nawanukool.png" alt="Pinkaew Nawanukool"
+                            class="team__photo" />
+                        <div class="team__badges"><span class="badge">Co-PM</span></div>
+                    </div>
+                    <p class="team__name">Pinkaew Nawanukool</p>
+                    <p class="team__role">UI/UX Designer</p>
+                    <a href="https://linkedin.com/in/pinkaewn" class="team__linkedin" target="_blank">
+                        <img src="assets/linkedin-icon.png" alt="LinkedIn" width="16" height="16" />
+                        /pinkaewn
+                    </a>
+                </div>
+
+                <div class="team__member">
+                    <div class="team__photo-wrap">
+                        <img src="assets/member-kausaliya-narendraswari.png" alt="Kausalya Narendraswari"
+                            class="team__photo" />
+                        <div class="team__badges"></div>
+                    </div>
+                    <p class="team__name">Kausalya Narendraswari</p>
+                    <p class="team__role">UI/UX Designer</p>
+                    <a href="https://linkedin.com/in/Kausalya-narendraswari" class="team__linkedin" target="_blank">
+                        <img src="assets/linkedin-icon.png" alt="LinkedIn" width="16" height="16" />
+                        /Kausalya-narendraswari
+                    </a>
+                </div>
+
+            </div>
+
+            <!-- Row 3 -->
+            <div class="team__grid team__grid--three">
+
+                <div class="team__member">
+                    <div class="team__photo-wrap">
+                        <img src="assets/member-vaishnavi-yelai.png" alt="Vaishnavi Yelai" class="team__photo" />
+                        <div class="team__badges"></div>
+                    </div>
+                    <p class="team__name">Vaishnavi Yelai</p>
+                    <p class="team__role">UI/UX Designer</p>
+                    <a href="https://linkedin.com/in/vaishnavi-yelai" class="team__linkedin" target="_blank">
+                        <img src="assets/linkedin-icon.png" alt="LinkedIn" width="16" height="16" />
+                        /vaishnavi-yelai
+                    </a>
+                </div>
+
+                <div class="team__member">
+                    <div class="team__photo-wrap">
+                        <img src="assets/member-jaskirat-singh.png" alt="Jaskirat Singh" class="team__photo" />
+                        <div class="team__badges"></div>
+                    </div>
+                    <p class="team__name">Jaskirat Singh</p>
+                    <p class="team__role">UI/UX Designer</p>
+                    <a href="https://linkedin.com/in/jaskirat-singh05" class="team__linkedin" target="_blank">
+                        <img src="assets/linkedin-icon.png" alt="LinkedIn" width="16" height="16" />
+                        /jaskirat-singh05
+                    </a>
+                </div>
+
+                <div class="team__member">
+                    <div class="team__photo-wrap">
+                        <img src="assets/member-karanveer-singh.png" alt="Karanveer Singh" class="team__photo" />
+                        <div class="team__badges"></div>
+                    </div>
+                    <p class="team__name">Karanveer Singh</p>
+                    <p class="team__role">UI/UX Designer</p>
+                    <a href="https://linkedin.com/in/karanveer-singh-saini" class="team__linkedin" target="_blank">
+                        <img src="assets/linkedin-icon.png" alt="LinkedIn" width="16" height="16" />
+                        /karanveer-singh-saini
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ─── FINAL CTA ──────────────────────────────────────────────── -->
+    <section class="cta-section">
+        <div class="container container--narrow text-center">
+            <h2 class="cta-section__heading">Reano Behind the Scenes</h2>
+            <p class="cta-section__sub">Step into Reano's design and development flow and see how your inspirations
+                transform into a complete interior style.</p>
+            <div class="cta-section__actions">
+                <a href="https://www.figma.com/design/YYDFpvrY80F8qq3b6uTNpG/Reano-2026?node-id=0-1&t=oWjbL3zDGqq4bema-1"
+                    class="btn btn--white" target="_blank">
+                    <img src="assets/figma-icon.png" alt="Figma" width="22" height="22" />
+                    Figma
+                </a>
+                <a href="https://github.com/keipalg/reano" class="btn btn--white" target="_blank">
+                    <img src="assets/github-icon.png" alt="GitHub" width="22" height="22" />
+                    Github
+                </a>
+            </div>
+        </div>
+        <img src="assets/chair-lined.svg" alt="" class="cta-section__chair" aria-hidden="true" />
+    </section>
+
+    <!-- ─── CONTACT ───────────────────────────────────────────────── -->
+    <section class="contact" id="contact">
+        <div class="container">
+            <div class="contact__grid">
+
+                <div class="contact__left">
+                    <div class="contact__brand">
+                        <img src="assets/header-logo.svg" alt="Reano" class="contact__logo" />
+                    </div>
+                    <h2 class="contact__heading">
+                        Ready to design your space with more confidence and less guesswork?
+                    </h2>
+                    <p class="contact__sub">
+                        Questions, feedback, or collaboration ideas — we'd love to hear from you.
+                    </p>
+                </div>
+
+                <div class="contact__right">
+                    <form class="contact-form" novalidate>
+                        <div class="contact-form__field">
+                            <input type="text" placeholder="Your Name" class="contact-form__input" />
+                        </div>
+                        <div class="contact-form__field">
+                            <input type="email" placeholder="Email Address" class="contact-form__input" />
+                        </div>
+                        <div class="contact-form__field">
+                            <input type="tel" placeholder="Phone Number (optional)" class="contact-form__input" />
+                        </div>
+                        <div class="contact-form__field contact-form__field--textarea">
+                            <textarea placeholder="Message"
+                                class="contact-form__input contact-form__textarea"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn--primary contact-form__submit">Leave us a Message</button>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ─── FOOTER ────────────────────────────────────────────────── -->
+    <footer class="footer">
+        <p>Reano 2026 &copy; All rights reserved.</p>
+    </footer>
+
+    <script src="main.js"></script>
 </body>
 
 </html>
