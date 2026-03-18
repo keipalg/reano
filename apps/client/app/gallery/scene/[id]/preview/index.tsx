@@ -117,7 +117,7 @@ const Preview = () => {
                         setVbTitle(vbDetail.title);
                         setVbImageUrl(vbDetail.url || null);
                     } catch (e) {
-                        console.error("Failed to load vision board:", e);
+                        console.log("Failed to load vision board:", e);
                     }
                 }
             } catch (e) {
