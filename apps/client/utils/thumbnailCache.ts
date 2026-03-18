@@ -3,6 +3,8 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const THUMBNAIL_CACHE_DIR = `${FileSystem.documentDirectory}thumbnails/`;
 const CACHE_METADATA_KEY = "thumbnail_cache_metadata";
+const GALLERY_CACHE_DIR = `${FileSystem.documentDirectory}gallery-thumbnails/`;
+const GALLERY_CACHE_METADATA_KEY = "gallery_thumbnail_cache_metadata";
 
 export interface CachedThumbnail {
     sceneId: string;
@@ -259,5 +261,147 @@ export const getCacheStats = async (): Promise<{
     } catch (error) {
         console.error("Failed to get cache stats:", error);
         return { count: 0, totalSize: 0 };
+    }
+};
+
+// =========================================
+// Gallery Item Thumbnail Cache (with resizing)
+// =========================================
+
+export interface GalleryThumbnailItem {
+    id: string;
+    path: string;
+    url: string;
+}
+
+interface GalleryCacheMetadata {
+    [id: string]: {
+        id: string;
+        path: string;
+        url: string;
+        localUri: string;
+        cachedAt: string;
+    };
+}
+
+const ensureGalleryCacheDir = async (): Promise<void> => {
+    const dirInfo = await FileSystem.getInfoAsync(GALLERY_CACHE_DIR);
+    if (!dirInfo.exists) {
+        await FileSystem.makeDirectoryAsync(GALLERY_CACHE_DIR, {
+            intermediates: true,
+        });
+    }
+};
+
+const getGalleryCacheMetadata = async (): Promise<GalleryCacheMetadata> => {
+    try {
+        const data = await AsyncStorage.getItem(GALLERY_CACHE_METADATA_KEY);
+        return data ? JSON.parse(data) : {};
+    } catch {
+        return {};
+    }
+};
+
+const saveGalleryCacheMetadata = async (metadata: GalleryCacheMetadata): Promise<void> => {
+    try {
+        await AsyncStorage.setItem(GALLERY_CACHE_METADATA_KEY, JSON.stringify(metadata));
+    } catch (error) {
+        console.error("Failed to save gallery cache metadata:", error);
+    }
+};
+
+export const resolveGalleryThumbnailBatch = async (
+    items: GalleryThumbnailItem[],
+): Promise<Map<string, string>> => {
+    const result = new Map<string, string>();
+    if (items.length === 0) return result;
+
+    const metadata = await getGalleryCacheMetadata();
+    const staleIds: string[] = [];
+
+    await Promise.all(
+        items.map(async ({ id, path, url }) => {
+            const cached = metadata[id];
+            if (!cached) return;
+
+            if (cached.path !== path || cached.url !== url) {
+                staleIds.push(id);
+                return;
+            }
+
+            const fileInfo = await FileSystem.getInfoAsync(cached.localUri);
+            if (!fileInfo.exists) {
+                staleIds.push(id);
+                return;
+            }
+
+            result.set(id, cached.localUri);
+        }),
+    );
+
+    if (staleIds.length > 0) {
+        for (const id of staleIds) delete metadata[id];
+        await saveGalleryCacheMetadata(metadata);
+    }
+
+    return result;
+};
+
+export const downloadAndCacheGalleryThumbnail = async (
+    id: string,
+    path: string,
+    url: string,
+): Promise<string | null> => {
+    try {
+        await ensureGalleryCacheDir();
+
+        const localUri = `${GALLERY_CACHE_DIR}${id}.jpg`;
+
+        const downloadResult = await FileSystem.downloadAsync(url, localUri);
+        if (downloadResult.status !== 200) {
+            console.error(
+                `[GalleryThumbnailCache] Download failed for ${id}: HTTP ${downloadResult.status}`,
+            );
+            return null;
+        }
+
+        const metadata = await getGalleryCacheMetadata();
+        metadata[id] = {
+            id,
+            path,
+            url,
+            localUri,
+            cachedAt: new Date().toISOString(),
+        };
+        await saveGalleryCacheMetadata(metadata);
+
+        return localUri;
+    } catch (error) {
+        console.error("[GalleryThumbnailCache] Failed to download and cache:", error);
+        return null;
+    }
+};
+
+export const invalidateGalleryThumbnailCache = async (
+    id: string,
+    deleteFile = true,
+): Promise<void> => {
+    try {
+        const metadata = await getGalleryCacheMetadata();
+        const cached = metadata[id];
+
+        if (cached) {
+            if (deleteFile) {
+                try {
+                    await FileSystem.deleteAsync(cached.localUri, { idempotent: true });
+                } catch {
+                    // Ignore file deletion errors
+                }
+            }
+            delete metadata[id];
+            await saveGalleryCacheMetadata(metadata);
+        }
+    } catch (error) {
+        console.error("[GalleryThumbnailCache] Failed to invalidate cache:", error);
     }
 };

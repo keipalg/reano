@@ -22,6 +22,11 @@ import {
     type RecolouredImageItem,
 } from "@/utils/galleryApi";
 import { fetchVisionBoardDetail } from "@/utils/furnitureApi";
+import {
+    resolveGalleryThumbnailBatch,
+    downloadAndCacheGalleryThumbnail,
+    type GalleryThumbnailItem,
+} from "@/utils/thumbnailCache";
 
 export type GalleryItem = {
     id: string;
@@ -45,6 +50,9 @@ const SceneDetail = () => {
     const [vbImageUrl, setVbImageUrl] = useState<string | null>(null);
     const [vbTitle, setVbTitle] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(true);
+    const [thumbnailCache, setThumbnailCache] = useState<Map<string, string>>(
+        new Map(),
+    );
 
     const scene = useMemo(() => {
         return scenes.find((s) => s.id === id);
@@ -72,10 +80,40 @@ const SceneDetail = () => {
                         setVbTitle(vbDetail.title);
                         setVbImageUrl(vbDetail.url || null);
                     } catch (e) {
-                        console.error("Failed to load vision board:", e);
+                        console.log("Failed to load vision board:", e);
                     }
                 }
                 setRecolouredImages(rc);
+
+                // Build thumbnail items for caching
+                const thumbnailItems: GalleryThumbnailItem[] = [
+                    ...ss.map((s) => ({
+                        id: s.id,
+                        path: s.path,
+                        url: s.url,
+                    })),
+                    ...rc.map((r) => ({
+                        id: r.id,
+                        path: r.path,
+                        url: r.url,
+                    })),
+                ];
+
+                // Resolve cached thumbnails
+                const cachedThumbnails =
+                    await resolveGalleryThumbnailBatch(thumbnailItems);
+                setThumbnailCache(cachedThumbnails);
+
+                // Cache missing thumbnails in background
+                thumbnailItems.forEach((item) => {
+                    if (!cachedThumbnails.has(item.id)) {
+                        downloadAndCacheGalleryThumbnail(
+                            item.id,
+                            item.path,
+                            item.url,
+                        ).catch(() => {});
+                    }
+                });
             } catch (e) {
                 console.error("Failed to load items:", e);
             } finally {
@@ -167,12 +205,17 @@ const SceneDetail = () => {
         id: item.id,
         type: item.type,
         title: item.title,
-        imageUrl: item.url,
+        imageUrl: thumbnailCache.get(item.id) || item.url,
         icon: getItemIcon(item.type),
     }));
 
-    const handleItemPress = (index: number) => {
-        router.push(`/gallery/scene/${id}/preview?index=${index}`);
+    const handleItemPress = (index: number, type: GalleryItem["type"]) => {
+        if (type === "recoloured") {
+            const item = allItems[index];
+            router.push(`/gallery/recolour/${item.id}`);
+        } else {
+            router.push(`/gallery/scene/${id}/preview?index=${index}`);
+        }
     };
 
     return (
@@ -208,7 +251,9 @@ const SceneDetail = () => {
                                 _extra={{ className: "col-span-1" }}
                             >
                                 <Pressable
-                                    onPress={() => handleItemPress(index)}
+                                    onPress={() =>
+                                        handleItemPress(index, item.type)
+                                    }
                                     className="aspect-square"
                                 >
                                     <Box className="w-full h-full bg-gray-200 rounded-md overflow-hidden relative">
