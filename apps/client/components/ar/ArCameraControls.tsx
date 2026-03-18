@@ -1,10 +1,11 @@
-import { useRef, useState, forwardRef, useImperativeHandle } from "react";
-import { TouchableOpacity, Dimensions } from "react-native";
+import { useRef, useState, forwardRef, useImperativeHandle, useEffect } from "react";
+import { TouchableOpacity, Dimensions, ActivityIndicator, Text } from "react-native";
 import { Image } from "expo-image";
 import * as FileSystem from "expo-file-system/legacy";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import * as Haptics from "expo-haptics";
 import Ionicons from "@expo/vector-icons/Ionicons";
+import { VideoView, useVideoPlayer } from "expo-video";
 import { ReanoIcon } from "@/components/common/icons/ReanoIcon";
 import { Box } from "@/components/ui/box";
 import { useAuthStore } from "@/store/authStore";
@@ -64,7 +65,30 @@ export const ArCameraControls = forwardRef<
     const [isSaved, setIsSaved] = useState(false);
     const [previewSheetHeight, setPreviewSheetHeight] = useState(0);
     const [justCaptured, setJustCaptured] = useState(false);
+    const [isVideoLoading, setIsVideoLoading] = useState(false);
     const previewSheetRef = useRef<BottomSheet>(null);
+
+    const videoPlayer = useVideoPlayer(capturedVideoUri || "", (player) => {
+        player.loop = false;
+        if (capturedVideoUri) {
+            player.play();
+        }
+    });
+
+    useEffect(() => {
+        if (capturedVideoUri && videoPlayer) {
+            setIsVideoLoading(true);
+            const checkStatus = setInterval(() => {
+                if (videoPlayer.status === 'readyToPlay') {
+                    setIsVideoLoading(false);
+                    videoPlayer.play();
+                    clearInterval(checkStatus);
+                }
+            }, 100);
+
+            return () => clearInterval(checkStatus);
+        }
+    }, [capturedVideoUri, videoPlayer]);
 
     const handleTakeScreenshot = async () => {
         if (!navigatorRef.current) return;
@@ -316,6 +340,18 @@ export const ArCameraControls = forwardRef<
                                 0.85,
                         }}
                     />
+                </Box>
+            ) : capturedVideoUri ? (
+                <Box className="absolute inset-0 bg-black">
+                    <VideoView
+                        player={videoPlayer}
+                        style={{ width: "100%", height: "100%" }}
+                        contentFit="contain"
+                        nativeControls={true}
+                    />
+                    {isVideoLoading && (
+                        <ActivityIndicator size="large" color="#fff" style={{ position: "absolute" }} />
+                    )}
                 </Box>
             ) : (
                 <TouchableOpacity

@@ -2,6 +2,7 @@ import BackButton from "@/components/common/button/BackButton";
 import ConfirmationModal from "@/components/common/modal/ConfirmationModal";
 import PreviewLayout, {
     type PreviewAction,
+    type PreviewLayoutRef,
 } from "@/components/preview/PreviewLayout";
 import { useGenerateMasks } from "@/hooks/recolouring/useGenerateMasks";
 import { useSuggestColors } from "@/hooks/recolouring/useSuggestColors";
@@ -29,7 +30,7 @@ import * as FileSystem from "expo-file-system/legacy";
 import { Image as ExpoImage } from "expo-image";
 import * as MediaLibrary from "expo-media-library";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Linking, View } from "react-native";
 
 type ItemType =
@@ -83,6 +84,8 @@ const Preview = () => {
     const [showDeleteModal, setShowDeleteModal] = useState(false);
 
     const initialIndex = parseInt(index || "0", 10);
+
+    const previewRef = useRef<PreviewLayoutRef>(null);
 
     const scene = useMemo(() => {
         return scenes.find((s) => s.id === id);
@@ -377,9 +380,8 @@ const Preview = () => {
                 return {
                     reanoIcon: "play",
                     reanoIconPressed: "play-active",
+                    onPress: () => previewRef.current?.play(),
                     label: "Play",
-                    onPress: () =>
-                        currentItem.url && Linking.openURL(currentItem.url),
                 };
             case "ar-preview":
                 return {
@@ -443,9 +445,11 @@ const Preview = () => {
         <View style={{ flex: 1 }}>
             <BackButton />
             <PreviewLayout
+                ref={previewRef}
                 title={scene?.title}
                 subtitle={formatDateTime(currentItem.createdAt)}
-                imageUrl={currentItem.url}
+                imageUrl={currentItem.type !== "video" ? currentItem.url : undefined}
+                videoUrl={currentItem.type === "video" ? currentItem.url : undefined}
                 leftAction={{
                     reanoIcon: "delete",
                     reanoIconPressed: "delete-active",
