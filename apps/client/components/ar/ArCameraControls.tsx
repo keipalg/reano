@@ -1,11 +1,18 @@
-import { useRef, useState, forwardRef, useImperativeHandle, useEffect } from "react";
-import { TouchableOpacity, Dimensions, ActivityIndicator, Text } from "react-native";
+import {
+    useRef,
+    useState,
+    forwardRef,
+    useImperativeHandle,
+    useEffect,
+} from "react";
+import { TouchableOpacity, Dimensions, ActivityIndicator } from "react-native";
 import { Image } from "expo-image";
 import * as FileSystem from "expo-file-system/legacy";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import * as Haptics from "expo-haptics";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { VideoView, useVideoPlayer } from "expo-video";
+import { useRouter } from "expo-router";
 import { ReanoIcon } from "@/components/common/icons/ReanoIcon";
 import { Box } from "@/components/ui/box";
 import { useAuthStore } from "@/store/authStore";
@@ -51,6 +58,7 @@ export const ArCameraControls = forwardRef<
     );
     const setSceneId = useRecolouringStore((state) => state.setSceneId);
     const showToast = useToastStore((state) => state.show);
+    const router = useRouter();
 
     const [isRecording, setIsRecording] = useState(false);
     const [capturedImageUri, setCapturedImageUri] = useState<string | null>(
@@ -79,7 +87,7 @@ export const ArCameraControls = forwardRef<
         if (capturedVideoUri && videoPlayer) {
             setIsVideoLoading(true);
             const checkStatus = setInterval(() => {
-                if (videoPlayer.status === 'readyToPlay') {
+                if (videoPlayer.status === "readyToPlay") {
                     setIsVideoLoading(false);
                     videoPlayer.play();
                     clearInterval(checkStatus);
@@ -134,6 +142,7 @@ export const ArCameraControls = forwardRef<
         setSceneId(scene?.id ?? null);
 
         resetPreview();
+        router.push("/recolouring/preview");
     };
 
     const handleClosePreview = () => {
@@ -350,7 +359,11 @@ export const ArCameraControls = forwardRef<
                         nativeControls={true}
                     />
                     {isVideoLoading && (
-                        <ActivityIndicator size="large" color="#fff" style={{ position: "absolute" }} />
+                        <ActivityIndicator
+                            size="large"
+                            color="#fff"
+                            style={{ position: "absolute" }}
+                        />
                     )}
                 </Box>
             ) : (
