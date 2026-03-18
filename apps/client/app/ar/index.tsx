@@ -185,6 +185,7 @@ export default function ARScreen() {
 
     const [exitModalVisible, setExitModalVisible] = useState(false);
     const [resetModalVisible, setResetModalVisible] = useState(false);
+    const [saveModalVisible, setSaveModalVisible] = useState(false);
     const [isPlaneDetected, setIsPlaneDetected] = useState(false);
     const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
@@ -197,7 +198,6 @@ export default function ARScreen() {
     };
 
     const handleExitCancel = () => {
-        setExitModalVisible(false);
         router.back();
     };
 
@@ -221,17 +221,11 @@ export default function ARScreen() {
         if (!hasFurniture) {
             return;
         }
-        setResetModalVisible(true);
     };
 
     const handleResetConfirm = () => {
-        setResetModalVisible(false);
         clearAll();
         setSelectedFurnitureItem(null);
-    };
-
-    const handleResetCancel = () => {
-        setResetModalVisible(false);
     };
 
     const handleModelClick = (skuId: string) => {
@@ -321,21 +315,28 @@ export default function ARScreen() {
             )}
             <ConfirmationModal
                 showModal={exitModalVisible}
-                setShowModal={() => {}}
-                title="Keep your progress?"
-                text="Save your changes before heading back."
+                setShowModal={setExitModalVisible}
+                title="Unsaved Changes"
+                text="Save your scene before leaving?"
                 confirmLabel="Save & Exit"
                 onConfirm={handleExitConfirm}
                 onCancel={handleExitCancel}
             />
             <ConfirmationModal
                 showModal={resetModalVisible}
-                setShowModal={() => {}}
-                title="Reset Scene?"
-                text="This will remove all furniture from the scene."
-                confirmLabel="Reset"
+                setShowModal={setResetModalVisible}
+                title="Restart Your Room?"
+                text="Start fresh with a clean space, your current design will be removed."
+                confirmLabel="Confirm"
                 onConfirm={handleResetConfirm}
-                onCancel={handleResetCancel}
+            />
+            <ConfirmationModal
+                showModal={saveModalVisible}
+                setShowModal={setSaveModalVisible}
+                title="Save Your Room?"
+                text="You’ll be able to reopen and edit this scene from your gallery."
+                confirmLabel="Confirm"
+                onConfirm={handleSaveScene}
             />
         </Box>
     );
