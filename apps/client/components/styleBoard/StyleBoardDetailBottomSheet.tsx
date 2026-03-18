@@ -8,7 +8,6 @@ import Animated, {
 } from "react-native-reanimated";
 import { useEffect, useRef, useState } from "react";
 import IconButtonWithText from "../common/button/IconButtonWithText";
-import { FontAwesome, MaterialCommunityIcons } from "@expo/vector-icons";
 import { StyleBoard, useStyleBoardStore } from "@/store/styleBoardStore";
 import SecondaryButton from "../common/button/SecondaryButton";
 import PrimaryButton from "../common/button/PrimaryButton";
@@ -22,6 +21,8 @@ import { useRoomTypeStore } from "@/store/roomTypeStore";
 import { useFilterStore } from "@/store/filterStore";
 import { useVisionBoardStore } from "@/store/visionBoardStore";
 import { ReanoIcon } from "../common/icons/ReanoIcon";
+import { useToastStore } from "@/store/toastStore";
+import SkiaProgressOverlay from "../common/SkiaProgressOverlay";
 
 const StyleBoardDetailBottomSheet = ({
     styleboard,
@@ -49,6 +50,7 @@ const StyleBoardDetailBottomSheet = ({
 
     const { roomTypeIds, selectRoomTypes, resetCreateVb } =
         useStyleBoardStore();
+    const showToast = useToastStore((state) => state.show);
     const { roomTypes, updateRoomType } = useRoomType();
     const { roomTypes: fullRoomTypes } = useRoomTypes();
 
@@ -63,7 +65,7 @@ const StyleBoardDetailBottomSheet = ({
         (state) => state.setSelectedVisionBoardId,
     );
 
-    const { deleteStyleBoard } = useDeleteStyleBoard();
+    const { deleteStyleBoard, isPending: isDeletePending, isError: isDeleteError } = useDeleteStyleBoard();
 
     useEffect(() => {
         resetCreateVb();
@@ -284,14 +286,15 @@ const StyleBoardDetailBottomSheet = ({
                             ? "Continue to AR"
                             : "Save"
                 }
-                onConfirm={() => {
+                onConfirm={async () => {
                     if (confirmAction === "delete") {
-                        deleteStyleBoard({ vbId: styleboard.id });
+                        await deleteStyleBoard({ vbId: styleboard.id });
+                        showToast("Style board deleted");
                         router.back();
                     }
 
                     if (confirmAction === "saveRoomType") {
-                        updateRoomType({
+                        await updateRoomType({
                             id: styleboard.id,
                             selectedRoomTypeIds: roomTypeIds,
                         });
@@ -310,7 +313,7 @@ const StyleBoardDetailBottomSheet = ({
                                 (rt) => rt.id === currentSelectedRoomType.id,
                             );
                             if (!alreadyAssociated) {
-                                updateRoomType({
+                                await updateRoomType({
                                     id: styleboard.id,
                                     selectedRoomTypeIds: [
                                         ...styleboard.roomTypes.map(
@@ -367,6 +370,17 @@ const StyleBoardDetailBottomSheet = ({
                         </View>
                     )}
             </ConfirmationModal>
+
+            <SkiaProgressOverlay
+                visible={
+                    isDeletePending
+                }
+                label={
+                    isDeletePending
+                        ? "Deleting Style Board..."
+                        : ""
+                }
+            />
         </>
     );
 };

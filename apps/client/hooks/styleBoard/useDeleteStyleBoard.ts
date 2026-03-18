@@ -26,8 +26,8 @@ const useDeleteStyleBoard = () => {
             console.log("StyleBoard deleted successfully:");
             return res.json();
         },
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ["visionboard"] });
+        onSuccess: async () => {
+            await queryClient.refetchQueries({ queryKey: ["visionboard"] });
         },
     });
 

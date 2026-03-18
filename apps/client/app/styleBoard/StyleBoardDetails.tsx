@@ -117,14 +117,12 @@ const StyleBoardDetails = () => {
                                 {
                                     presetStyleBoard.characters.map((character, index) => (
                                         <View key={index} className="flex-row flex-wrap items-center mt-2 gap-3">
-                                            <ReanoIcon name="check" size={16} />
+                                            <ReanoIcon name="check" size={16} color="black" />
                                             <Text className="text-sm font-body">{character}</Text>
                                         </View>
                                     ))
                                 }
                             </View>
-                            {/* ))}
-                    </View> */}
                             <PrimaryButton
                                 className="mt-4 mb-6"
                                 onPress={() => {

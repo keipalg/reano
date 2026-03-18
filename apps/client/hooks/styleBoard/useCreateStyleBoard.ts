@@ -61,8 +61,8 @@ const useCreateStyleBoard = () => {
             );
             return data;
         },
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ["visionboard"] });
+        onSuccess: async () => {
+            await queryClient.refetchQueries({ queryKey: ["visionboard"] });
         },
     });
 

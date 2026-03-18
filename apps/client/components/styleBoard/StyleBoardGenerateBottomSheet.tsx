@@ -4,24 +4,25 @@ import GorhomBottomSheet from "@gorhom/bottom-sheet";
 import Animated, { interpolate, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { forwardRef, useEffect, useRef, useState } from 'react';
 import IconButtonWithText from '../common/button/IconButtonWithText';
-import { AntDesign, Ionicons, MaterialIcons } from '@expo/vector-icons';
 import { useStyleBoardStore } from '@/store/styleBoardStore';
 import { AnalysisType } from '../../../server/src/features/visionboard/vbValidation';
 import useRegenerateStyleBoard from '@/hooks/styleBoard/useGenerateStyleBoard';
 import useStyleBoardCapture from '@/hooks/styleBoard/useStyleBoardCapture';
-import { Spinner } from '../ui/spinner';
 import { useOnboardingStore } from '@/store/onboardingStore';
 import SkiaProgressOverlay from '../common/SkiaProgressOverlay';
 import { ReanoIcon } from '../common/icons/ReanoIcon';
+import { useToastStore } from '@/store/toastStore';
 
 type StyleBoardGenerateBottomSheetProps = {
     editorRef: React.RefObject<View | null>;
     targetRef?: React.RefObject<View | null>;
+    setForceDisableEditing?: (value: boolean) => void;
 };
 
 const StyleBoardGenerateBottomSheet = forwardRef<GorhomBottomSheet, StyleBoardGenerateBottomSheetProps>(
-    ({ editorRef, targetRef }, ref) => {
+    ({ editorRef, targetRef, setForceDisableEditing }, ref) => {
 
+        const showToast = useToastStore((s) => s.show);
         const { captureStyleBoard } = useStyleBoardCapture();
         const { hasSeenStyleBoardTip, currentStyleBoardTip, setCurrentStyleBoardTip } = useOnboardingStore();
         const { draftStyleBoards, currentStyleBoardIndex, addDraftStyleBoard } = useStyleBoardStore();
@@ -60,7 +61,7 @@ const StyleBoardGenerateBottomSheet = forwardRef<GorhomBottomSheet, StyleBoardGe
                 generateSheetRef.current?.close();
                 setGenerateType(type);
 
-                const tmpUri = await captureStyleBoard(editorRef, false);
+                const tmpUri = await captureStyleBoard(editorRef, false, setForceDisableEditing);
 
                 if (!currentDraft) {
                     console.error("No current draft style board found");
@@ -105,6 +106,7 @@ const StyleBoardGenerateBottomSheet = forwardRef<GorhomBottomSheet, StyleBoardGe
                 };
                 setConfirmAction(true);
                 await addDraftStyleBoard(updatedDraft, false);
+                showToast(`${generateType == "title" ? "Style Name" : generateType == "colors" ? "Colors" : generateType == "keywords" ? "Keywords" : "Style Board"} Rgenerated`);
             } catch (error) {
                 console.error("Error regenerating style board:", error);
             }

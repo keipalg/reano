@@ -4,11 +4,6 @@ import { localImage } from "@/store/styleBoardStore";
 import createClient from "@/utils/honoClient";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
-type PresetStyleBoardInput = {
-    images: localImage[];
-    roomTypeIds: string[];
-    screenshotUri: string;
-};
 const usePresetStyleBoard = () => {
     const token = useAuthStore((state) => state.token);
     const queryClient = useQueryClient();
@@ -58,8 +53,8 @@ const usePresetStyleBoard = () => {
             console.log("Preset StyleBoard created successfully:");
             return res.json();
         },
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ["visionboard"] });
+        onSuccess: async () => {
+            await queryClient.refetchQueries({ queryKey: ["visionboard"] });
         },
     });
 
