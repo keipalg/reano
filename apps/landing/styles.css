@@ -62,18 +62,18 @@ ul  { list-style: none; }
 /* ═══════════════════════════════════════════════════════════════
    SHARED TYPOGRAPHY
 ═══════════════════════════════════════════════════════════════ */
-/* Desktop: 56px / Mobile: 24px */
+/* Desktop: 36px / Mobile: 20px */
 .section-heading {
-  font-size: clamp(24px, 3.9vw, 56px);
+  font-size: clamp(20px, 2.81vw, 36px);
   font-weight: 700;
   line-height: 1.21;
   letter-spacing: var(--letter-spacing);
   color: var(--neutral-100);
 }
 
-/* Desktop: 40px medium / Mobile: 18px regular */
+/* Desktop: 24px medium / Mobile: 16px regular */
 .section-body {
-  font-size: clamp(18px, 2.8vw, 40px);
+  font-size: clamp(16px, 1.875vw, 24px);
   font-weight: 500;
   line-height: 1.3;
   color: var(--neutral-100);
@@ -93,10 +93,10 @@ ul  { list-style: none; }
   padding: 23px 35px;
   border-radius: 46px;
   font-family: var(--font-family);
-  font-size: 20px;
+  font-size: 14px;
   font-weight: 600;
   letter-spacing: var(--letter-spacing);
-  line-height: var(--lh-24);
+  line-height: var(--lh-16);
   cursor: pointer;
   border: 2px solid transparent;
   transition: opacity 0.2s, transform 0.15s;
@@ -124,6 +124,7 @@ ul  { list-style: none; }
   background: var(--neutral-0);
   color: var(--neutral-100);
   border-color: var(--neutral-0);
+  padding-block: 14px;
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -163,7 +164,7 @@ ul  { list-style: none; }
   margin-left: auto;
 }
 .nav__links a {
-  font-size: 20px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--neutral-0);
   letter-spacing: var(--letter-spacing);
@@ -198,6 +199,7 @@ ul  { list-style: none; }
 .nav__close {
   display: none;
 }
+.nav__close img { filter: brightness(0) invert(1); }
 
 body.menu-open {
   overflow: hidden;
@@ -205,10 +207,10 @@ body.menu-open {
 
 /* ═══════════════════════════════════════════════════════════════
    HERO
-   Desktop heading: 64px bold, lh 66px
-   Desktop sub:     36px medium, lh 45px, w 886px
-   Mobile heading:  36px bold
-   Mobile sub:      20px medium
+   Desktop heading: 42px bold, lh 44px
+   Desktop sub:     24px medium
+   Mobile heading:  28px bold
+   Mobile sub:      16px medium
 ═══════════════════════════════════════════════════════════════ */
 .hero {
   background-color: var(--main-100);
@@ -223,16 +225,16 @@ body.menu-open {
 }
 
 .hero__heading {
-  font-size: clamp(36px, 4.5vw, 64px);
+  font-size: clamp(28px, 3.28vw, 42px);
   font-weight: 700;
-  line-height: 66px;
+  line-height: 44px;
   color: var(--neutral-0);
   letter-spacing: var(--letter-spacing);
   margin-bottom: 28px;
 }
 
 .hero__sub {
-  font-size: clamp(20px, 2.5vw, 36px);
+  font-size: clamp(16px, 1.875vw, 24px);
   font-weight: 500;
   color: rgba(255, 255, 255, 0.9);
   line-height: 1.25;
@@ -296,8 +298,8 @@ body.menu-open {
 
 /* ═══════════════════════════════════════════════════════════════
    FEATURE CARDS
-   Desktop icon: 180×180px  title: 32px bold  body: 20px medium lh 32px
-   Mobile  icon:  96×96px   title: 20px bold  body: 18px regular lh 24px
+   Desktop icon: 180×180px  title: 22px bold  body: 14px medium
+   Mobile  icon:  96×96px   title: 16px bold  body: 14px regular
 ═══════════════════════════════════════════════════════════════ */
 .feature-cards {
   padding-block: 0 var(--section-pad);
@@ -347,7 +349,7 @@ body.menu-open {
 }
 
 .feature-card__title {
-  font-size: clamp(20px, 2.2vw, 32px);
+  font-size: clamp(16px, 1.72vw, 22px);
   font-weight: 700;
   line-height: 1.4;
   color: var(--neutral-100);
@@ -355,7 +357,7 @@ body.menu-open {
 }
 
 .feature-card__body {
-  font-size: clamp(18px, 1.4vw, 20px);
+  font-size: 14px;
   font-weight: 500;
   color: var(--neutral-100);
   line-height: 1.6;
@@ -372,9 +374,9 @@ body.menu-open {
 
 /* ═══════════════════════════════════════════════════════════════
    FEATURE CAROUSEL
-   Desktop slide title: 40px bold  tracking -0.4px
-   Desktop bullets/body: 28px regular  tracking -0.28px  lh 1.84
-   Mobile  slide title: 20px bold  tracking -0.2px
+   Desktop slide title: 26px bold  tracking -0.26px
+   Desktop bullets/body: 18px regular  tracking -0.18px  lh 1.84
+   Mobile  slide title: 16px bold  tracking -0.2px
    Mobile  bullets/body: 14px regular  tracking -0.7px  lh 1.84
 ═══════════════════════════════════════════════════════════════ */
 .feature-carousel-section {
@@ -384,29 +386,36 @@ body.menu-open {
 
 .carousel {
   position: relative;
+  overflow: hidden;
 }
 
 .carousel__track {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  transition: transform 0.5s ease;
+  will-change: transform;
 }
 
 .carousel__slide {
-  display: grid;
-  grid-template-columns: 436fr 795fr;
-  gap: 80px;
+  display: flex;
+  justify-content: center;
   align-items: center;
+  gap: 70px;
   padding-block: 60px;
-  border-top: 1px solid rgba(188, 188, 188, 0.3);
-}
-
-.carousel__slide:first-child {
-  border-top: none;
+  flex: 0 0 100%;
+  min-width: 0;
 }
 
 .feature-detail__media {
   overflow: hidden;
   box-shadow: 0 4px 10.8px 1px rgba(0, 0, 0, 0.14);
+  width: 291px;
+  height: 398px;
+  flex-shrink: 0;
+}
+
+.feature-detail__text {
+  max-width: 550px;
 }
 
 .feature-detail__media--placeholder {
@@ -419,25 +428,26 @@ body.menu-open {
 
 .feature-video {
   width: 100%;
-  height: auto;
+  height: 100%;
   display: block;
+  object-fit: contain;
 }
 
 .feature-detail__heading {
-  font-size: clamp(20px, 2.8vw, 40px);
+  font-size: clamp(16px, 2.03vw, 26px);
   font-weight: 700;
   line-height: 1.4;
   color: var(--neutral-100);
-  letter-spacing: -0.4px;
+  letter-spacing: -0.26px;
   margin-bottom: 24px;
 }
 
 .feature-detail__body {
-  font-size: clamp(14px, 2vw, 28px);
+  font-size: clamp(14px, 1.41vw, 18px);
   font-weight: 400;
   line-height: 1.4;
   color: var(--neutral-100);
-  letter-spacing: -0.28px;
+  letter-spacing: -0.18px;
   margin-bottom: 24px;
 }
 
@@ -449,20 +459,42 @@ body.menu-open {
   padding-left: 42px;
 }
 .feature-detail__list li {
-  font-size: clamp(14px, 2vw, 28px);
+  font-size: clamp(14px, 1.41vw, 18px);
   font-weight: 400;
   line-height: 1.84;
   color: var(--neutral-100);
-  letter-spacing: -0.28px;
+  letter-spacing: -0.18px;
   display: list-item;
 }
 
-.carousel__dots { display: none; }
+.carousel__dots {
+  display: flex;
+  gap: 11px;
+  justify-content: center;
+  align-items: center;
+  margin-top: 40px;
+}
+
+.carousel__dot {
+  width: 21px;
+  height: 21px;
+  border-radius: 9999px;
+  background: var(--neutral-70);
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  transition: width 0.3s ease, background 0.3s ease;
+  flex-shrink: 0;
+}
+.carousel__dot--active {
+  width: 45px;
+  background: var(--main-100);
+}
 
 /* ═══════════════════════════════════════════════════════════════
    TEAM
-   Desktop: photo 205×228px  name 24px semibold  role 20px  linkedin 18px  badge 20px
-   Mobile:  photo 150×167px  name 16px semibold  role 14px  linkedin 14px  badge 16px
+   Desktop: photo 205×228px  name 16px semibold  role 13px  linkedin 12px  badge 13px
+   Mobile:  photo 150×167px  name 16px semibold  role 13px  linkedin 12px  badge 13px
 ═══════════════════════════════════════════════════════════════ */
 .team {
   background: var(--neutral-0);
@@ -470,7 +502,7 @@ body.menu-open {
 }
 
 .team__heading {
-  font-size: clamp(20px, 3.9vw, 56px);
+  font-size: clamp(20px, 2.81vw, 36px);
   font-weight: 700;
   line-height: 1.21;
   display: flex;
@@ -542,21 +574,22 @@ body.menu-open {
   background: var(--neutral-0);
   color: var(--main-100);
   border: 2px solid var(--main-100);
-  font-size: clamp(16px, 1.4vw, 20px);
+  font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.05px;
 }
 
 .team__name {
-  font-size: clamp(16px, 1.7vw, 24px);
+  font-size: 16px;
   font-weight: 600;
   color: var(--main-100);
   line-height: var(--lh-16);
   letter-spacing: var(--letter-spacing);
+  margin-top: 5px;
 }
 
 .team__role {
-  font-size: clamp(14px, 1.4vw, 20px);
+  font-size: 13px;
   font-weight: 400;
   color: var(--neutral-100);
   line-height: var(--lh-16);
@@ -567,7 +600,7 @@ body.menu-open {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: clamp(14px, 1.3vw, 18px);
+  font-size: 12px;
   font-weight: 400;
   color: var(--neutral-100);
   transition: color 0.2s;
@@ -577,8 +610,8 @@ body.menu-open {
 
 /* ═══════════════════════════════════════════════════════════════
    FINAL CTA
-   Desktop heading: 56px bold  body: 40px medium  buttons: 70px h / 236px w
-   Mobile  heading: 20px bold  body: 18px regular  buttons: 56px h
+   Desktop heading: 36px bold  body: 24px medium
+   Mobile  heading: 20px bold  body: 16px regular
 ═══════════════════════════════════════════════════════════════ */
 .cta-section {
   background: var(--main-100);
@@ -590,15 +623,14 @@ body.menu-open {
 .cta-section__chair {
   position: absolute;
   bottom: 0;
-  right: 0;
+  right: 80px;
   width: clamp(162px, 20vw, 300px);
   height: auto;
-  opacity: 0.2;
   pointer-events: none;
 }
 
 .cta-section__heading {
-  font-size: clamp(20px, 3.9vw, 56px);
+  font-size: clamp(20px, 2.81vw, 36px);
   font-weight: 700;
   color: var(--neutral-0);
   margin-bottom: 20px;
@@ -606,7 +638,7 @@ body.menu-open {
 }
 
 .cta-section__sub {
-  font-size: clamp(18px, 2.8vw, 40px);
+  font-size: clamp(16px, 1.875vw, 24px);
   font-weight: 500;
   color: rgba(255, 255, 255, 0.85);
   margin-bottom: 48px;
@@ -622,9 +654,9 @@ body.menu-open {
 
 /* ═══════════════════════════════════════════════════════════════
    CONTACT
-   Desktop heading: 56px bold  sub: 40px semibold
-   Mobile  heading: 20px bold  sub: 18px regular
-   Input label: 24px semibold (desktop) / 18px (mobile)
+   Desktop heading: 36px bold  sub: 24px semibold
+   Mobile  heading: 20px bold  sub: 16px regular
+   Input label: 16px semibold
    Submit btn: 70px h / 327px w (desktop) / 56px h / full (mobile)
 ═══════════════════════════════════════════════════════════════ */
 .contact {
@@ -657,7 +689,7 @@ body.menu-open {
 }
 
 .contact__heading {
-  font-size: clamp(20px, 3.9vw, 56px);
+  font-size: clamp(20px, 2.81vw, 36px);
   font-weight: 700;
   color: var(--neutral-100);
   line-height: 1.21;
@@ -665,7 +697,7 @@ body.menu-open {
 }
 
 .contact__sub {
-  font-size: clamp(18px, 2.8vw, 40px);
+  font-size: clamp(16px, 1.875vw, 24px);
   font-weight: 600;
   color: var(--neutral-100);
   line-height: 1.3;
@@ -677,7 +709,7 @@ body.menu-open {
 .contact-form {
   display: flex;
   flex-direction: column;
-  gap: 0;
+  gap: 21px;
 }
 
 .contact-form__field {
@@ -693,9 +725,9 @@ body.menu-open {
   background: transparent;
   border: none;
   outline: none;
-  padding: 10px 10px 32px;
+  padding: 7px 7px 21px;
   font-family: var(--font-family);
-  font-size: clamp(18px, 1.7vw, 24px);
+  font-size: 16px;
   font-weight: 600;
   color: var(--neutral-100);
   letter-spacing: var(--letter-spacing);
@@ -714,12 +746,11 @@ body.menu-open {
 .contact-form__submit {
   margin-top: 48px;
   width: 327px;
-  font-size: 20px;
 }
 
 /* ═══════════════════════════════════════════════════════════════
    FOOTER
-   Desktop: 24px semibold  h 122px  radius 40px
+   Desktop: 16px semibold  h 122px  radius 40px
    Mobile:  14px semibold  h  74px  radius 40px
 ═══════════════════════════════════════════════════════════════ */
 .footer {
@@ -730,7 +761,7 @@ body.menu-open {
 }
 
 .footer p {
-  font-size: clamp(14px, 1.7vw, 24px);
+  font-size: 16px;
   font-weight: 600;
   color: var(--white-100);
   letter-spacing: var(--letter-spacing);
@@ -805,9 +836,6 @@ body.menu-open {
     right: 20px;
     background: none;
     border: none;
-    color: var(--neutral-0);
-    font-size: 36px;
-    line-height: 1;
     cursor: pointer;
     padding: 8px;
     opacity: 0.8;
@@ -845,46 +873,28 @@ body.menu-open {
     border-radius: 0;
     border-width: 4px;
   }
-  .feature-card__title { font-size: 20px; letter-spacing: -0.2px; }
+  .feature-card__title { font-size: 20px; letter-spacing: -0.16px; }
   .feature-card__body  { font-size: 18px; font-weight: 400; line-height: 1.33; }
 
   /* Feature detail — media on top, text below */
   .carousel__slide {
-    grid-template-columns: 1fr;
+    flex-direction: column;
     gap: 28px;
-    padding-block: 40px;
-  }
-  .carousel__slide:first-child {
-    padding-top: 0;
+    padding-block: 0 40px;
   }
   .feature-detail__media {
     order: 1;
     margin-inline: 60px;
+    aspect-ratio: 9 / 16;
   }
   .feature-detail__text { order: 2; }
   .feature-detail__heading { font-size: 20px; letter-spacing: -0.2px; }
-  .feature-detail__body    { font-size: 14px; letter-spacing: -0.7px; }
+  .feature-detail__body    { font-size: 18px; letter-spacing: -0.7px; }
   .feature-detail__list    { padding-left: 21px; }
-  .feature-detail__list li { font-size: 14px; letter-spacing: -0.7px; }
+  .feature-detail__list li { font-size: 18px; letter-spacing: -0.7px; }
 
-  /* Carousel dots — visible on mobile */
-  .carousel__dots {
-    display: flex;
-    gap: 8px;
-    justify-content: center;
-    margin-top: 32px;
-  }
-  .carousel__dot {
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    background: var(--neutral-50);
-    border: none;
-    cursor: pointer;
-    padding: 0;
-    transition: background 0.2s;
-  }
-  .carousel__dot--active { background: var(--main-100); }
+  /* Carousel dots */
+  .carousel__dots { margin-top: 24px; }
 
   /* Team */
   .team__heading { font-size: 20px; line-height: 1.4; gap: 8px; margin-bottom: 40px; }
@@ -894,19 +904,23 @@ body.menu-open {
   .team__grid--three .team__member:last-child { grid-column: 1 / -1; justify-self: center; }
   .team__name    { font-size: 16px; }
   .team__role    { font-size: 14px; }
-  .team__linkedin { font-size: 14px; }
+  .team__linkedin { font-size: 11px; }
   .team__linkedin img { width: 18px; height: auto; }
   .badge         { font-size: 16px; }
 
   /* CTA */
-  .cta-section__heading { font-size: 20px; line-height: 1.4; }
+  .cta-section__chair { right: 0; }
+  .cta-section        { padding-block: 100px 130px; }
+  .cta-section__heading { font-size: 24px; line-height: 1.4; }
   .cta-section__sub     { font-size: 18px; font-weight: 400; }
   .cta-section__actions { flex-direction: column; align-items: center; gap: 16px; }
   .cta-section .btn--white { width: 100%; max-width: 260px; }
 
   /* Contact */
   .contact__grid   { gap: 40px; }
-  .contact__left   { align-items: center; text-align: center; }
+  .contact__left   { align-items: stretch; text-align: center; max-width: 320px; margin-inline: auto; padding-inline: 16px; }
+  .contact__right  { padding-inline: 8px; }
+  .contact__brand  { justify-content: center; }
   .contact__heading { font-size: 20px; }
   .contact__sub    { font-size: 18px; font-weight: 400; }
   .contact-form__input { font-size: 18px; padding-bottom: 32px; }
