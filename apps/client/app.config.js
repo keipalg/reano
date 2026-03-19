@@ -17,7 +17,7 @@ module.exports = ({ config }) => {
             slug: "reano",
             version: "1.0.0",
             orientation: "portrait",
-            icon: "./assets/images/icon.png",
+            icon: "./assets/images/reano-app-icon.png",
             scheme: "client",
             userInterfaceStyle: "automatic",
             newArchEnabled: true,
@@ -39,11 +39,11 @@ module.exports = ({ config }) => {
                 adaptiveIcon: {
                     backgroundColor: "#E6F4FE",
                     foregroundImage:
-                        "./assets/images/android-icon-foreground.png",
+                        "./assets/images/reano-app-icon-centered.png",
                     backgroundImage:
-                        "./assets/images/android-icon-background.png",
+                        "./assets/images/reano-app-icon-centered.png",
                     monochromeImage:
-                        "./assets/images/android-icon-monochrome.png",
+                        "./assets/images/reano-app-icon-centered.png",
                 },
                 edgeToEdgeEnabled: true,
                 predictiveBackGestureEnabled: false,
@@ -58,7 +58,7 @@ module.exports = ({ config }) => {
                 [
                     "expo-splash-screen",
                     {
-                        image: "./assets/images/splash-icon.png",
+                        image: "./assets/images/reano-app-icon.png",
                         imageWidth: 200,
                         resizeMode: "contain",
                         backgroundColor: "#ffffff",
