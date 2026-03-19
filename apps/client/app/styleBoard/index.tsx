@@ -808,7 +808,22 @@ const StyleBoardEditorScreen = () => {
                                         ref={ARViewTarget.ref}
                                         name="ar-view"
                                         text="AR View"
-                                        onPress={() => {
+                                        onPress={async () => {
+                                            if (currentSelectedRoomType) {
+                                                const screenShotFileUri = await captureStyleBoard(
+                                                    editorRef,
+                                                    false,
+                                                    setForceDisableEditing,
+                                                );
+                                                if (!screenShotFileUri || !currentDraft) {
+                                                    Alert.alert("Error", "Failed to capture style board");
+                                                    return;
+                                                }
+                                                await updateStyleBoard(screenShotFileUri);
+
+                                                router.push(`/ar?vbId=${currentDraft?.id}&roomType=${currentSelectedRoomType.id}`);
+                                                return;
+                                            }
                                             setIsRoomTypeSheetOpen(true);
                                         }}
                                     />
@@ -824,6 +839,7 @@ const StyleBoardEditorScreen = () => {
                                                     <ReanoIcon
                                                         name={pressed ? "undo-active" : "undo"}
                                                         size={24}
+                                                        color="black"
                                                     />
                                                 )
                                             }
@@ -837,6 +853,7 @@ const StyleBoardEditorScreen = () => {
                                                     <ReanoIcon
                                                         name={pressed ? "revert-active" : "revert"}
                                                         size={24}
+                                                        color="black"
                                                     />
                                                 )
                                             }

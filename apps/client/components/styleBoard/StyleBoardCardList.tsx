@@ -61,7 +61,7 @@ const StyleBoardCardList = ({ styleBoards, isPending, error, showAddNewButton = 
     return (
         <ScrollView className="bg-white">
             <Text className="px-4 text-2xl font-heading mb-2 mt-5">{title}</Text>
-            <Text className="px-4 text-gray-500 mb-2">{subTitle}</Text>
+            <Text className="px-4 mb-2">{subTitle}</Text>
             <Grid _extra={{ className: 'grid-cols-2' }} gap={0} padding={0}>
                 {gridEntries.map((entry) => {
                     if (entry.type === "create") {

@@ -13,8 +13,8 @@ const LabeledCheckBox = ({
 }: LabeledCheckBoxProps) => {
     return (
         <Pressable className="flex-row items-center" onPress={() => onValueChange(!value)}>
-            <View className={`py-3 px-5 border  rounded-full justify-center items-center ${value ? 'bg-black text-white' : 'bg-white text-black'}`}>
-                <Text className={value ? 'text-white' : 'text-black'}>{label}</Text>
+            <View className={`py-3 px-5 border-2 rounded-full justify-center items-center ${value ? 'bg-reano-main-100 border-reano-main-100' : 'bg-white border-reano-neutral-50'}`}>
+                <Text className={value ? 'text-white' : 'text-reano-neutral-50'}>{label}</Text>
             </View>
         </Pressable>
     );
