@@ -57,6 +57,7 @@ ul  { list-style: none; }
 
 .text-center { text-align: center; }
 .br-desktop  { display: block; }
+.br-mobile   { display: none; }
 
 /* ═══════════════════════════════════════════════════════════════
    SHARED TYPOGRAPHY
@@ -404,7 +405,6 @@ body.menu-open {
 }
 
 .feature-detail__media {
-  border-radius: 12px;
   overflow: hidden;
   box-shadow: 0 4px 10.8px 1px rgba(0, 0, 0, 0.14);
 }
@@ -764,6 +764,7 @@ body.menu-open {
   .contact-form__submit { width: 100%; }
 
   .br-desktop { display: none; }
+  .br-mobile  { display: block; }
 }
 
 /* ═══════════════════════════════════════════════════════════════
