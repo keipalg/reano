@@ -234,10 +234,10 @@ export default function ApplyScreen() {
                 <ConfirmationModal
                     showModal={exitModalVisible}
                     setShowModal={setExitModalVisible}
-                    title="Leave this screen?"
-                    text="Your current changes will not be saved."
-                    cancelLabel="Cancel"
-                    confirmLabel="Confirm"
+                    title="Unsaved changes"
+                    text="Save your recoloured image before leaving?"
+                    cancelLabel="Keep Editing"
+                    confirmLabel="Save and Exit"
                     onConfirm={() => router.navigate("/recolouring")}
                 />
             ) : (
