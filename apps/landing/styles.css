@@ -54,9 +54,7 @@ ul  { list-style: none; }
   margin-inline: auto;
   padding-inline: 80px;
 }
-.container--narrow {
-  max-width: 900px;
-}
+
 .text-center { text-align: center; }
 .br-desktop  { display: block; }
 
@@ -360,6 +358,7 @@ body.menu-open {
   font-weight: 500;
   color: var(--neutral-100);
   line-height: 1.6;
+  margin-top: -15px;
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -389,7 +388,6 @@ body.menu-open {
 .carousel__track {
   display: flex;
   flex-direction: column;
-  gap: 80px;
 }
 
 .carousel__slide {
@@ -492,7 +490,7 @@ body.menu-open {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 32px 24px;
-  margin-bottom: 40px;
+  margin-bottom: 30px;
 }
 
 .team__grid--three {
@@ -892,6 +890,7 @@ body.menu-open {
   .team__logo    { height: 18px; }
   .team__grid    { grid-template-columns: repeat(2, 1fr); gap: 28px 16px; }
   .team__grid--three { grid-template-columns: repeat(2, 1fr); max-width: 100%; }
+  .team__grid--three .team__member:last-child { grid-column: 1 / -1; justify-self: center; }
   .team__name    { font-size: 16px; }
   .team__role    { font-size: 14px; }
   .team__linkedin { font-size: 14px; }
