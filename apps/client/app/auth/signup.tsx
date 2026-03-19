@@ -36,7 +36,7 @@ export default function SignUp() {
 
     const fillDemo = () => {
         setName("Kanta");
-        setEmail("kankan@reano.com");
+        setEmail(`kankan+${Math.random().toString(36).slice(2, 8)}@reano.com`);
         setPassword("demo1234");
         setVerifyPassword("demo1234");
         setPasswordError(null);
