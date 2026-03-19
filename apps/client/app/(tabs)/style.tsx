@@ -47,7 +47,7 @@ export default function Style() {
         <>
             <SafeAreaView className="flex-1 px-5 bg-white" edges={["top", "left", "right"]}>
                 <Tab.Navigator tabBar={props => <StyleBoardTopTab {...props} />}>
-                    <Tab.Screen name="Explore Style">
+                    <Tab.Screen name="Explore Styles">
                         {
                             (props) =>
                                 <StyleBoardCardList
@@ -60,7 +60,7 @@ export default function Style() {
                                 />
                         }
                     </Tab.Screen>
-                    <Tab.Screen name="My Style">
+                    <Tab.Screen name="My Boards">
                         {
                             (props) =>
                                 <StyleBoardCardList
@@ -69,7 +69,7 @@ export default function Style() {
                                     isPending={isLoading}
                                     error={error}
                                     showAddNewButton={true}
-                                    title='Your Style Boards'
+                                    title='My Style Boards'
                                     subTitle='View, edit, or continue design your ideas.'
                                 />
                         }

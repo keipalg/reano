@@ -7,11 +7,11 @@ import Animated, {
     withTiming,
 } from "react-native-reanimated";
 import { useEffect, useRef, useState } from "react";
-import { draftVb, StyleBoard, useStyleBoardStore } from "@/store/styleBoardStore";
+import { draftVb } from "@/store/styleBoardStore";
 import PrimaryButton from "../common/button/PrimaryButton";
-import useRoomType from "@/hooks/styleBoard/useRoomType";
 import LabeledCheckBox from "../common/input/LabeledCheckBox";
 import { useRouter } from "expo-router";
+import { useRoomTypeStore } from "@/store/roomTypeStore";
 
 type RoomTypeBottomSheetProps = {
     isSheetOpen: boolean;
@@ -39,14 +39,8 @@ const RoomTypeBottomSheet = ({
         overlayOpacity.value = withTiming(isSheetOpen ? 0.5 : 0, { duration: 250 });
     }, [isSheetOpen]);
 
-    const { roomTypeIds, selectRoomTypes, resetCreateVb } =
-        useStyleBoardStore();
-    const { roomTypes } = useRoomType();
+    const { selectedRoomType } = useRoomTypeStore();
     const [roomTypeForAR, setRoomTypeForAR] = useState<string | null>(null);
-
-    useEffect(() => {
-        selectRoomTypes(currentDraft.roomTypes.map((rt) => rt.id));
-    }, []);
 
     return (
         <>
@@ -97,29 +91,25 @@ const RoomTypeBottomSheet = ({
                         Select Room Type
                     </Text>
                     <Text className="font-reano-semibold">Tag by room or space</Text>
-                    <View className="flex-row flex-wrap gap-3">
+                    <View className="flex-row flex-wrap gap-2">
                         {
-                            roomTypeIds.length > 0
-                                ? roomTypeIds?.map((rt, index) => {
-                                    return (
-                                        <LabeledCheckBox
-                                            key={rt}
-                                            label={roomTypes?.find((r) => r.id === rt)?.name || ""}
-                                            value={roomTypeForAR === rt}
-                                            onValueChange={() => setRoomTypeForAR(rt)}
-                                        />
-                                    );
-
-                                }) : roomTypes?.map((rt) => {
-                                    return (
-                                        <LabeledCheckBox
-                                            key={rt.id}
-                                            label={rt.name}
-                                            value={roomTypeForAR === rt.id}
-                                            onValueChange={() => setRoomTypeForAR(rt.id)}
-                                        />
-                                    );
-                                })
+                            currentDraft.roomTypes.map((rt) => {
+                                const isSelected = roomTypeForAR === rt.id;
+                                return (
+                                    <LabeledCheckBox
+                                        key={rt.id}
+                                        label={rt.name}
+                                        value={isSelected}
+                                        onValueChange={() => {
+                                            if (isSelected) {
+                                                setRoomTypeForAR(null);
+                                            } else {
+                                                setRoomTypeForAR(rt.id);
+                                            }
+                                        }}
+                                    />
+                                );
+                            })
                         }
 
                         <PrimaryButton
