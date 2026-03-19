@@ -36,7 +36,6 @@ export default function ApplyScreen() {
         (s) => s.markRecolouringTipSeen,
     );
     const [isOnboarding, setIsOnboarding] = useState(!hasSeenRecolouringTip);
-    const [isPolishStep, setIsPolishStep] = useState(false);
 
     const showToast = useToastStore((state) => state.show);
 
@@ -89,7 +88,6 @@ export default function ApplyScreen() {
             secondaryBorderRadius: 2,
             spotlightPadding: 0,
             afterHide: () => {
-                setIsPolishStep(false);
                 markRecolouringTipSeen();
                 setIsOnboarding(false);
             },
@@ -107,7 +105,6 @@ export default function ApplyScreen() {
                 spotlightPadding: 2,
                 tooltipOffset: 10,
                 afterHide: () => {
-                    setIsPolishStep(true);
                     showPolishTip();
                 },
             },
@@ -271,8 +268,6 @@ export default function ApplyScreen() {
                 }
                 onSave={color ? () => setSaveModalVisible(true) : undefined}
                 showLabels={isOnboarding}
-                dimButtons={isOnboarding}
-                polishActive={isPolishStep}
                 polishButtonRef={polishButtonRef}
                 polishLabelRef={polishLabelRef}
             />

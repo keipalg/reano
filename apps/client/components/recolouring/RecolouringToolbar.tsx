@@ -17,9 +17,8 @@ type Props = {
     polishDone?: boolean;
     // When true (during onboarding), shows a text label pill to the left of each button.
     showLabels?: boolean;
-    // When true, dims all toolbar rows; polishActive exempts the polish row from dimming.
+    // When true, dims all toolbar rows.
     dimButtons?: boolean;
-    polishActive?: boolean;
     // Refs for the polish row elements, used to spotlight them separately during onboarding.
     polishButtonRef?: RefObject<View | null>;
     polishLabelRef?: RefObject<View | null>;
@@ -36,7 +35,6 @@ export default function RecolouringToolbar({
     polishDone = false,
     showLabels = false,
     dimButtons = false,
-    polishActive = false,
     polishButtonRef,
     polishLabelRef,
 }: Props) {
@@ -57,7 +55,7 @@ export default function RecolouringToolbar({
                     <ToolbarRow
                         label="Save Image"
                         showLabel={showLabels}
-                        dim={dimButtons || !onSave || saveActive}
+                        dim={dimButtons || (!onSave && !showLabels) || saveActive}
                     >
                         {isSavePending ? (
                             <View className="p-2 rounded-full bg-reano-neutral-30 items-center justify-center">
@@ -75,8 +73,8 @@ export default function RecolouringToolbar({
                         label="Polish Image"
                         showLabel={showLabels}
                         dim={
-                            (dimButtons && !polishActive) ||
-                            !onPolish ||
+                            dimButtons ||
+                            (!onPolish && !showLabels) ||
                             polishDone
                         }
                         labelRef={polishLabelRef}
