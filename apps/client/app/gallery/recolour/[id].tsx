@@ -194,11 +194,17 @@ const RecolourImagePreview = () => {
             setCurrentIndex(resolvedIndex + 1);
     };
 
-    const swUrl = (() => {
+    const swColorSlug = (() => {
+        const code = currentItem?.record.pantoneCode?.replace(/[~\s-]/g, "");
         const name = currentItem?.record.pantoneName?.replace("~", "");
-        if (!name) return null;
-        return `https://www.sherwin-williams.com/SearchDisplay?searchTerm=${encodeURIComponent(name)}&categoryId=&storeId=10151&catalogId=11051&langId=-1&sType=SimpleSearch&resultCatEntryType=2&showResultsPage=true&searchSource=Q&pageView=list&beginIndex=0&searchType=1000&pageSize=15&globalSearch=true`;
+        if (!code || !name) return null;
+        const slugName = name.toLowerCase().replace(/\s+/g, "-");
+        return `${code}-${slugName}`;
     })();
+
+    const swUrl = swColorSlug
+        ? `https://www.sherwin-williams.com/homeowners/color/find-and-explore-colors/paint-colors-by-family/${swColorSlug}`
+        : null;
 
     const paintBadge = currentItem?.record.pantoneName ? (
         <Pressable
@@ -213,9 +219,7 @@ const RecolourImagePreview = () => {
                 }}
             />
             <View className="justify-center">
-                <Text
-                    className="text-reano-body-secondary-regular font-reano-medium color-reano-neutral-100"
-                >
+                <Text className="text-reano-body-secondary-regular font-reano-medium color-reano-neutral-100">
                     Sherwin-Williams
                 </Text>
                 {currentItem.record.pantoneCode && (
@@ -226,9 +230,7 @@ const RecolourImagePreview = () => {
                         {currentItem.record.pantoneCode}
                     </Text>
                 )}
-                <Text
-                    className="text-reano-body-secondary-regular font-reano-medium color-reano-neutral-100"
-                >
+                <Text className="text-reano-body-secondary-regular font-reano-medium color-reano-neutral-100">
                     {currentItem.record.pantoneName}
                 </Text>
             </View>
