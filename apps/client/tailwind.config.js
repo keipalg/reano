@@ -12,6 +12,8 @@ const reanoScale = {
     s32: "32px",
 };
 
+const plugin = require("tailwindcss/plugin");
+
 module.exports = {
     darkMode: process.env.DARK_MODE ? process.env.DARK_MODE : "class",
     content: [
@@ -285,4 +287,21 @@ module.exports = {
             },
         },
     },
+    plugins: [
+        plugin(function ({ addUtilities }) {
+            addUtilities({
+                // 700 Bold
+                ".text-reano-display": { fontFamily: "RethinkSans_700Bold" },
+                ".text-reano-h1": { fontFamily: "RethinkSans_700Bold" },
+                ".text-reano-h2": { fontFamily: "RethinkSans_700Bold" },
+                // 600 SemiBold
+                ".text-reano-price": { fontFamily: "RethinkSans_600SemiBold" },
+                ".text-reano-button": { fontFamily: "RethinkSans_600SemiBold" },
+                // 500 Medium
+                ".text-reano-body-primary": { fontFamily: "RethinkSans_500Medium" },
+                ".text-reano-body-secondary-medium": { fontFamily: "RethinkSans_500Medium" },
+                ".text-reano-caption": { fontFamily: "RethinkSans_500Medium" },
+            });
+        }),
+    ],
 };

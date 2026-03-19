@@ -4,7 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { useOnboardingStore } from "@/store/onboardingStore";
 import { Text } from "@/components/ui/text";
-import ReanoLogoColored from "@/components/common/ReanoLogoColored";
+import ReanoLogoFull from "@/components/common/ReanoLogoFull";
 import PrimaryButton from "@/components/common/button/PrimaryButton";
 import DotsIndicator from "@/components/onboarding/DotsIndicator";
 import Step1 from "@/components/onboarding/Step1";
@@ -41,8 +41,8 @@ export default function Onboarding() {
     return (
         <SafeAreaView className="flex-1 bg-white" edges={["top", "bottom"]}>
             {/* Header */}
-            <View className="items-center py-4">
-                <ReanoLogoColored />
+            <View className="items-center pt-4 pb-3">
+                <ReanoLogoFull width={98} height={22.3} />
             </View>
 
             {/* Swipeable steps */}
