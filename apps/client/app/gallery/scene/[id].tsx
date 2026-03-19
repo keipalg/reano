@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, ScrollView } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Box } from "@/components/ui/box";
 import { Heading } from "@/components/ui/heading";
 import { Text } from "@/components/ui/text";
@@ -39,6 +40,7 @@ export type GalleryItem = {
 const SceneDetail = () => {
     const { id } = useLocalSearchParams<{ id: string }>();
     const router = useRouter();
+    const { top } = useSafeAreaInsets();
     const token = useAuthStore((state) => state.token);
     const scenes = useSceneStore((state) => state.scenes);
 
@@ -222,7 +224,7 @@ const SceneDetail = () => {
         <ScrollView className="flex-1 bg-white">
             <BackButton />
 
-            <Box className="px-4 pb-4 pt-24">
+            <Box className="py-4 px-8 pb-4" style={{ paddingTop: top + 72 }}>
                 <Heading className="text-2xl text-black font-bold mb-2">
                     {scene?.title || "Scene"}
                 </Heading>
@@ -242,7 +244,7 @@ const SceneDetail = () => {
                     </Box>
                 ) : (
                     <Grid
-                        className="gap-2"
+                        className="gap-4"
                         _extra={{ className: "grid-cols-3" }}
                     >
                         {gridItems.map((item, index) => (
@@ -254,7 +256,7 @@ const SceneDetail = () => {
                                     onPress={() =>
                                         handleItemPress(index, item.type)
                                     }
-                                    className="aspect-square"
+                                    className="aspect-[98/111]"
                                 >
                                     <Box className="w-full h-full bg-gray-200 rounded-md overflow-hidden relative">
                                         {item.imageUrl ? (
