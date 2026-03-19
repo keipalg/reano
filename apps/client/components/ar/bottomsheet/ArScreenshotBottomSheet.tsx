@@ -60,26 +60,6 @@ export const ArScreenshotBottomSheet = ({
         },
     );
 
-    const { ref: retakeRef, trigger: triggerRetake } = useSpotlightTarget(
-        {
-            text: "Take a new photo if you're not satisfied",
-        },
-        {
-            tooltipPosition: "above",
-            tooltipWidth: 256,
-        },
-    );
-
-    const { ref: saveRef, trigger: triggerSave } = useSpotlightTarget(
-        {
-            text: "Save your photo to the app gallery",
-        },
-        {
-            tooltipPosition: "above",
-            tooltipWidth: 256,
-        },
-    );
-
     // Start tooltips when screenshot is just captured (photo only, first time)
     useEffect(() => {
         if (
@@ -109,21 +89,11 @@ export const ArScreenshotBottomSheet = ({
     useEffect(() => {
         if (tooltipStep === "recolour") {
             triggerRecolour();
-        } else if (tooltipStep === "retake") {
-            triggerRetake();
-        } else if (tooltipStep === "save") {
-            triggerSave();
         } else if (tooltipStep === "done") {
             markScreenshotTipSeen();
             setTooltipStep(null);
         }
-    }, [
-        tooltipStep,
-        triggerRecolour,
-        triggerRetake,
-        triggerSave,
-        markScreenshotTipSeen,
-    ]);
+    }, [tooltipStep, triggerRecolour, markScreenshotTipSeen]);
 
     // Listen for spotlight dismiss to advance to next step
     useEffect(() => {
@@ -189,40 +159,34 @@ export const ArScreenshotBottomSheet = ({
                     )}
 
                     {/* Retake Button */}
-                    <View ref={retakeRef}>
-                        <IconButtonWithText
-                            text={
-                                isVideoPreview ? "Retake Video" : "Retake Photo"
-                            }
-                            icon={<ReanoIcon name="takephoto" size={24} />}
-                            onPress={handleRetakePhoto}
-                            disabled={isUploading}
-                            isArrow={false}
-                        />
-                    </View>
+                    <IconButtonWithText
+                        text={isVideoPreview ? "Retake Video" : "Retake Photo"}
+                        icon={<ReanoIcon name="takephoto" size={24} />}
+                        onPress={handleRetakePhoto}
+                        disabled={isUploading}
+                        isArrow={false}
+                    />
 
                     {/* Save Button */}
-                    <View ref={saveRef}>
-                        <IconButtonWithText
-                            text={
-                                isSaved
-                                    ? "Saved"
-                                    : isUploading
-                                      ? "Saving..."
-                                      : "Save to your App Gallery"
-                            }
-                            icon={
-                                isSaved ? (
-                                    <ReanoIcon name="check" size={24} />
-                                ) : (
-                                    <ReanoIcon name="gallery-lined" size={24} />
-                                )
-                            }
-                            onPress={handleSaveToGallery}
-                            disabled={isUploading || isSaved}
-                            isArrow={false}
-                        />
-                    </View>
+                    <IconButtonWithText
+                        text={
+                            isSaved
+                                ? "Saved"
+                                : isUploading
+                                  ? "Saving..."
+                                  : "Save to your App Gallery"
+                        }
+                        icon={
+                            isSaved ? (
+                                <ReanoIcon name="check" size={24} />
+                            ) : (
+                                <ReanoIcon name="gallery-lined" size={24} />
+                            )
+                        }
+                        onPress={handleSaveToGallery}
+                        disabled={isUploading || isSaved}
+                        isArrow={false}
+                    />
                 </Box>
             </BottomSheetView>
         </BottomSheet>
