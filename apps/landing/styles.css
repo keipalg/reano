@@ -394,6 +394,8 @@ body.menu-open {
   flex-direction: row;
   transition: transform 0.5s ease;
   will-change: transform;
+  cursor: grab;
+  user-select: none;
 }
 
 .carousel__slide {
@@ -538,6 +540,7 @@ body.menu-open {
   align-items: center;
   gap: 5px;
   text-align: center;
+  position: relative;
 }
 
 .team__photo-wrap {
@@ -604,6 +607,11 @@ body.menu-open {
   font-weight: 400;
   color: var(--neutral-100);
   transition: color 0.2s;
+}
+.team__linkedin::after {
+  content: '';
+  position: absolute;
+  inset: 0;
 }
 .team__linkedin:hover { color: var(--main-100); }
 .team__linkedin img { flex-shrink: 0; width: 22px; height: auto; }

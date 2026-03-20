@@ -71,12 +71,46 @@ dots.forEach((dot, i) => dot.addEventListener('click', () => { goTo(i); resetAut
 track.parentElement.addEventListener('mouseenter', () => clearInterval(autoTimer));
 track.parentElement.addEventListener('mouseleave', startAuto);
 
-// Touch swipe
-let touchStartX = 0;
-track.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; }, { passive: true });
-track.addEventListener('touchend', e => {
-  const diff = touchStartX - e.changedTouches[0].clientX;
-  if (Math.abs(diff) > 50) { goTo(current + (diff > 0 ? 1 : -1)); resetAuto(); }
-});
+// Drag / swipe (touch + mouse)
+let dragStartX = 0;
+let dragDelta  = 0;
+let isDragging = false;
+
+function dragStart(x) {
+  dragStartX = x;
+  dragDelta  = 0;
+  isDragging = true;
+  track.style.transition = 'none';
+  clearInterval(autoTimer);
+}
+
+function dragMove(x) {
+  if (!isDragging) return;
+  dragDelta = x - dragStartX;
+  const base = -(current * track.parentElement.offsetWidth);
+  track.style.transform = `translateX(${base + dragDelta}px)`;
+}
+
+function dragEnd() {
+  if (!isDragging) return;
+  isDragging = false;
+  track.style.transition = '';
+  if (Math.abs(dragDelta) > 50) {
+    goTo(current + (dragDelta < 0 ? 1 : -1));
+  } else {
+    track.style.transform = `translateX(-${current * track.parentElement.offsetWidth}px)`;
+  }
+  resetAuto();
+}
+
+// Touch
+track.addEventListener('touchstart', e => dragStart(e.touches[0].clientX), { passive: true });
+track.addEventListener('touchmove',  e => dragMove(e.touches[0].clientX),  { passive: true });
+track.addEventListener('touchend',   () => dragEnd());
+
+// Mouse
+track.addEventListener('mousedown', e => { dragStart(e.clientX); track.style.cursor = 'grabbing'; });
+window.addEventListener('mousemove', e => dragMove(e.clientX));
+window.addEventListener('mouseup',   () => { if (isDragging) { dragEnd(); track.style.cursor = ''; } });
 
 startAuto();
