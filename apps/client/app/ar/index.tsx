@@ -218,14 +218,15 @@ export default function ARScreen() {
     };
 
     const handleReset = () => {
-        if (!hasFurniture) {
-            return;
-        }
+        if (!hasFurniture) return;
+        setResetModalVisible(true);
     };
 
     const handleResetConfirm = () => {
         clearAll();
         setSelectedFurnitureItem(null);
+        setSelectedARItem(null);
+        setResetModalVisible(false);
     };
 
     const handleModelClick = (skuId: string) => {
