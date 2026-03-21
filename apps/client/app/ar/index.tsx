@@ -60,6 +60,9 @@ export default function ARScreen() {
     const isFurnitureSheetOpen = useARFurnitureStore(
         (state) => state.isFurnitureSheetOpen,
     );
+    const setSelectedSkuId = useARFurnitureStore(
+        (state) => state.setSelectedSkuId,
+    );
     const hasInitialized = useRef(false);
     const router = useRouter();
 
@@ -234,6 +237,7 @@ export default function ARScreen() {
         );
         if (clickedItem) {
             setSelectedARItem(clickedItem);
+            setSelectedSkuId(skuId);
             objectSelectedSheetRef.current?.expand();
         }
     };
@@ -245,7 +249,8 @@ export default function ARScreen() {
     const handleObjectSelectedClose = useCallback(() => {
         objectSelectedSheetRef.current?.close();
         setSelectedARItem(null);
-    }, []);
+        setSelectedSkuId(null);
+    }, [setSelectedSkuId]);
 
     const handlePlaneDetected = useCallback((detected: boolean) => {
         setIsPlaneDetected(detected);
@@ -253,8 +258,9 @@ export default function ARScreen() {
 
     const handleEmptySpaceClick = useCallback(() => {
         setSelectedARItem(null);
+        setSelectedSkuId(null);
         objectSelectedSheetRef.current?.close();
-    }, []);
+    }, [setSelectedSkuId]);
 
     return (
         <Box className="flex-1 bg-gray-100 relative">
