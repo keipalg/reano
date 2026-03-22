@@ -252,6 +252,15 @@ export default function ARScreen() {
         setIsPlaneDetected(detected);
     }, []);
 
+    useEffect(() => {
+        if (hasSeenARGestureGuide && !isPlaneDetected) {
+            const timer = setTimeout(() => {
+                handlePlaneDetected(true);
+            }, 10000);
+            return () => clearTimeout(timer);
+        }
+    }, [hasSeenARGestureGuide, isPlaneDetected, handlePlaneDetected]);
+
     const handleEmptySpaceClick = useCallback(() => {
         setSelectedARItem(null);
         objectSelectedSheetRef.current?.close();
