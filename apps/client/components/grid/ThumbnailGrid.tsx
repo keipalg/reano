@@ -18,7 +18,7 @@ const ThumbnailGrid = ({
     onItemLongPress,
 }: ThumbnailGridProps) => {
     return (
-        <Grid className="gap-2" _extra={{ className: `grid-cols-${columns}` }}>
+        <Grid className="gap-4" _extra={{ className: `grid-cols-${columns}` }}>
             {items?.map((item, index) => (
                 <GridItem key={index} _extra={{ className: "col-span-1" }}>
                     <ThumbnailCard
