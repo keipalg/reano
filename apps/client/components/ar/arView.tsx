@@ -2,7 +2,13 @@ import { useARFurnitureStore } from "@/store/arStore";
 import { useAuthStore } from "@/store/authStore";
 import createClient from "@/utils/honoClient";
 import { downloadAndCacheModel, getCachedModel } from "@/utils/modelCache";
-import { useEffect, useState, forwardRef, useCallback, useRef } from "react";
+import React, {
+    useEffect,
+    useState,
+    forwardRef,
+    useCallback,
+    useRef,
+} from "react";
 
 interface LoadedModel {
     id: string;
@@ -31,10 +37,20 @@ const ARArea = ({
         ViroQuad,
         ViroSpotLight,
         Viro3DObject,
+        ViroMaterials,
+        ViroNode,
     } = require("@reactvision/react-viro");
+
+    ViroMaterials.createMaterials({
+        selectionHighlight: {
+            diffuseTexture: require("@/assets/images/ar/highlight/highlight.png"),
+            lightingModel: "Constant",
+        },
+    });
 
     const token = useAuthStore((state) => state.token);
     const placedItems = useARFurnitureStore((state) => state.placedItems);
+    const selectedSkuId = useARFurnitureStore((state) => state.selectedSkuId);
 
     const [loadedModels, setLoadedModels] = useState<Map<string, LoadedModel>>(
         new Map(),
@@ -317,14 +333,13 @@ const ARArea = ({
                         return null;
                     }
 
+                    const highlightSize = 1;
+
                     return (
-                        <Viro3DObject
+                        <ViroNode
                             key={item.modelId}
-                            source={getModelSource(loaded?.uri ?? null)}
                             position={position}
-                            scale={[item.scale, item.scale, item.scale]}
                             rotation={rotation}
-                            type={item.modelType}
                             dragType="FixedToWorld"
                             dragPlane={{
                                 planePoint: [0, 0, 0],
@@ -344,10 +359,29 @@ const ARArea = ({
                                     rotationFactor,
                                 );
                             }}
-                            onClick={() => {
-                                onModelClick(item.skuId);
-                            }}
-                        />
+                        >
+                            {item.skuId === selectedSkuId && (
+                                <ViroQuad
+                                    position={[0, 0.02, 0]}
+                                    rotation={[-90, 0, 0]}
+                                    width={highlightSize}
+                                    height={highlightSize}
+                                    materials={["selectionHighlight"]}
+                                    opacity={0.6}
+                                    shadowCastingBitMask={0}
+                                    ignoreEventHandling={true}
+                                />
+                            )}
+                            <Viro3DObject
+                                source={getModelSource(loaded?.uri ?? null)}
+                                position={[0, 0.05, 0]}
+                                scale={[item.scale, item.scale, item.scale]}
+                                type={item.modelType}
+                                onClick={() => {
+                                    onModelClick(item.skuId);
+                                }}
+                            />
+                        </ViroNode>
                     );
                 })}
                 <ViroQuad
