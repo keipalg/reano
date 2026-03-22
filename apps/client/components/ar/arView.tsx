@@ -262,8 +262,6 @@ const ARArea = ({
                 setAmbientLightColor(update.color);
                 setAmbientLightIntensity(update.intensity / 5.0);
             }}
-            onAnchorFound={() => {}}
-            onAnchorRemoved={() => {}}
             anchorDetectionTypes="PlanesHorizontal"
             onClick={() => {
                 handleEmptySpaceClick();
@@ -286,10 +284,25 @@ const ARArea = ({
                 shadowOpacity={0.7}
             />
             <ViroARPlane
-                minHeight={0.1}
-                minWidth={0.1}
                 alignment="Horizontal"
-                onAnchorFound={handlePlaneAnchorFound}
+                onAnchorFound={(anchor: any) => {
+                    console.debug("Plane found:", {
+                        anchorId: anchor.anchorId,
+                        width: anchor.width,
+                        height: anchor.height,
+                    });
+                    handlePlaneAnchorFound();
+                }}
+                onAnchorUpdated={() => {}}
+                onAnchorRemoved={(anchor: any) => {
+                    if (anchor) {
+                        console.debug("Plane removed:", {
+                            anchorId: anchor.anchorId,
+                        });
+                    } else {
+                        console.debug("Plane removed: null");
+                    }
+                }}
             >
                 {placedItems.map((item) => {
                     const loaded = loadedModels.get(item.modelId);
