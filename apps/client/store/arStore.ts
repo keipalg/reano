@@ -6,6 +6,7 @@ type ARFurnitureState = {
     selectedPlane: { position: [number, number, number] } | null;
     isFurnitureSheetOpen: boolean;
     selectedSkuId: string | null;
+    loadingModels: Set<string>;
     addFurniture: (item: FurnitureModel) => void;
     replaceFurniture: (oldSkuId: string, newItem: FurnitureModel) => void;
     removeFurniture: (skuId: string) => void;
@@ -13,6 +14,7 @@ type ARFurnitureState = {
     setSelectedPlane: (plane: { position: [number, number, number] } | null) => void;
     setFurnitureSheetOpen: (open: boolean) => void;
     setSelectedSkuId: (skuId: string | null) => void;
+    setModelLoading: (modelId: string, isLoading: boolean) => void;
 };
 
 export const useARFurnitureStore = create<ARFurnitureState>()((set) => ({
@@ -20,6 +22,7 @@ export const useARFurnitureStore = create<ARFurnitureState>()((set) => ({
     selectedPlane: null,
     isFurnitureSheetOpen: false,
     selectedSkuId: null,
+    loadingModels: new Set(),
     addFurniture: (item) =>
         set((state) => ({
             placedItems: [
@@ -49,4 +52,11 @@ export const useARFurnitureStore = create<ARFurnitureState>()((set) => ({
     setSelectedPlane: (plane) => set({ selectedPlane: plane }),
     setFurnitureSheetOpen: (open) => set({ isFurnitureSheetOpen: open }),
     setSelectedSkuId: (skuId) => set({ selectedSkuId: skuId }),
+    setModelLoading: (modelId, isLoading) =>
+        set((state) => {
+            const newSet = new Set(state.loadingModels);
+            if (isLoading) newSet.add(modelId);
+            else newSet.delete(modelId);
+            return { loadingModels: newSet };
+        }),
 }));

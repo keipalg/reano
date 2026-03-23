@@ -147,6 +147,10 @@ export default function RootLayout() {
                                 name="wishlist/[skuId]"
                                 options={{ headerShown: false }}
                             />
+                            <Stack.Screen
+                                name="dev/settings"
+                                options={{ headerShown: false }}
+                            />
                         </Stack.Protected>
                     </Stack>
                 </QueryClientProvider>

@@ -22,12 +22,14 @@ type ARAreaProps = {
     onModelClick: (skuId: string) => void;
     onPlaneDetected?: (detected: boolean) => void;
     onEmptySpaceClick?: () => void;
+    onModelDelete?: (skuId: string) => void;
 };
 
 const ARArea = ({
     onModelClick,
     onPlaneDetected,
     onEmptySpaceClick,
+    onModelDelete,
 }: ARAreaProps) => {
     const {
         ViroARScene,
@@ -46,11 +48,18 @@ const ARArea = ({
             diffuseTexture: require("@/assets/images/ar/highlight/highlight.png"),
             lightingModel: "Constant",
         },
+        deleteButton: {
+            diffuseTexture: require("@/assets/images/ar/highlight/close-button.png"),
+            lightingModel: "Constant",
+        },
     });
 
     const token = useAuthStore((state) => state.token);
     const placedItems = useARFurnitureStore((state) => state.placedItems);
     const selectedSkuId = useARFurnitureStore((state) => state.selectedSkuId);
+    const setModelLoading = useARFurnitureStore(
+        (state) => state.setModelLoading,
+    );
 
     const [loadedModels, setLoadedModels] = useState<Map<string, LoadedModel>>(
         new Map(),
@@ -97,9 +106,13 @@ const ARArea = ({
                 });
                 return next;
             });
+            setModelLoading(item.modelId, true);
 
             try {
-                const cachedPath = await getCachedModel(item.skuId, item.path);
+                const cachedPath = await getCachedModel(
+                    item.modelId,
+                    item.path,
+                );
 
                 if (cachedPath) {
                     setLoadedModels((prev) => {
@@ -113,6 +126,7 @@ const ARArea = ({
                         });
                         return next;
                     });
+                    setModelLoading(item.modelId, false);
                     return;
                 }
 
@@ -134,7 +148,7 @@ const ARArea = ({
                 }
 
                 const downloaded = await downloadAndCacheModel(
-                    item.skuId,
+                    item.modelId,
                     item.path,
                     url,
                 );
@@ -151,6 +165,7 @@ const ARArea = ({
                         });
                         return next;
                     });
+                    setModelLoading(item.modelId, false);
                 } else {
                     throw new Error("Failed to download model");
                 }
@@ -170,9 +185,10 @@ const ARArea = ({
                     });
                     return next;
                 });
+                setModelLoading(item.modelId, false);
             }
         },
-        [token],
+        [token, setModelLoading],
     );
 
     useEffect(() => {
@@ -381,6 +397,30 @@ const ARArea = ({
                                     onModelClick(item.skuId);
                                 }}
                             />
+                            {item.skuId === selectedSkuId && onModelDelete && (
+                                <ViroNode
+                                    position={[0, 1.0, 0]}
+                                    width={0.1}
+                                    height={0.1}
+                                    onClick={() => {
+                                        console.log(
+                                            "Deleting model with SKU ID:",
+                                            item.skuId,
+                                        );
+                                        onModelDelete(item.skuId);
+                                    }}
+                                >
+                                    <ViroQuad
+                                        position={[0, 0, 0]}
+                                        rotation={[-90, 0, 0]}
+                                        width={0.1}
+                                        height={0.1}
+                                        materials={["deleteButton"]}
+                                        transformBehaviors={["billboard"]}
+                                        shadowCastingBitMask={0}
+                                    />
+                                </ViroNode>
+                            )}
                         </ViroNode>
                     );
                 })}
@@ -400,11 +440,17 @@ type ARViewProps = {
     onModelClick: (skuId: string) => void;
     onPlaneDetected?: (detected: boolean) => void;
     onEmptySpaceClick?: () => void;
+    onModelDelete?: (skuId: string) => void;
 };
 
 const ARView = forwardRef(
     (
-        { onModelClick, onPlaneDetected, onEmptySpaceClick }: ARViewProps,
+        {
+            onModelClick,
+            onPlaneDetected,
+            onEmptySpaceClick,
+            onModelDelete,
+        }: ARViewProps,
         ref,
     ) => {
         const { ViroARSceneNavigator } = require("@reactvision/react-viro");
@@ -418,6 +464,7 @@ const ARView = forwardRef(
                             onModelClick={onModelClick}
                             onPlaneDetected={onPlaneDetected}
                             onEmptySpaceClick={onEmptySpaceClick}
+                            onModelDelete={onModelDelete}
                         />
                     ),
                 }}
