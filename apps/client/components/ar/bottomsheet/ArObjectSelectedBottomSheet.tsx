@@ -3,8 +3,8 @@ import { useRouter } from "expo-router";
 import { type RefObject } from "react";
 import { View } from "react-native";
 import { OutlinedIconButton } from "@/components/common/button/OutlinedIconButton";
-import { reanoColors } from "@/constants/colors";
 import { WishlistButton } from "@/components/common/button/WishlistButton";
+import { reanoColors } from "@/constants/colors";
 import ColorSwatch from "@/components/furnitureDetail/ColorSwatch";
 import type { FurnitureItem } from "@/components/furnitureList/types";
 import { Text } from "@/components/ui/text";
@@ -126,6 +126,7 @@ function SheetContent({
                 <WishlistButton
                     isInWishList={isInWishList}
                     onPress={toggleWishlist}
+                    variant="primary"
                 />
             </View>
         </BottomSheetView>
