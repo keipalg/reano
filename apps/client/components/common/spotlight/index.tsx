@@ -34,6 +34,17 @@ export function SpotlightOverlay() {
     const borderRadius = options.borderRadius ?? 20;
     const secondaryBorderRadius = options.secondaryBorderRadius ?? borderRadius;
     const padding = options.spotlightPadding ?? DEFAULT_padding;
+
+    const mergedMeasurements =
+        options.mergeHighlights && measurements && secondaryMeasurements
+            ? (() => {
+                  const minX = Math.min(measurements.x, secondaryMeasurements.x);
+                  const minY = Math.min(measurements.y, secondaryMeasurements.y);
+                  const maxX = Math.max(measurements.x + measurements.width, secondaryMeasurements.x + secondaryMeasurements.width);
+                  const maxY = Math.max(measurements.y + measurements.height, secondaryMeasurements.y + secondaryMeasurements.height);
+                  return { x: minX, y: minY, width: maxX - minX, height: maxY - minY };
+              })()
+            : null;
     const { width: screenWidth, height: screenHeight } = useWindowDimensions();
 
     const isRich = Boolean(content.title);
@@ -79,10 +90,18 @@ export function SpotlightOverlay() {
               : centeredLeft) + (options?.offsetX ?? 0)
         : 0;
 
+    // When right-aligned, pin the tooltip's right edge to the cutout's right edge (measurements + padding).
+    // Using `right` avoids needing to know the tooltip width at calculation time.
+    const tooltipRight = measurements
+        ? screenWidth - (measurements.x + measurements.width + padding) + (options?.offsetX ?? 0)
+        : 0;
+
     // Vertical centre of the target for left/right placement
     const targetCentreY = measurements
         ? measurements.y + measurements.height / 2
         : 0;
+
+    const isRightAligned = options?.tooltipAlign === "right";
 
     // TODO - add restriction to not go out of safe area for vertical, because horizontal we already restrict 32px
     const tooltipPositionStyle = (() => {
@@ -96,7 +115,7 @@ export function SpotlightOverlay() {
                         measurements.y +
                         gap -
                         (options?.offsetY ?? 0),
-                    left: tooltipLeft,
+                    ...(isRightAligned ? { right: tooltipRight } : { left: tooltipLeft }),
                 };
             case "left":
                 return {
@@ -124,7 +143,7 @@ export function SpotlightOverlay() {
                         measurements.height +
                         gap +
                         (options?.offsetY ?? 0),
-                    left: tooltipLeft,
+                    ...(isRightAligned ? { right: tooltipRight } : { left: tooltipLeft }),
                 };
         }
     })();
@@ -155,38 +174,37 @@ export function SpotlightOverlay() {
                                         height={screenHeight}
                                         fill="white"
                                     />
-                                    <Rect
-                                        x={measurements.x - padding}
-                                        y={measurements.y - padding}
-                                        width={measurements.width + padding * 2}
-                                        height={
-                                            measurements.height + padding * 2
-                                        }
-                                        rx={borderRadius}
-                                        fill="black"
-                                    />
-                                    {/* Optional second cutout */}
-                                    {secondaryMeasurements && (
+                                    {mergedMeasurements ? (
                                         <Rect
-                                            x={
-                                                secondaryMeasurements.x -
-                                                padding
-                                            }
-                                            y={
-                                                secondaryMeasurements.y -
-                                                padding
-                                            }
-                                            width={
-                                                secondaryMeasurements.width +
-                                                padding * 2
-                                            }
-                                            height={
-                                                secondaryMeasurements.height +
-                                                padding * 2
-                                            }
-                                            rx={secondaryBorderRadius}
+                                            x={mergedMeasurements.x - padding}
+                                            y={mergedMeasurements.y - padding}
+                                            width={mergedMeasurements.width + padding * 2}
+                                            height={mergedMeasurements.height + padding * 2}
+                                            rx={borderRadius}
                                             fill="black"
                                         />
+                                    ) : (
+                                        <>
+                                            <Rect
+                                                x={measurements.x - padding}
+                                                y={measurements.y - padding}
+                                                width={measurements.width + padding * 2}
+                                                height={measurements.height + padding * 2}
+                                                rx={borderRadius}
+                                                fill="black"
+                                            />
+                                            {/* Optional second cutout */}
+                                            {secondaryMeasurements && (
+                                                <Rect
+                                                    x={secondaryMeasurements.x - padding}
+                                                    y={secondaryMeasurements.y - padding}
+                                                    width={secondaryMeasurements.width + padding * 2}
+                                                    height={secondaryMeasurements.height + padding * 2}
+                                                    rx={secondaryBorderRadius}
+                                                    fill="black"
+                                                />
+                                            )}
+                                        </>
                                     )}
                                 </SvgMask>
                                 {/* Glow mask: clips strokes to only show outside the cutouts */}
@@ -198,37 +216,36 @@ export function SpotlightOverlay() {
                                         height={screenHeight}
                                         fill="white"
                                     />
-                                    <Rect
-                                        x={measurements.x - padding}
-                                        y={measurements.y - padding}
-                                        width={measurements.width + padding * 2}
-                                        height={
-                                            measurements.height + padding * 2
-                                        }
-                                        rx={borderRadius}
-                                        fill="black"
-                                    />
-                                    {secondaryMeasurements && (
+                                    {mergedMeasurements ? (
                                         <Rect
-                                            x={
-                                                secondaryMeasurements.x -
-                                                padding
-                                            }
-                                            y={
-                                                secondaryMeasurements.y -
-                                                padding
-                                            }
-                                            width={
-                                                secondaryMeasurements.width +
-                                                padding * 2
-                                            }
-                                            height={
-                                                secondaryMeasurements.height +
-                                                padding * 2
-                                            }
-                                            rx={secondaryBorderRadius}
+                                            x={mergedMeasurements.x - padding}
+                                            y={mergedMeasurements.y - padding}
+                                            width={mergedMeasurements.width + padding * 2}
+                                            height={mergedMeasurements.height + padding * 2}
+                                            rx={borderRadius}
                                             fill="black"
                                         />
+                                    ) : (
+                                        <>
+                                            <Rect
+                                                x={measurements.x - padding}
+                                                y={measurements.y - padding}
+                                                width={measurements.width + padding * 2}
+                                                height={measurements.height + padding * 2}
+                                                rx={borderRadius}
+                                                fill="black"
+                                            />
+                                            {secondaryMeasurements && (
+                                                <Rect
+                                                    x={secondaryMeasurements.x - padding}
+                                                    y={secondaryMeasurements.y - padding}
+                                                    width={secondaryMeasurements.width + padding * 2}
+                                                    height={secondaryMeasurements.height + padding * 2}
+                                                    rx={secondaryBorderRadius}
+                                                    fill="black"
+                                                />
+                                            )}
+                                        </>
                                     )}
                                 </SvgMask>
                             </Defs>
@@ -240,8 +257,7 @@ export function SpotlightOverlay() {
                                 fill="rgba(0,0,0,0.5)"
                                 mask="url(#spotlight-mask)"
                             />
-                            {/* Glow ring — 6 stacked strokes approximate a Gaussian falloff,
-                                masked so only the outer half of each stroke is visible */}
+                            {/* Glow ring */}
                             {[
                                 { w: 28, o: 0.03 },
                                 { w: 22, o: 0.06 },
@@ -249,23 +265,26 @@ export function SpotlightOverlay() {
                                 { w: 11, o: 0.14 },
                                 { w: 6, o: 0.17 },
                                 { w: 2, o: 0.08 },
-                            ].map(({ w, o }) => (
-                                <Rect
-                                    key={w}
-                                    x={measurements.x - padding}
-                                    y={measurements.y - padding}
-                                    width={measurements.width + padding * 2}
-                                    height={measurements.height + padding * 2}
-                                    rx={borderRadius}
-                                    fill="none"
-                                    stroke="#334EAC"
-                                    strokeWidth={w}
-                                    strokeOpacity={o}
-                                    mask="url(#glow-mask)"
-                                />
-                            ))}
-                            {/* Secondary glow ring */}
-                            {secondaryMeasurements &&
+                            ].map(({ w, o }) => {
+                                const m = mergedMeasurements ?? measurements;
+                                return (
+                                    <Rect
+                                        key={w}
+                                        x={m.x - padding}
+                                        y={m.y - padding}
+                                        width={m.width + padding * 2}
+                                        height={m.height + padding * 2}
+                                        rx={borderRadius}
+                                        fill="none"
+                                        stroke="#334EAC"
+                                        strokeWidth={w}
+                                        strokeOpacity={o}
+                                        mask="url(#glow-mask)"
+                                    />
+                                );
+                            })}
+                            {/* Secondary glow ring — only when not merged */}
+                            {!mergedMeasurements && secondaryMeasurements &&
                                 [
                                     { w: 28, o: 0.03 },
                                     { w: 22, o: 0.06 },
@@ -278,14 +297,8 @@ export function SpotlightOverlay() {
                                         key={`s${w}`}
                                         x={secondaryMeasurements.x - padding}
                                         y={secondaryMeasurements.y - padding}
-                                        width={
-                                            secondaryMeasurements.width +
-                                            padding * 2
-                                        }
-                                        height={
-                                            secondaryMeasurements.height +
-                                            padding * 2
-                                        }
+                                        width={secondaryMeasurements.width + padding * 2}
+                                        height={secondaryMeasurements.height + padding * 2}
                                         rx={secondaryBorderRadius}
                                         fill="none"
                                         stroke="#334EAC"
@@ -322,20 +335,26 @@ export function SpotlightOverlay() {
                                 <HStack space="sm" className="items-center">
                                     <InfoIcon />
                                     <Text
-                                        bold
-                                        className="flex-1 text-typography-900 text-base"
+                                        className="flex-1 text-typography-900 text-reano-body-secondary-medium leading-lh20"
+                                        style={{ letterSpacing: 0.10 }}
                                     >
                                         {content.title}
                                     </Text>
                                 </HStack>
-                                <Text size="sm" className="text-typography-500">
+                                <Text
+                                    className="text-typography-500 text-reano-body-secondary-medium leading-lh20"
+                                    style={{ letterSpacing: 0.10 }}
+                                >
                                     {content.text}
                                 </Text>
                             </VStack>
                         ) : (
                             <HStack className="items-start" style={{ gap: 8 }}>
                                 <InfoIcon />
-                                <Text className="flex-1 text-typography-900 text-reano-body-secondary-regular leading-lh20">
+                                <Text
+                                    className="flex-1 text-typography-900 text-reano-body-secondary-medium leading-lh20"
+                                    style={{ letterSpacing: 0.10 }}
+                                >
                                     {content.text}
                                 </Text>
                             </HStack>

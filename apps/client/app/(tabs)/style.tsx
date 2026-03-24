@@ -45,20 +45,24 @@ export default function Style() {
 
     return (
         <>
-            <SafeAreaView className="flex-1 px-5 bg-white" edges={["top", "left", "right"]}>
-                <Tab.Navigator tabBar={props => <StyleBoardTopTab {...props} />}>
+            <SafeAreaView
+                className="flex-1 px-8 py-1.5 bg-white"
+                edges={["top", "left", "right"]}
+            >
+                <Tab.Navigator
+                    tabBar={(props) => <StyleBoardTopTab {...props} />}
+                >
                     <Tab.Screen name="Explore Styles">
-                        {
-                            (props) =>
-                                <StyleBoardCardList
-                                    {...props}
-                                    styleBoards={STYLEBOARD_TEMPLATE}
-                                    isPending={isLoading}
-                                    error={error}
-                                    title='Visualize your style'
-                                    subTitle='Discover design styles that match your taste and vision.'
-                                />
-                        }
+                        {(props) => (
+                            <StyleBoardCardList
+                                {...props}
+                                styleBoards={STYLEBOARD_TEMPLATE}
+                                isPending={isLoading}
+                                error={error}
+                                title="Visualize your style"
+                                subTitle="Discover design styles that match your taste and vision."
+                            />
+                        )}
                     </Tab.Screen>
                     <Tab.Screen name="My Boards">
                         {

@@ -1,6 +1,6 @@
 import { Modal, Pressable, Text, View } from 'react-native';
 import { BottomSheetDragIndicator } from '../ui/bottomsheet';
-import GorhomBottomSheet from "@gorhom/bottom-sheet";
+import GorhomBottomSheet, { BottomSheetView } from "@gorhom/bottom-sheet";
 import Animated, { interpolate, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { forwardRef, useEffect, useRef, useState } from 'react';
 import IconButtonWithText from '../common/button/IconButtonWithText';
@@ -128,9 +128,14 @@ const StyleBoardGenerateBottomSheet = forwardRef<GorhomBottomSheet, StyleBoardGe
                                     onPress={() => {
                                         setConfirmAction(false);
                                         handleRegenerateStyleBoard(generateType);
-                                    }}>
-                                    <ReanoIcon name="restart" size={24} color="black" />
-                                    <Text>Retry</Text>
+                                    }}
+                                    style={({ pressed }) => pressed ? { opacity: 1 } : {}}>
+                                    {({ pressed }) => (
+                                        <>
+                                            <ReanoIcon name="restart" size={24} color={pressed ? "#c2622b" : "black"} />
+                                            <Text style={[{ fontSize: 16, fontWeight: "500" }, pressed ? { color: "#c2622b" } : {}]}>Retry</Text>
+                                        </>
+                                    )}
                                 </Pressable>
                                 <Pressable
                                     className='flex-col items-center gap-1'
@@ -140,9 +145,14 @@ const StyleBoardGenerateBottomSheet = forwardRef<GorhomBottomSheet, StyleBoardGe
                                             console.log("Setting current style board tip to ARView");
                                             setCurrentStyleBoardTip("ARView");
                                         }
-                                    }}>
-                                    <ReanoIcon name="check" size={24} color="black" />
-                                    <Text>Keep</Text>
+                                    }}
+                                    style={({ pressed }) => pressed ? { opacity: 1 } : {}}>
+                                    {({ pressed }) => (
+                                        <>
+                                            <ReanoIcon name="check" size={24} color={pressed ? "#c2622b" : "black"} />
+                                            <Text style={[{ fontSize: 16, fontWeight: "500" }, pressed ? { color: "#c2622b" } : {}]}>Keep</Text>
+                                        </>
+                                    )}
                                 </Pressable>
                             </View>
                         </View>
@@ -168,10 +178,9 @@ const StyleBoardGenerateBottomSheet = forwardRef<GorhomBottomSheet, StyleBoardGe
                 <GorhomBottomSheet
                     ref={generateSheetRef}
                     animatedIndex={animatedIndex}
-                    snapPoints={["50%"]}
                     index={isGenerateBottomSheetOpen ? 0 : -1}
                     handleComponent={BottomSheetDragIndicator}
-                    enableDynamicSizing={false}
+                    enableDynamicSizing={true}
                     enablePanDownToClose={true}
                     backgroundStyle={{
                         borderTopLeftRadius: 30,
@@ -182,9 +191,9 @@ const StyleBoardGenerateBottomSheet = forwardRef<GorhomBottomSheet, StyleBoardGe
                     }}
                 >
 
-                    <View className='flex-1 -my-2 mx-2 rounded-t-2xl'>
-                        <View className="p-10 flex-col justify-start gap-3 flex-1 z-60" ref={targetRef}>
-                            <Text className="text-center text-xl font-heading mb-3">Fill Your Board with AI</Text>
+                    <BottomSheetView className='mx-2 rounded-t-2xl'>
+                        <View className="p-10 flex-col justify-start gap-3 z-60" ref={targetRef}>
+                            <Text className="text-center text-reano-h2 mb-4">Fill Your Board with AI</Text>
                             <IconButtonWithText
                                 text="Suggest Style Board Name"
                                 textSize='base'
@@ -214,7 +223,7 @@ const StyleBoardGenerateBottomSheet = forwardRef<GorhomBottomSheet, StyleBoardGe
                                 isArrow={false}
                                 onPress={() => { handleRegenerateStyleBoard("all"); }} />
                         </View>
-                    </View>
+                    </BottomSheetView>
                 </GorhomBottomSheet >
             </>
         );

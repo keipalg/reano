@@ -25,6 +25,10 @@ export type SpotlightOptions = {
     spotlightPadding?: number;
     /** Extra distance between the spotlight edge and the tooltip bubble, in the tooltip direction. */
     tooltipOffset?: number;
+    /** Horizontal alignment of the tooltip bubble relative to the target. Defaults to "center". */
+    tooltipAlign?: "center" | "right" | "left";
+    /** Merge primary and secondary cutouts into one combined bounding-box rect. */
+    mergeHighlights?: boolean;
 };
 
 export type ExtraFunctions = {

@@ -1,23 +1,25 @@
-import { View, Text, ScrollView, TouchableOpacity } from "react-native";
+import { View, Text, ScrollView, Pressable } from "react-native";
+import { reanoColors } from "@/constants/colors";
+import { reanoShadows } from "@/constants/borders";
 import { useRouter } from "expo-router";
 
 import { Card } from "@/components/ui/card";
 import { Image } from "@/components/ui/image";
 import { Spinner } from "@/components/ui/spinner";
-import Entypo from '@expo/vector-icons/Entypo';
-import AntDesign from "@expo/vector-icons/AntDesign";
+import Entypo from "@expo/vector-icons/Entypo";
+import { ReanoIcon } from "@/components/common/icons/ReanoIcon";
 import { useStyleBoardStore } from "@/store/styleBoardStore";
 import { Grid, GridItem } from "../ui/grid";
 
 type StyleBoard = {
-    id: string
-    title: string
-    screenshotPath?: string | null
+    id: string;
+    title: string;
+    screenshotPath?: string | null;
     screenshot?: {
         uri: string;
         name: string;
         type: string;
-    } | null
+    } | null;
 };
 
 type StyleBoardListProps = {
@@ -31,11 +33,16 @@ type StyleBoardListProps = {
     subTitle: string;
 };
 
-type GridEntry =
-    | { type: "create" }
-    | { type: "board"; item: StyleBoard };
+type GridEntry = { type: "create" } | { type: "board"; item: StyleBoard };
 
-const StyleBoardCardList = ({ styleBoards, isPending, error, showAddNewButton = false, title, subTitle }: StyleBoardListProps) => {
+const StyleBoardCardList = ({
+    styleBoards,
+    isPending,
+    error,
+    showAddNewButton = false,
+    title,
+    subTitle,
+}: StyleBoardListProps) => {
     const { openBottomSheet, resetCreateVb } = useStyleBoardStore();
     const router = useRouter();
 
@@ -50,45 +57,82 @@ const StyleBoardCardList = ({ styleBoards, isPending, error, showAddNewButton = 
     if (error) {
         return (
             <View className="flex-1 justify-center items-center bg-white">
-                <Text className="text-red-500 font-heading text-2xl">Failed to load Vision Boards</Text>
+                <Text className="text-red-500 font-heading text-2xl">
+                    Failed to load Vision Boards
+                </Text>
             </View>);
     }
 
     const gridEntries: GridEntry[] = showAddNewButton
-        ? [{ type: "create" }, ...styleBoards.map((item): GridEntry => ({ type: "board", item }))]
+        ? [
+              { type: "create" },
+              ...styleBoards.map(
+                  (item): GridEntry => ({ type: "board", item }),
+              ),
+          ]
         : styleBoards.map((item): GridEntry => ({ type: "board", item }));
 
     return (
-        <ScrollView className="bg-white">
-            <Text className="px-4 text-2xl font-heading mb-2 mt-5">{title}</Text>
-            <Text className="px-4 mb-2">{subTitle}</Text>
-            <Grid _extra={{ className: 'grid-cols-2' }} gap={0} padding={0}>
+        <ScrollView className="bg-white" showsVerticalScrollIndicator={false}>
+            <Text className="text-2xl font-heading mb-2 mt-4">{title}</Text>
+            <Text className="text-reano-body-secondary-regular mb-4">
+                {subTitle}
+            </Text>
+            <Grid _extra={{ className: "grid-cols-2" }} gap={8} padding={2}>
                 {gridEntries.map((entry) => {
                     if (entry.type === "create") {
                         return (
-                            <GridItem key="create-style-board" _extra={{ className: "col-span-1" }}>
-                                <TouchableOpacity
+                            <GridItem
+                                key="create-style-board"
+                                _extra={{ className: "col-span-1" }}
+                            >
+                                <Pressable
                                     onPress={() => {
                                         resetCreateVb();
                                         openBottomSheet();
                                     }}
                                 >
-                                    <Card className="rounded-lg bg-transparent">
-                                        <View className="w-full h-48 flex items-center justify-center border-2 border-reano-main-100 border-dashed rounded-lg">
-                                            <AntDesign name="plus" size={32} color="#cc5d28" />
-                                            <Text className="text-lg font-reano-semibold text-reano-main-100 mt-2 text-center">Create</Text>
-                                            <Text className="text-lg font-reano-semibold text-reano-main-100 text-center">Style Board</Text>
-                                        </View>
-                                    </Card>
-                                </TouchableOpacity>
+                                    {({ pressed }) => (
+                                        <Card className="rounded-lg bg-transparent p-0">
+                                            <View
+                                                style={{
+                                                    width: "100%",
+                                                    height: 180,
+                                                    alignItems: "center",
+                                                    justifyContent: "center",
+                                                    borderWidth: pressed ? 0 : 2,
+                                                    borderStyle: "dashed",
+                                                    borderRadius: 8,
+                                                    borderColor: reanoColors.main[100],
+                                                    backgroundColor: pressed ? reanoColors.main[0] : "transparent",
+                                                    ...(pressed && reanoShadows.default),
+                                                }}
+                                            >
+                                                <ReanoIcon
+                                                    name="plus-active"
+                                                    size={32}
+                                                />
+                                                <Text className="text-reano-body-primary text-reano-main-100 pt-1 text-center">
+                                                    Create
+                                                </Text>
+                                                <Text className="text-reano-body-primary text-reano-main-100  text-center mb-1">
+                                                    Style Board
+                                                </Text>
+                                            </View>
+                                        </Card>
+                                    )}
+                                </Pressable>
                             </GridItem>
                         );
                     }
 
                     const { item } = entry;
                     return (
-                        <GridItem key={item.id} _extra={{ className: "col-span-1" }} >
-                            <TouchableOpacity
+                        <GridItem
+                            key={item.id}
+                            _extra={{ className: "col-span-1" }}
+                        >
+                            <Pressable
                                 onPress={() => {
                                     router.push({
                                         pathname: "/styleBoard/StyleBoardDetails",
@@ -99,29 +143,31 @@ const StyleBoardCardList = ({ styleBoards, isPending, error, showAddNewButton = 
                                     });
                                 }}
                             >
-                                <Card className="rounded-lg bg-transparent">
+                                <Card className="rounded-xl bg-transparent p-0">
                                     {
                                         item.screenshotPath ? (
                                             <Image
                                                 source={{ uri: item.screenshotPath }}
                                                 alt={item.title}
-                                                className="w-full h-48 mb-4 rounded-lg border-2 border-gray-100"
+                                                className="w-full h-[180px] rounded-xl border-2 border-gray-100"
                                             />
                                         ) : item.screenshot ? (
                                             <Image
                                                 source={{ uri: item.screenshot.uri }}
                                                 alt={item.title}
-                                                className="w-full h-48 mb-4 rounded-lg border-2 border-gray-100"
+                                                className="w-full h-[172px] rounded-xl border-2 border-gray-100"
                                             />
                                         ) : (
-                                            <View className="w-full h-48 mb-4 rounded-lg bg-gray-200 flex items-center justify-center">
+                                            <View className="w-full h-[180px] rounded-xl bg-gray-200 flex items-center justify-center">
                                                 <Entypo name="image" size={48} color="gray" />
                                             </View>
                                         )
                                     }
-                                    <Text className="text-center font-heading capitalize">{item.title}</Text>
+                                    <Text className="text-center text-reano-body-secondary-medium   capitalize pt-1 pb-1">
+                                        {item.title}
+                                    </Text>
                                 </Card>
-                            </TouchableOpacity>
+                            </Pressable>
                         </GridItem>
                     );
                 })}

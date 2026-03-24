@@ -9,7 +9,6 @@ export default function BackButton({ onPress }: { onPress?: () => void }) {
     return (
         <ActionIconButtonFilled
             name="back"
-            namePressed="back-active"
             onPress={onPress ?? (() => router.back())}
             style={{
                 position: "absolute",

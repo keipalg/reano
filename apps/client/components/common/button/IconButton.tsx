@@ -1,6 +1,8 @@
 import { forwardRef } from "react";
 import { View, Pressable, Text } from "react-native";
 import { ReanoIcon } from "../icons/ReanoIcon";
+import { reanoShadows } from "@/constants/borders";
+import { reanoColors } from "@/constants/colors";
 
 type IconButtonProps = {
     name: React.ComponentProps<typeof ReanoIcon>["name"];
@@ -13,6 +15,8 @@ type IconButtonProps = {
     hitSlop?: number;
     text: string;
     activeClassName?: string;
+    iconPadding?: number;
+    labelGap?: number;
 };
 
 const IconButton = forwardRef<View, IconButtonProps>(({
@@ -25,22 +29,46 @@ const IconButton = forwardRef<View, IconButtonProps>(({
     className,
     hitSlop = 8,
     text,
-    activeClassName
+    activeClassName,
+    iconPadding = 8,
+    labelGap = 4,
 }, ref?) => {
-    const iconName = active ? nameActive || name : name;
-
     return (
         <Pressable
             disabled={disable}
             ref={ref}
             onPress={onPress}
             hitSlop={hitSlop}
-            className={`flex-col items-center gap-1 ${disable ? "opacity-50" : ""} ${className}`}
+            className={`flex-col items-center ${disable ? "opacity-50" : ""} ${className}`}
+            style={{ gap: labelGap }}
         >
-            <View className={`border-2 rounded-full p-2 ${active ? `border-reano-main-100 ${activeClassName}` : ""}`}>
-                <ReanoIcon name={iconName} size={size} />
-            </View>
-            <Text className={`text-sm font-heading ${active ? "text-reano-main-100" : ""}`}>{text}</Text>
+            {({ pressed }) => (
+                <>
+                    <View
+                        style={{
+                            borderWidth: active ? 0 : 2,
+                            borderRadius: 1000,
+                            padding: active ? iconPadding + 2 : iconPadding,
+                            borderColor: pressed ? reanoColors.main[100] : reanoColors.neutral[100],
+                            backgroundColor: active ? reanoColors.main[100] : pressed ? reanoColors.main[0] : "transparent",
+                            ...((pressed || active) && reanoShadows.default),
+                        }}
+                    >
+                        <ReanoIcon
+                            name={(active || pressed) ? nameActive || name : name}
+                            size={size}
+                            color={active ? "#ffffff" : pressed ? reanoColors.main[100] : reanoColors.neutral[100]}
+                        />
+                    </View>
+                    <Text
+                        style={{
+                            color: pressed || active ? reanoColors.main[100] : undefined,
+                            fontSize: 11,
+                            fontFamily: "RethinkSans_600SemiBold",
+                        }}
+                    >{text}</Text>
+                </>
+            )}
         </Pressable>
     );
 });

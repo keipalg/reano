@@ -33,9 +33,9 @@ export default function IconButtonWithText({
             onPress={onPress}
             hitSlop={hitSlop}
             disabled={disabled}
-            className={`flex-row justify-between gap-3 items-center border-2 border-gray-300 rounded-2xl bg-gray-100 py-4 px-5 ${className}`}
+            className={`flex-row justify-between gap-[14px] items-center border-2 border-reano-neutral-50 rounded-xl bg-reano-neutral-20 py-3 pl-[18px] pr-3 ${className}`}
         >
-            <View className="w-10 flex justify-center items-center">
+            <View className="w-6 flex justify-center items-center">
                 {icon}
             </View>
             {text && (
