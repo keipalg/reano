@@ -18,11 +18,12 @@ const StyleBoardTopTab = ({ state, navigation }: MaterialTopTabBarProps) => {
         Animated.spring(translateX, {
             toValue: state.index * tabWidth,
             useNativeDriver: true,
+            overshootClamping: true,
         }).start();
     }, [state.index, tabWidth]);
 
     return (
-        <View className="bg-reano-main-30 rounded-full p-2">
+        <View className="bg-reano-main-30 rounded-full p-[3.5px]">
             <View
                 className="relative flex flex-row gap-5"
                 onLayout={(e) => {

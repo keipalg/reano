@@ -129,6 +129,11 @@ const styles = StyleSheet.create({
         borderRadius: 20,
         padding: 16,
         gap: 12,
+        shadowColor: "#BCBCBC",
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 1,
+        shadowRadius: 15,
+        elevation: 8,
     },
     pickerRow: {
         flexDirection: "row",

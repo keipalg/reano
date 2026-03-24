@@ -1,8 +1,10 @@
-import { Image, Pressable, ScrollView, View } from 'react-native';
+import { Dimensions, Image, Pressable, ScrollView, View } from 'react-native';
+import { reanoColors } from '@/constants/colors';
+import { reanoShadows } from '@/constants/borders';
 import Entypo from '@expo/vector-icons/Entypo';
 import { Text } from 'react-native';
 import { BottomSheetDragIndicator } from '../ui/bottomsheet';
-import GorhomBottomSheet from "@gorhom/bottom-sheet";
+import GorhomBottomSheet, { BottomSheetScrollView, BottomSheetView } from "@gorhom/bottom-sheet";
 import { localImage, useStyleBoardStore } from '@/store/styleBoardStore';
 import Animated, { interpolate, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import PrimaryButton from '../common/button/PrimaryButton';
@@ -15,12 +17,14 @@ import { useRouter } from 'expo-router';
 import pickImageHandler from './pickImageHandler';
 import useRoomType from '@/hooks/styleBoard/useRoomType';
 import { useRoomTypeStore } from '@/store/roomTypeStore';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getHeightsForWidth } from '@/utils/getHeightsForWidth';
 
 const LIMIT_IMAGES = 5;
 
 const StyleBoardNewBottomSheet = () => {
     const router = useRouter();
+    const { bottom: bottomInset } = useSafeAreaInsets();
     const sheetRef = useRef<GorhomBottomSheet>(null);
     const currentSelectedRoomType = useRoomTypeStore(
         (state) => state.selectedRoomType,
@@ -58,10 +62,10 @@ const StyleBoardNewBottomSheet = () => {
             <GorhomBottomSheet
                 ref={sheetRef}
                 animatedIndex={animatedIndex}
-                snapPoints={["80%"]}
                 index={isNewStyleBoardBottomSheetOpen ? 0 : -1}
                 handleComponent={BottomSheetDragIndicator}
-                enableDynamicSizing={false}
+                enableDynamicSizing={true}
+                maxDynamicContentSize={Dimensions.get('window').height * 0.8}
                 enablePanDownToClose={true}
                 backgroundStyle={{
                     borderTopLeftRadius: 30,
@@ -71,7 +75,7 @@ const StyleBoardNewBottomSheet = () => {
                     closeBottomSheet();
                 }}
             >
-                <View className="py-8">
+                <BottomSheetView className="py-8">
                     <Text className='text-2xl font-heading mb-5 px-8'>Create New Style Board</Text>
                     {
                         isLoading ? (
@@ -83,29 +87,34 @@ const StyleBoardNewBottomSheet = () => {
                                 <Text className="text-red-500">Failed to load room types</Text>
                             </View>
                         ) : roomTypes && (
-                            <ScrollView className="h-full px-8">
+                            <BottomSheetScrollView className="px-8" contentContainerStyle={{ paddingBottom: bottomInset + 8 }}>
                                 {
                                     !currentSelectedRoomType && (
-                                        <View className='flex-row flex-wrap gap-3 mb-5'>
+                                        <View className='flex-col gap-2 mb-5'>
                                             <Text className="mb-2 w-full font-reano-semibold">Select Room Types</Text>
-                                            {
-                                                roomTypes.map((roomType) => (
-                                                    <LabeledCheckBox
-                                                        key={roomType.id}
-                                                        label={roomType.name}
-                                                        value={roomTypeIds.includes(roomType.id)}
-                                                        onValueChange={(checked: boolean) => {
-                                                            if (checked) {
-                                                                selectRoomTypes([...roomTypeIds, roomType.id]);
-                                                            } else {
-                                                                const newRoomTypeIds = roomTypeIds.filter((id) => id !== roomType.id);
-                                                                selectRoomTypes(newRoomTypeIds);
-                                                            }
-                                                        }}
-                                                    />
-                                                )
-                                                )
-                                            }
+                                            {Array.from({ length: Math.ceil(roomTypes.length / 3) }, (_, i) =>
+                                                roomTypes.slice(i * 3, i * 3 + 3)
+                                            ).map((row, rowIndex) => (
+                                                <View key={rowIndex} className="flex-row gap-[4px]">
+                                                    {row.map((roomType) => {
+                                                        const isSelected = roomTypeIds.includes(roomType.id);
+                                                        return (
+                                                            <Pressable
+                                                                key={roomType.id}
+                                                                onPress={() => isSelected
+                                                                    ? selectRoomTypes(roomTypeIds.filter((id) => id !== roomType.id))
+                                                                    : selectRoomTypes([...roomTypeIds, roomType.id])
+                                                                }
+                                                                className={`flex-1 h-[36px] px-4 rounded-full border-2 items-center justify-center ${isSelected ? 'bg-reano-main-100 border-reano-main-100' : 'bg-white border-neutral-900'}`}
+                                                            >
+                                                                <Text className={`text-[12px] text-center font-reano-medium ${isSelected ? 'text-white' : 'text-neutral-900'}`}>
+                                                                    {roomType.name}
+                                                                </Text>
+                                                            </Pressable>
+                                                        );
+                                                    })}
+                                                </View>
+                                            ))}
                                         </View>
                                     )
                                 }
@@ -122,9 +131,25 @@ const StyleBoardNewBottomSheet = () => {
                                                     }
                                                     setIsPicking(false);
                                                 }}
-                                                className="w-full aspect-square border-2 border-reano-main-100 border-dashed rounded-lg flex items-center justify-center"
                                             >
-                                                <AntDesign name="plus" size={24} color="#cc5d28" />
+                                                {({ pressed }) => (
+                                                    <View
+                                                        style={{
+                                                            aspectRatio: 1,
+                                                            width: "100%",
+                                                            alignItems: "center",
+                                                            justifyContent: "center",
+                                                            borderWidth: pressed ? 0 : 2,
+                                                            borderStyle: "dashed",
+                                                            borderRadius: 8,
+                                                            borderColor: reanoColors.main[100],
+                                                            backgroundColor: pressed ? reanoColors.main[0] : "transparent",
+                                                            ...(pressed && reanoShadows.default),
+                                                        }}
+                                                    >
+                                                        <AntDesign name="plus" size={24} color="#cc5d28" />
+                                                    </View>
+                                                )}
                                             </Pressable>
                                         </GridItem>
                                         {isPicking ? (
@@ -276,10 +301,10 @@ const StyleBoardNewBottomSheet = () => {
                                     }}>
                                     Go to Editor
                                 </PrimaryButton>
-                            </ScrollView>
+                            </BottomSheetScrollView>
                         )
                     }
-                </View>
+                </BottomSheetView>
             </GorhomBottomSheet >
         </>
     );

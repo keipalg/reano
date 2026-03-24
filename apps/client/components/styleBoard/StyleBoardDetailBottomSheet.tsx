@@ -1,6 +1,6 @@
 import { Pressable, Text, View } from "react-native";
 import { BottomSheetDragIndicator } from "../ui/bottomsheet";
-import GorhomBottomSheet from "@gorhom/bottom-sheet";
+import GorhomBottomSheet, { BottomSheetView } from "@gorhom/bottom-sheet";
 import Animated, {
     interpolate,
     useAnimatedStyle,
@@ -13,7 +13,7 @@ import SecondaryButton from "../common/button/SecondaryButton";
 import PrimaryButton from "../common/button/PrimaryButton";
 import useRoomType from "@/hooks/styleBoard/useRoomType";
 import { useRoomTypes } from "@/hooks/useRoomTypes";
-import LabeledCheckBox from "../common/input/LabeledCheckBox";
+
 import { useRouter } from "expo-router";
 import ConfirmationModal from "../common/modal/ConfirmationModal";
 import useDeleteStyleBoard from "@/hooks/styleBoard/useDeleteStyleBoard";
@@ -77,13 +77,13 @@ const StyleBoardDetailBottomSheet = ({
             // Came from home screen — room type already chosen, confirm only
             setSelectedARRoomTypeId(currentSelectedRoomType.id);
             setIsARConfirmOnly(true);
+        } else if (styleboard.roomTypes.length === 1) {
+            // Only one room type — skip picker, go straight to confirm
+            setSelectedARRoomTypeId(styleboard.roomTypes[0].id);
+            setIsARConfirmOnly(true);
         } else {
-            // Came from styles tab — let user pick from the styleboard's room types
-            setSelectedARRoomTypeId(
-                styleboard.roomTypes.length === 1
-                    ? styleboard.roomTypes[0].id
-                    : null,
-            );
+            // Multiple room types — let user pick
+            setSelectedARRoomTypeId(null);
             setIsARConfirmOnly(false);
         }
         setConfirmAction("viewInAR");
@@ -121,10 +121,10 @@ const StyleBoardDetailBottomSheet = ({
             <GorhomBottomSheet
                 ref={sheetRef}
                 animatedIndex={animatedIndex}
-                snapPoints={["20%", "50%"]}
+                snapPoints={["20%"]}
                 index={0}
                 handleComponent={BottomSheetDragIndicator}
-                enableDynamicSizing={false}
+                enableDynamicSizing={true}
                 enablePanDownToClose={false}
                 backgroundStyle={{
                     borderTopLeftRadius: 30,
@@ -140,43 +140,38 @@ const StyleBoardDetailBottomSheet = ({
                     elevation: 10,
                 }}
             >
-                <View className="p-10 flex-col justify-between gap-3">
+                <BottomSheetView className="p-10 flex-col justify-between gap-2">
                     {isChangeRoomType ? (
                         <>
                             {
                                 <>
-                                    <View className="flex-row flex-wrap gap-3 mb-5">
-                                        <Text className="text-lg font-heading">
+                                    <View className="flex-col gap-2 mb-5">
+                                        <Text className="text-center text-reano-h2 mb-4">
                                             Change & Select Room Type
                                         </Text>
-                                        {roomTypes?.map((roomType) => (
-                                            <LabeledCheckBox
-                                                key={roomType.id}
-                                                label={roomType.name}
-                                                value={roomTypeIds.includes(
-                                                    roomType.id,
-                                                )}
-                                                onValueChange={(
-                                                    checked: boolean,
-                                                ) => {
-                                                    if (checked) {
-                                                        selectRoomTypes([
-                                                            ...roomTypeIds,
-                                                            roomType.id,
-                                                        ]);
-                                                    } else {
-                                                        const newRoomTypeIds =
-                                                            roomTypeIds.filter(
-                                                                (id) =>
-                                                                    id !==
-                                                                    roomType.id,
-                                                            );
-                                                        selectRoomTypes(
-                                                            newRoomTypeIds,
-                                                        );
-                                                    }
-                                                }}
-                                            />
+                                        <Text className="font-reano-semibold mb-1">Tag by room or space</Text>
+                                        {Array.from({ length: Math.ceil((roomTypes?.length ?? 0) / 3) }, (_, i) =>
+                                            roomTypes!.slice(i * 3, i * 3 + 3)
+                                        ).map((row, rowIndex) => (
+                                            <View key={rowIndex} className="flex-row gap-[4px]">
+                                                {row.map((roomType) => {
+                                                    const isSelected = roomTypeIds.includes(roomType.id);
+                                                    return (
+                                                        <Pressable
+                                                            key={roomType.id}
+                                                            onPress={() => isSelected
+                                                                ? selectRoomTypes(roomTypeIds.filter((id) => id !== roomType.id))
+                                                                : selectRoomTypes([...roomTypeIds, roomType.id])
+                                                            }
+                                                            className={`flex-1 h-[36px] px-4 rounded-full border-2 items-center justify-center ${isSelected ? 'bg-reano-main-100 border-reano-main-100' : 'bg-white border-neutral-900'}`}
+                                                        >
+                                                            <Text className={`text-[12px] text-center font-reano-medium ${isSelected ? 'text-white' : 'text-neutral-900'}`}>
+                                                                {roomType.name}
+                                                            </Text>
+                                                        </Pressable>
+                                                    );
+                                                })}
+                                            </View>
                                         ))}
                                     </View>
                                     <View className="flex-row gap-3">
@@ -205,13 +200,14 @@ const StyleBoardDetailBottomSheet = ({
                         </>
                     ) : (
                         <>
-                            <Text className="text-xl font-heading text-center mb-2">{!currentSelectedRoomType ? "Board Styles" : "Decor Styles"}</Text>
+                            <Text className="text-center text-reano-h2 mb-4">{!currentSelectedRoomType ? "Board Styles" : "Decor Styles"}</Text>
                             <IconButtonWithText
                                 text="Edit Board"
+                                className=""
                                 icon={
-                                    <ReanoIcon name="editBoard" color="black" />
+                                    <ReanoIcon name="editBoard" size={24} color="black" />
                                 }
-                                size={32}
+                                size={24}
                                 onPress={() => {
                                     /* sheetRef.current?.close(); */
                                     router.push({
@@ -226,10 +222,11 @@ const StyleBoardDetailBottomSheet = ({
                             {!currentSelectedRoomType && (
                                 <IconButtonWithText
                                     text="Change Room Type"
+                                    className=""
                                     icon={
-                                        <ReanoIcon name="editDetails" color="black" />
+                                        <ReanoIcon name="editDetails" size={24} color="black" />
                                     }
-                                    size={32}
+                                    size={24}
                                     onPress={() => {
                                         setIsChangeRoomType(true);
                                     }}
@@ -237,18 +234,20 @@ const StyleBoardDetailBottomSheet = ({
                             )}
                             <IconButtonWithText
                                 text="View in AR"
-                                size={32}
+                                className=""
+                                size={24}
                                 icon={
-                                    <ReanoIcon name="ar-view" color="black" />
+                                    <ReanoIcon name="ar-view" size={24} color="black" />
                                 }
                                 onPress={handleViewInAR}
                             />
                             <IconButtonWithText
                                 text="Delete"
+                                className=""
                                 icon={
-                                    <ReanoIcon name="delete" color="black" />
+                                    <ReanoIcon name="delete" size={24} color="black" />
                                 }
-                                size={32}
+                                size={24}
                                 onPress={() => {
                                     setConfirmAction("delete");
                                     setShowConfirmationModal(true);
@@ -257,7 +256,7 @@ const StyleBoardDetailBottomSheet = ({
                             />
                         </>
                     )}
-                </View>
+                </BottomSheetView>
             </GorhomBottomSheet>
 
             <ConfirmationModal
@@ -345,16 +344,26 @@ const StyleBoardDetailBottomSheet = ({
                 }}
             >
                 {confirmAction === "viewInAR" && !isARConfirmOnly && (
-                    <View className="flex-row flex-wrap gap-3 mt-3">
-                        {arRoomTypeOptions.map((rt) => (
-                            <LabeledCheckBox
-                                key={rt.id}
-                                label={rt.name}
-                                value={selectedARRoomTypeId === rt.id}
-                                onValueChange={() =>
-                                    setSelectedARRoomTypeId(rt.id)
-                                }
-                            />
+                    <View className="flex-col gap-2 mt-3">
+                        {Array.from({ length: Math.ceil(arRoomTypeOptions.length / 3) }, (_, i) =>
+                            arRoomTypeOptions.slice(i * 3, i * 3 + 3)
+                        ).map((row, rowIndex) => (
+                            <View key={rowIndex} className="flex-row gap-[4px]">
+                                {row.map((rt) => {
+                                    const isSelected = selectedARRoomTypeId === rt.id;
+                                    return (
+                                        <Pressable
+                                            key={rt.id}
+                                            onPress={() => setSelectedARRoomTypeId(rt.id)}
+                                            className={`flex-1 h-[36px] px-4 rounded-full border-2 items-center justify-center ${isSelected ? 'bg-reano-main-100 border-reano-main-100' : 'bg-white border-neutral-900'}`}
+                                        >
+                                            <Text className={`text-[12px] text-center font-reano-medium ${isSelected ? 'text-white' : 'text-neutral-900'}`}>
+                                                {rt.name}
+                                            </Text>
+                                        </Pressable>
+                                    );
+                                })}
+                            </View>
                         ))}
                     </View>
                 )}
@@ -362,8 +371,8 @@ const StyleBoardDetailBottomSheet = ({
                     isARConfirmOnly &&
                     confirmOnlyRoomTypeName && (
                         <View className="flex-row mt-3">
-                            <View className="py-3 px-5 border rounded-full justify-center items-center bg-black">
-                                <Text className="text-white">
+                            <View className="h-[36px] px-4 rounded-full border-2 border-reano-main-100 bg-reano-main-100 items-center justify-center">
+                                <Text className="text-[12px] text-white font-reano-medium">
                                     {confirmOnlyRoomTypeName}
                                 </Text>
                             </View>

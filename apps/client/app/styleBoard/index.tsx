@@ -1,5 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import { View, Alert, Pressable, Text, TextInput, Modal } from "react-native";
+import {
+    Modal as UIModal,
+    ModalBackdrop,
+    ModalContent,
+    ModalHeader,
+    ModalBody,
+    ModalFooter,
+} from "@/components/ui/modal";
+import { Heading } from "@/components/ui/heading";
+import PrimaryButton from "@/components/common/button/PrimaryButton";
+import SecondaryButton from "@/components/common/button/SecondaryButton";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import DraggableImage from "@/components/styleBoard/DraggableImage";
 import {
@@ -27,6 +38,7 @@ import { useSpotlightTarget } from "@/hooks/useSpotlightTarget";
 import InfoIcon from "@/components/common/InfoIcon";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ReanoIcon } from "@/components/common/icons/ReanoIcon";
+import ActionIconButtonFilled from "@/components/common/button/ActionIconButtonFilled";
 import IconButton from "@/components/common/button/IconButton";
 import { useOnboardingStore } from "@/store/onboardingStore";
 import { useVisionBoardStore } from "@/store/visionBoardStore";
@@ -37,6 +49,8 @@ import {
     STYLEBOARD_TEMPLATE,
 } from "@/constants/styleboardTemplate";
 import { useRoomTypeStore } from "@/store/roomTypeStore";
+import { reanoColors } from "@/constants/colors";
+import { reanoShadows } from "@/constants/borders";
 import { useFilterStore } from "@/store/filterStore";
 import useRoomType from "@/hooks/styleBoard/useRoomType";
 import { useRoomTypes } from "@/hooks/useRoomTypes";
@@ -401,6 +415,7 @@ const StyleBoardEditorScreen = () => {
         {
             borderRadius: 8,
             tooltipPosition: "above",
+            mergeHighlights: true,
             beforeShow: async () => {
                 setShowSubMenu(true);
                 await new Promise((resolve) => setTimeout(resolve, 100));
@@ -437,6 +452,7 @@ const StyleBoardEditorScreen = () => {
         { text: "Want to try again? Regenerate your style with AI" },
         {
             borderRadius: 8,
+            tooltipAlign: "right",
             afterHide: async () => {
                 setCurrentStyleBoardTip("bottomSheet");
             },
@@ -536,26 +552,17 @@ const StyleBoardEditorScreen = () => {
                         {/* Custmize Top Bar */}
                         <SafeAreaView
                             edges={["top"]}
-                            className="bg-reano-neutral-20 pb-2 gap-1"
+                            className="bg-reano-neutral-20 pb-2 gap-4"
                         >
                             {/* Back Button & Tool Tip */}
-                            <View className="flex-row items-center justify-between px-6">
-                                <Pressable
-                                    className="bg-white p-2 rounded-full"
+                            <View className="flex-row items-center justify-between px-8">
+                                <ActionIconButtonFilled
+                                    name="back"
                                     onPress={() => {
                                         setShowConfirmationModal(true);
                                         setConfirmAction("saveBoardChanges");
                                     }}
-                                >
-                                    {({ pressed }) => (
-                                        <ReanoIcon
-                                            name={
-                                                pressed ? "back-active" : "back"
-                                            }
-                                            size={24}
-                                        />
-                                    )}
-                                </Pressable>
+                                />
                                 <Pressable
                                     hitSlop={8}
                                     onPress={() =>
@@ -566,7 +573,7 @@ const StyleBoardEditorScreen = () => {
                                 </Pressable>
                             </View>
                             {/* Title & Generate Button */}
-                            <View className="flex-row items-center gap-4 px-3">
+                            <View className="flex-row items-center gap-4 px-8">
                                 <View className="flex-1">
                                     <TextInput
                                         value={localTitle}
@@ -579,8 +586,8 @@ const StyleBoardEditorScreen = () => {
                                                 updateDraftTitle(localTitle);
                                             }
                                         }}
-                                        className={`font-bold text-lg rounded-xl bg-white px-2 pb-3 text-center h-12`}
-                                        style={{ textAlignVertical: "center" }}
+                                        className={`text-reano-body-primary rounded-xl bg-white px-3 text-center`}
+                                        style={{ height: 48, textAlignVertical: "center"}}
                                     />
                                 </View>
                                 <IconButton
@@ -588,8 +595,9 @@ const StyleBoardEditorScreen = () => {
                                     name="generate"
                                     nameActive="generate-active"
                                     text="Generate"
-                                    active={isGenerateBottomSheetOpen}
                                     activeClassName="bg-reano-main-30"
+                                    iconPadding={3}
+                                    labelGap={1}
                                     disable={
                                         draftStyleBoards?.length &&
                                             draftStyleBoards.length <= 1
@@ -668,19 +676,20 @@ const StyleBoardEditorScreen = () => {
                             {/* Color Swatches */}
                             <View className="px-5 py-2">
                                 <View
-                                    className="flex-row gap-2 justify-center rounded-xl"
+                                    className="flex-row gap-1 justify-center rounded-xl"
                                     ref={colorTarget.ref}
                                 >
                                     {currentDraft &&
                                         currentDraft?.colors.length < 5 && (
                                             <Pressable
                                                 style={{
-                                                    width: 50,
-                                                    height: 50,
-                                                    borderRadius: 25,
-                                                    margin: 5,
-                                                    borderColor: "black",
-                                                    borderWidth: 1,
+                                                    width: 54,
+                                                    height: 54,
+                                                    borderRadius: 33,
+                                                    margin: 2,
+                                                    borderColor: "#262626",
+                                                    borderWidth: 2,
+                                                    borderStyle: "dashed",
                                                     alignItems: "center",
                                                     justifyContent: "center",
                                                 }}
@@ -689,7 +698,7 @@ const StyleBoardEditorScreen = () => {
                                                     setPickedColor(null);
                                                 }}
                                             >
-                                                <AntDesign
+                                                <ReanoIcon
                                                     name="plus"
                                                     size={24}
                                                     color="black"
@@ -700,6 +709,7 @@ const StyleBoardEditorScreen = () => {
                                         <ColorSwatch
                                             key={index}
                                             color={color}
+                                            isSelected={showColorPickerModal && pickedColor?.id === color.id}
                                             setShowColorPickerModal={
                                                 setShowColorPickerModal
                                             }
@@ -744,10 +754,6 @@ const StyleBoardEditorScreen = () => {
                                     ))}
                                 </View>
                             </View>
-                            {/* Overlay for Color Picker */}
-                            {showColorPickerModal && (
-                                <View className="absolute inset-0 bg-black/50 items-center justify-center"></View>
-                            )}
                             {/* Color Picker */}
                             <ColorPickerModal
                                 sheetStyle={{ bottom: 180 }}
@@ -802,11 +808,12 @@ const StyleBoardEditorScreen = () => {
                                 onDismiss={() => setShowColorPickerModal(false)}
                             />
                             {/* Bottom Menu */}
-                            <View className="flex-row gap-5 justify-between items-center pb-6 pt-3 px-10 bg-reano-neutral-20">
+                            <View className="flex-row gap-5 justify-between items-center pb-6 pt-2 px-10 bg-reano-neutral-20">
                                 <View className="w-20 py-2">
                                     <IconButton
                                         ref={ARViewTarget.ref}
                                         name="ar-view"
+                                        nameActive="ar-view-active"
                                         text="AR View"
                                         onPress={async () => {
                                             if (currentSelectedRoomType) {
@@ -828,56 +835,33 @@ const StyleBoardEditorScreen = () => {
                                         }}
                                     />
                                 </View>
-                                <View className="flex-col px-2 gap-1 rounded-lg">
-                                    <View className="flex-row border-2 rounded-2xl px-3">
-                                        <Pressable
-                                            className="rounded-full p-2 flex-col items-center gap-1"
-                                            onPress={undo}
-                                        >
-                                            {
-                                                ({ pressed }) => (
-                                                    <ReanoIcon
-                                                        name={pressed ? "undo-active" : "undo"}
-                                                        size={24}
-                                                        color="black"
-                                                    />
-                                                )
-                                            }
+                                <View className="flex-col items-center gap-1">
+                                    <View className="flex-row border-2 rounded-2xl py-3 px-6 gap-6">
+                                        <Pressable onPress={undo}>
+                                            {({ pressed }) => (
+                                                <ReanoIcon name={pressed ? "undo-active" : "undo"} size={24} />
+                                            )}
                                         </Pressable>
-                                        <Pressable
-                                            className="rounded-full p-2 flex-col items-center gap-1"
-                                            onPress={redo}
-                                        >
-                                            {
-                                                ({ pressed }) => (
-                                                    <ReanoIcon
-                                                        name={pressed ? "revert-active" : "revert"}
-                                                        size={24}
-                                                        color="black"
-                                                    />
-                                                )
-                                            }
+                                        <Pressable onPress={redo}>
+                                            {({ pressed }) => (
+                                                <ReanoIcon name={pressed ? "revert-active" : "revert"} size={24} />
+                                            )}
                                         </Pressable>
                                     </View>
-                                    <View className="flex-row justify-center gap-3">
-                                        <Text className="text-sm text-center font-heading">
-                                            Undo
-                                        </Text>
-                                        <Text className="text-sm text-center font-heading">
-                                            Revert
-                                        </Text>
+                                    <View className="flex-row justify-center gap-6">
+                                        <Text style={{ fontSize: 11, fontFamily: "RethinkSans_600SemiBold", textAlign: "center" }}>Undo</Text>
+                                        <Text style={{ fontSize: 11, fontFamily: "RethinkSans_600SemiBold", textAlign: "center" }}>Redo</Text>
                                     </View>
                                 </View>
                                 <View
                                     ref={menuTarget.secondaryRef}
-                                    className={`w-20 py-2 rounded-b-2xl ${currentStyleBoardTip === "menu" || showSubMenu ? "z-50 bg-white" : ""}`}>
+                                    className="w-20 py-2">
                                     <IconButton
                                         name="menu"
                                         nameActive="menu-active"
-                                        activeClassName="bg-reano-main-100"
                                         active={showSubMenu}
+                                        activeClassName="bg-reano-main-100"
                                         text="Menu"
-                                        className={currentStyleBoardTip === "menu" || showSubMenu ? "z-50" : ""}
                                         onPress={() => setShowSubMenu(true)}
                                     />
                                 </View>
@@ -886,16 +870,22 @@ const StyleBoardEditorScreen = () => {
                         {/* Sub Menu */}
                         {showSubMenu && (
                             <>
-                                {/* Overlay behind submenu */}
                                 <Pressable
-                                    className="absolute inset-0 bg-black/50 z-40"
+                                    className="absolute inset-0 z-40"
                                     onPress={() => setShowSubMenu(false)}
                                 />
                                 <View
-                                    className="absolute right-10 bottom-28 bg-white rounded-t-2xl pl-1.5 pr-2 py-5 z-50"
+                                    className="absolute right-10 bottom-[113px] bg-white rounded-2xl w-20 py-4 z-50 items-center"
+                                    style={{
+                                        shadowColor: "#000",
+                                        shadowOffset: { width: 0, height: 4 },
+                                        shadowOpacity: 0.15,
+                                        shadowRadius: 12,
+                                        elevation: 8,
+                                    }}
                                     ref={menuTarget.ref}
                                 >
-                                    <View className="flex-col gap-5">
+                                    <View className="flex-col gap-3">
                                         <Pressable
                                             className="items-center"
                                             onPress={() => {
@@ -911,29 +901,33 @@ const StyleBoardEditorScreen = () => {
 
                                             }}
                                         >
-                                            <View
-                                                className={`rounded-full border p-3 flex-col items-center ${currentDraft.keywords.length >= LIMIT_KEYWORDS ? "border-gray-200" : ""}`}
-                                            >
-                                                <Ionicons
-                                                    name="text"
-                                                    size={24}
-                                                    color={
-                                                        currentDraft.keywords
-                                                            .length >=
-                                                            LIMIT_KEYWORDS
-                                                            ? "lightgray"
-                                                            : "black"
-                                                    }
-                                                />
-                                            </View>
-                                            <Text
-                                                className={`text-sm ${currentDraft.keywords.length >= LIMIT_KEYWORDS ? "text-gray-200" : "text-black"}`}
-                                            >
-                                                Text
-                                            </Text>
+                                            {({ pressed }) => {
+                                                const disabled = currentDraft.keywords.length >= LIMIT_KEYWORDS;
+                                                const iconColor = disabled ? "lightgray" : pressed ? reanoColors.main[100] : "black";
+                                                return (
+                                                    <>
+                                                        <View
+                                                            style={{
+                                                                borderRadius: 1000,
+                                                                borderWidth: 2,
+                                                                padding: 12,
+                                                                alignItems: "center",
+                                                                borderColor: disabled ? "#e5e7eb" : pressed ? reanoColors.main[100] : "black",
+                                                                backgroundColor: pressed && !disabled ? reanoColors.main[0] : "transparent",
+                                                            ...(pressed && !disabled && reanoShadows.default),
+                                                            }}
+                                                        >
+                                                            <Ionicons name="text" size={24} color={iconColor} />
+                                                        </View>
+                                                        <Text style={{ fontSize: 11, fontFamily: "RethinkSans_600SemiBold", color: disabled ? "#e5e7eb" : pressed ? reanoColors.main[100] : "black" }}>
+                                                            Text
+                                                        </Text>
+                                                    </>
+                                                );
+                                            }}
                                         </Pressable>
                                         <Pressable
-                                            className={`items-center`}
+                                            className="items-center"
                                             onPress={async () => {
                                                 if (
                                                     currentDraft.images
@@ -977,26 +971,30 @@ const StyleBoardEditorScreen = () => {
                                                 }
                                             }}
                                         >
-                                            <View
-                                                className={`rounded-full border p-3 flex-col items-center ${currentDraft.images.length >= LIMIT_IMAGES ? "border-gray-200" : ""}`}
-                                            >
-                                                <Feather
-                                                    name="image"
-                                                    size={24}
-                                                    color={
-                                                        currentDraft.images
-                                                            .length >=
-                                                            LIMIT_IMAGES
-                                                            ? "lightgray"
-                                                            : "black"
-                                                    }
-                                                />
-                                            </View>
-                                            <Text
-                                                className={`text-sm ${currentDraft.images.length >= LIMIT_IMAGES ? "text-gray-200" : "text-black"}`}
-                                            >
-                                                Image
-                                            </Text>
+                                            {({ pressed }) => {
+                                                const disabled = currentDraft.images.length >= LIMIT_IMAGES;
+                                                const iconColor = disabled ? "lightgray" : pressed ? reanoColors.main[100] : "black";
+                                                return (
+                                                    <>
+                                                        <View
+                                                            style={{
+                                                                borderRadius: 1000,
+                                                                borderWidth: 2,
+                                                                padding: 12,
+                                                                alignItems: "center",
+                                                                borderColor: disabled ? "#e5e7eb" : pressed ? reanoColors.main[100] : "black",
+                                                                backgroundColor: pressed && !disabled ? reanoColors.main[0] : "transparent",
+                                                            ...(pressed && !disabled && reanoShadows.default),
+                                                            }}
+                                                        >
+                                                            <Feather name="image" size={24} color={iconColor} />
+                                                        </View>
+                                                        <Text style={{ fontSize: 11, fontFamily: "RethinkSans_600SemiBold", color: disabled ? "#e5e7eb" : pressed ? reanoColors.main[100] : "black" }}>
+                                                            Image
+                                                        </Text>
+                                                    </>
+                                                );
+                                            }}
                                         </Pressable>
                                         <Pressable
                                             className="items-center"
@@ -1005,16 +1003,26 @@ const StyleBoardEditorScreen = () => {
                                                 setConfirmAction("download");
                                             }}
                                         >
-                                            <View className="rounded-full border p-3 flex-col items-center">
-                                                <MaterialIcons
-                                                    name="save-alt"
-                                                    size={24}
-                                                    color="black"
-                                                />
-                                            </View>
-                                            <Text className="text-sm">
-                                                Download
-                                            </Text>
+                                            {({ pressed }) => (
+                                                <>
+                                                    <View
+                                                        style={{
+                                                            borderRadius: 1000,
+                                                            borderWidth: 2,
+                                                            padding: 12,
+                                                            alignItems: "center",
+                                                            borderColor: pressed ? reanoColors.main[100] : "black",
+                                                            backgroundColor: pressed ? reanoColors.main[0] : "transparent",
+                                                            ...(pressed && reanoShadows.default),
+                                                        }}
+                                                    >
+                                                        <MaterialIcons name="save-alt" size={24} color={pressed ? reanoColors.main[100] : "black"} />
+                                                    </View>
+                                                    <Text style={{ fontSize: 11, fontFamily: "RethinkSans_600SemiBold", color: pressed ? reanoColors.main[100] : "black" }}>
+                                                        Download
+                                                    </Text>
+                                                </>
+                                            )}
                                         </Pressable>
                                     </View>
                                 </View>
@@ -1022,72 +1030,68 @@ const StyleBoardEditorScreen = () => {
                         )}
 
                         {/* Modal for Adding New Text */}
-                        <Modal
-                            transparent
-                            animationType="fade"
-                            visible={showAddTextModal}
-                            onRequestClose={() => setShowAddTextModal(false)}
+                        <UIModal
+                            isOpen={showAddTextModal}
+                            onClose={() => setShowAddTextModal(false)}
+                            size="lg"
                         >
-                            <Pressable
-                                className="flex-1 bg-black/50 justify-center items-center"
-                                onPress={() => setShowAddTextModal(false)}
-                            >
-                                <View className="bg-white p-5 rounded-xl flex-col gap-3">
+                            <ModalBackdrop />
+                            <ModalContent className="rounded-xl p-7">
+                                <ModalHeader>
+                                    <Heading className="font-heading text-reano-h2 text-center w-full leading-6 tracking-[0.1px]">
+                                        Add Text
+                                    </Heading>
+                                </ModalHeader>
+                                <ModalBody className="pt-2">
                                     <TextInput
                                         autoFocus
-                                        className="text-xl"
+                                        className="text-xl border-b border-neutral-300 pb-2"
+                                        style={{ minHeight: 40 }}
                                         value={newTextInput}
                                         onChangeText={setNewTextInput}
+                                        placeholder="Enter text..."
                                     />
-                                    <View className="flex-row gap-2 items-center">
-                                        <Pressable className="w-20 border rounded-lg p-2">
-                                            <Text
-                                                className="text-center"
-                                                onPress={() =>
-                                                    setShowAddTextModal(false)
-                                                }
-                                            >
-                                                Cancel
-                                            </Text>
-                                        </Pressable>
-                                        <Pressable
-                                            disabled={
-                                                newTextInput.trim() === ""
-                                            }
-                                            className="w-20 bg-black rounded-lg p-2"
-                                            onPress={() => {
-                                                const newKeyword: Keyword = {
-                                                    id: `tmp-${Math.random()}`,
-                                                    vbId: currentDraft.id,
-                                                    keyword: newTextInput,
-                                                    x: 50,
-                                                    y: 50,
-                                                    fontSize: 16,
-                                                    rotation: 0,
-                                                    zIndex:
-                                                        currentDraft.keywords
-                                                            .length + 1,
-                                                };
-                                                const updatedVB = {
-                                                    ...currentDraft,
-                                                    keywords: [
-                                                        ...currentDraft.keywords,
-                                                        newKeyword,
-                                                    ],
-                                                };
-                                                addDraftStyleBoard(updatedVB);
-                                                setNewTextInput("");
-                                                setShowAddTextModal(false);
-                                            }}
-                                        >
-                                            <Text className="text-white font-bold text-center">
-                                                Add
-                                            </Text>
-                                        </Pressable>
-                                    </View>
-                                </View>
-                            </Pressable>
-                        </Modal>
+                                </ModalBody>
+                                <ModalFooter className="flex-row gap-2 pt-5">
+                                    <SecondaryButton
+                                        className="flex-1 h-14"
+                                        onPress={() => setShowAddTextModal(false)}
+                                    >
+                                        Cancel
+                                    </SecondaryButton>
+                                    <PrimaryButton
+                                        className="flex-1 h-14"
+                                        disabled={newTextInput.trim() === ""}
+                                        onPress={() => {
+                                            const newKeyword: Keyword = {
+                                                id: `tmp-${Math.random()}`,
+                                                vbId: currentDraft.id,
+                                                keyword: newTextInput,
+                                                x: 50,
+                                                y: 50,
+                                                fontSize: 16,
+                                                rotation: 0,
+                                                zIndex:
+                                                    currentDraft.keywords
+                                                        .length + 1,
+                                            };
+                                            const updatedVB = {
+                                                ...currentDraft,
+                                                keywords: [
+                                                    ...currentDraft.keywords,
+                                                    newKeyword,
+                                                ],
+                                            };
+                                            addDraftStyleBoard(updatedVB);
+                                            setNewTextInput("");
+                                            setShowAddTextModal(false);
+                                        }}
+                                    >
+                                        Add
+                                    </PrimaryButton>
+                                </ModalFooter>
+                            </ModalContent>
+                        </UIModal>
                     </View>
 
                     <StyleBoardGenerateBottomSheet

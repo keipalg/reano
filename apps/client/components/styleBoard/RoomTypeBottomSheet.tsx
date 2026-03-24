@@ -1,6 +1,6 @@
 import { Pressable, Text, View } from "react-native";
 import { BottomSheetDragIndicator } from "../ui/bottomsheet";
-import GorhomBottomSheet from "@gorhom/bottom-sheet";
+import GorhomBottomSheet, { BottomSheetView } from "@gorhom/bottom-sheet";
 import Animated, {
     useAnimatedStyle,
     useSharedValue,
@@ -9,7 +9,7 @@ import Animated, {
 import { useEffect, useRef, useState } from "react";
 import { draftVb } from "@/store/styleBoardStore";
 import PrimaryButton from "../common/button/PrimaryButton";
-import LabeledCheckBox from "../common/input/LabeledCheckBox";
+
 import { useRouter } from "expo-router";
 import { useRoomTypeStore } from "@/store/roomTypeStore";
 
@@ -67,10 +67,9 @@ const RoomTypeBottomSheet = ({
             <GorhomBottomSheet
                 ref={sheetRef}
                 animatedIndex={animatedIndex}
-                snapPoints={["50%"]}
                 index={isSheetOpen ? 0 : -1}
                 handleComponent={BottomSheetDragIndicator}
-                enableDynamicSizing={false}
+                enableDynamicSizing={true}
                 enablePanDownToClose={false}
                 backgroundStyle={{
                     borderTopLeftRadius: 30,
@@ -86,34 +85,34 @@ const RoomTypeBottomSheet = ({
                     elevation: 10,
                 }}
             >
-                <View className="p-6 flex-col gap-3">
-                    <Text className="text-2xl font-heading text-center">
+                <BottomSheetView className="p-6 flex-col gap-3">
+                    <Text className="text-center text-reano-h2 mb-4">
                         Select Room Type
                     </Text>
-                    <Text className="font-reano-semibold">Tag by room or space</Text>
-                    <View className="flex-row flex-wrap gap-2">
-                        {
-                            currentDraft.roomTypes.map((rt) => {
-                                const isSelected = roomTypeForAR === rt.id;
-                                return (
-                                    <LabeledCheckBox
-                                        key={rt.id}
-                                        label={rt.name}
-                                        value={isSelected}
-                                        onValueChange={() => {
-                                            if (isSelected) {
-                                                setRoomTypeForAR(null);
-                                            } else {
-                                                setRoomTypeForAR(rt.id);
-                                            }
-                                        }}
-                                    />
-                                );
-                            })
-                        }
-
+                    <Text className="font-reano-semibold mb-1">Choose the room you'd like to design in AR.</Text>
+                    <View className="flex-col gap-2">
+                        {Array.from({ length: Math.ceil(currentDraft.roomTypes.length / 3) }, (_, i) =>
+                            currentDraft.roomTypes.slice(i * 3, i * 3 + 3)
+                        ).map((row, rowIndex) => (
+                            <View key={rowIndex} className="flex-row gap-[4px]">
+                                {row.map((rt) => {
+                                    const isSelected = roomTypeForAR === rt.id;
+                                    return (
+                                        <Pressable
+                                            key={rt.id}
+                                            onPress={() => setRoomTypeForAR(isSelected ? null : rt.id)}
+                                            className={`flex-1 h-[36px] px-4 rounded-full border-2 items-center justify-center ${isSelected ? 'bg-reano-main-100 border-reano-main-100' : 'bg-white border-neutral-900'}`}
+                                        >
+                                            <Text className={`text-[12px] text-center font-reano-medium ${isSelected ? 'text-white' : 'text-neutral-900'}`}>
+                                                {rt.name}
+                                            </Text>
+                                        </Pressable>
+                                    );
+                                })}
+                            </View>
+                        ))}
                         <PrimaryButton
-                            className="w-full"
+                            className="w-full my-4"
                             disabled={!roomTypeForAR}
                             onPress={async () => {
                                 await onPress?.();
@@ -123,7 +122,7 @@ const RoomTypeBottomSheet = ({
                             Move to AR
                         </PrimaryButton>
                     </View>
-                </View>
+                </BottomSheetView>
             </GorhomBottomSheet>
         </>
     );

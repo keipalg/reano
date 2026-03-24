@@ -6,21 +6,23 @@ import { Pressable, View } from "react-native";
 
 type ColorSwatchProps = {
     color: Color;
+    isSelected?: boolean;
     setShowColorPickerModal: React.Dispatch<React.SetStateAction<boolean>>;
     setPickedColor: React.Dispatch<React.SetStateAction<Color | null>>;
     onColorChange: (color: Color) => void;
     onDeleteColor: (color: Color) => void;
 };
 
-const ColorSwatch = ({ color, setShowColorPickerModal, setPickedColor, onColorChange, onDeleteColor }: ColorSwatchProps) => {
+const ColorSwatch = ({ color, isSelected = false, setShowColorPickerModal, setPickedColor, onColorChange, onDeleteColor }: ColorSwatchProps) => {
     const [showDelete, setShowDelete] = useState(false);
 
+    const showBorder = isSelected || showDelete;
+
     return (
-        <View className="flex-row gap-2 justify-center mb-2">
+        <View className="flex-row justify-center mb-1">
             <View className="relative">
                 <Pressable
-                    className={`w-14 h-14 rounded-full m-1 items-center justify-center ${showDelete ? 'shadow' : ''}`}
-                    style={{ backgroundColor: color.hexCode }}
+                    className="m-0.5"
                     onPress={() => {
                         if (!color.id) return;
                         setShowColorPickerModal(true);
@@ -31,7 +33,12 @@ const ColorSwatch = ({ color, setShowColorPickerModal, setPickedColor, onColorCh
                         });
                     }}
                     onLongPress={() => setShowDelete(true)}
-                />
+                >
+                    <View
+                        className={`rounded-full items-center justify-center ${showBorder ? 'border-2 shadow' : ''}`}
+                        style={{ width: 54, height: 54, backgroundColor: color.hexCode, ...(showBorder ? { borderColor: '#262626' } : {}) }}
+                    />
+                </Pressable>
                 <Pressable
                     className={`absolute top-0 right-0 p-1 rounded-full bg-black ${showDelete ? 'block' : 'hidden'}`}
                     onPress={() => {
