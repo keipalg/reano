@@ -38,6 +38,7 @@ import MenuActiveSvg from "@/assets/icons/menu-active.svg";
 import MenuSvg from "@/assets/icons/menu.svg";
 import MinusSvg from "@/assets/icons/minus.svg";
 import PlayActiveSvg from "@/assets/icons/play-active.svg";
+import PlayCircleSvg from "@/assets/icons/play-circle.svg";
 import PlaySvg from "@/assets/icons/play.svg";
 import PlusActiveSvg from "@/assets/icons/plus-active.svg";
 import PlusSvg from "@/assets/icons/plus.svg";
@@ -119,6 +120,7 @@ const REANO_ICONS = {
     minus: MinusSvg,
     play: PlaySvg,
     "play-active": PlayActiveSvg,
+    "play-circle": PlayCircleSvg,
     plus: PlusSvg,
     "plus-active": PlusActiveSvg,
     polish: PolishSvg,

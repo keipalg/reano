@@ -1,9 +1,8 @@
-import { TouchableOpacity, ActivityIndicator } from "react-native";
 import {
     ToolbarRow,
     TopBarControlsContainer,
 } from "../common/toolbars/TopBarControls";
-import { ReanoIcon } from "../common/icons/ReanoIcon";
+import ActionIconButtonFilled from "../common/button/ActionIconButtonFilled";
 
 type ArToolBarProps = {
     showLabels?: boolean;
@@ -21,26 +20,20 @@ export const ArToolBar = ({
     return (
         <TopBarControlsContainer>
             <ToolbarRow label="Reset" showLabel={showLabels}>
-                <TouchableOpacity
-                    className="w-12 h-12 rounded-full bg-reano-neutral-30 items-center justify-center"
+                <ActionIconButtonFilled
+                    name="restart"
+                    size={48}
                     onPress={onReset}
                     disabled={isSaving}
-                >
-                    <ReanoIcon name={"restart"} />
-                </TouchableOpacity>
+                />
             </ToolbarRow>
             <ToolbarRow label="Save Scene" showLabel={showLabels}>
-                <TouchableOpacity
-                    className="w-12 h-12 rounded-full bg-reano-neutral-30 items-center justify-center"
+                <ActionIconButtonFilled
+                    name="save"
+                    size={48}
                     onPress={onSaveScene}
                     disabled={isSaving}
-                >
-                    {isSaving ? (
-                        <ActivityIndicator size="small" color="#000" />
-                    ) : (
-                        <ReanoIcon name={"save"} />
-                    )}
-                </TouchableOpacity>
+                />
             </ToolbarRow>
         </TopBarControlsContainer>
     );
