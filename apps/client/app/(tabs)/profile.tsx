@@ -156,7 +156,6 @@ export default function Profile() {
     };
 
     const uploadPhoto = async (uri: string) => {
-        const client = createClient(token ?? "");
         const filename = uri.split("/").pop() ?? "photo.jpg";
         const ext = filename.split(".").pop()?.toLowerCase() ?? "jpg";
         const mimeType =
@@ -327,9 +326,7 @@ export default function Profile() {
 
                     {/* Username */}
                     <View className="px-6 mb-6">
-                        <Text
-                            className="text-reano-h1 font-heading text-reano-neutral-100"
-                        >
+                        <Text className="text-reano-h1 font-heading text-reano-neutral-100">
                             {user?.name}
                         </Text>
                     </View>
@@ -396,6 +393,7 @@ export default function Profile() {
                     <View className="px-6 mt-8 mb-4">
                         <Pressable
                             onPress={resetOnboarding}
+                            onLongPress={() => router.push("/dev/settings")}
                             style={{
                                 flexDirection: "row",
                                 alignItems: "center",

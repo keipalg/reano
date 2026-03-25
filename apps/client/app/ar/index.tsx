@@ -6,6 +6,7 @@ import FurnitureListBottomSheet from "@/components/furnitureList/furnitureListBo
 import { Text } from "@/components/ui/text";
 import { Box } from "@/components/ui/box";
 import { useRef, useState, useEffect, useCallback } from "react";
+import { ActivityIndicator } from "react-native";
 import ARView from "@/components/ar/arView";
 import { useAuthStore } from "@/store/authStore";
 import { useVisionBoardStore } from "@/store/visionBoardStore";
@@ -57,12 +58,17 @@ export default function ARScreen() {
     const replaceFurniture = useARFurnitureStore(
         (state) => state.replaceFurniture,
     );
+    const removeFurniture = useARFurnitureStore(
+        (state) => state.removeFurniture,
+    );
     const isFurnitureSheetOpen = useARFurnitureStore(
         (state) => state.isFurnitureSheetOpen,
     );
     const setSelectedSkuId = useARFurnitureStore(
         (state) => state.setSelectedSkuId,
     );
+    const loadingModels = useARFurnitureStore((state) => state.loadingModels);
+
     const hasInitialized = useRef(false);
     const router = useRouter();
 
@@ -272,6 +278,16 @@ export default function ARScreen() {
         objectSelectedSheetRef.current?.close();
     }, [setSelectedSkuId]);
 
+    const handleModelDelete = useCallback(
+        (skuId: string) => {
+            removeFurniture(skuId);
+            setSelectedSkuId(null);
+            setSelectedARItem(null);
+            objectSelectedSheetRef.current?.close();
+        },
+        [removeFurniture, setSelectedSkuId],
+    );
+
     return (
         <Box className="flex-1 bg-gray-100 relative">
             <Box className="flex-1 bg-black relative">
@@ -281,12 +297,18 @@ export default function ARScreen() {
                         onModelClick={handleModelClick}
                         onPlaneDetected={handlePlaneDetected}
                         onEmptySpaceClick={handleEmptySpaceClick}
+                        onModelDelete={handleModelDelete}
                     />
                 ) : (
                     <Box className="flex-1 justify-center items-center">
                         <Text className="text-white text-center mt-4">
                             AR View is only available on physical devices.
                         </Text>
+                    </Box>
+                )}
+                {loadingModels.size > 0 && (
+                    <Box className="absolute inset-0 bg-black/50 justify-center align-middle">
+                        <ActivityIndicator size="large" color="#ffffff" />
                     </Box>
                 )}
                 {!isPlaneDetected && hasSeenARGestureGuide && (

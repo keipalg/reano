@@ -6,6 +6,7 @@ import { useOnboardingStore } from "../../store/onboardingStore";
 import { useMutation } from "@tanstack/react-query";
 import { SafeAreaView } from "react-native-safe-area-context";
 import createClient from "@/utils/honoClient";
+import { preloadModels } from "@/utils/preloadModels";
 import { Text } from "@/components/ui/text";
 import { FormControl } from "@/components/ui/form-control";
 import { VStack } from "@/components/ui/vstack";
@@ -96,6 +97,9 @@ export default function SignUp() {
         onSuccess: async (data) => {
             resetHomeTip();
             await setAuth(data.token, data.refreshToken, data.user);
+            preloadModels(data.token).catch((err) => {
+                console.error("[Signup] Failed to preload models:", err);
+            });
         },
     });
 
