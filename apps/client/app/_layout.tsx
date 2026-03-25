@@ -79,7 +79,7 @@ export default function RootLayout() {
                                 options={{
                                     headerShown: false,
                                     contentStyle: {
-                                        backgroundColor: "transparent",
+                                        backgroundColor: "#FFFFFF",
                                     },
                                 }}
                             />
