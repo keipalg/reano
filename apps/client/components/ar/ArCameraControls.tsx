@@ -341,57 +341,61 @@ export const ArCameraControls = forwardRef<
     return (
         <>
             {capturedImageUri ? (
-                <Box className="absolute inset-0 justify-center items-center bg-reano-neutral-70/70">
-                    <Box
-                        className="absolute self-center rounded-2xl overflow-hidden"
-                        style={{
-                            top: imageBoxTop,
-                            aspectRatio:
-                                Dimensions.get("window").width /
-                                Dimensions.get("window").height,
-                            height:
-                                (Dimensions.get("window").height -
-                                    previewSheetHeight -
-                                    imageBoxTop) *
-                                0.85,
-                        }}
-                    >
-                        <Image
-                            source={{ uri: capturedImageUri }}
+                <Box className="absolute inset-0 bg-reano-neutral-0">
+                    <Box className="absolute inset-0 justify-center items-center bg-reano-neutral-70/70 shadow-md">
+                        <Box
+                            className="absolute self-center rounded-2xl overflow-hidden"
                             style={{
-                                width: "100%",
-                                height: "100%",
+                                top: imageBoxTop,
+                                aspectRatio:
+                                    Dimensions.get("window").width /
+                                    Dimensions.get("window").height,
+                                height:
+                                    (Dimensions.get("window").height -
+                                        previewSheetHeight -
+                                        imageBoxTop) *
+                                    0.85,
                             }}
-                        />
+                        >
+                            <Image
+                                source={{ uri: capturedImageUri }}
+                                style={{
+                                    width: "100%",
+                                    height: "100%",
+                                }}
+                            />
+                        </Box>
                     </Box>
                 </Box>
             ) : capturedVideoUri ? (
-                <Box className="absolute inset-0 justify-center items-center bg-reano-neutral-70/70">
-                    <Box
-                        className="absolute self-center ml-auto mr-auto bg-black rounded-2xl overflow-hidden"
-                        style={{
-                            top: imageBoxTop,
-                            height:
-                                (Dimensions.get("window").height -
-                                    previewSheetHeight -
-                                    imageBoxTop) *
-                                0.85,
-                            aspectRatio: 9 / 16,
-                        }}
-                    >
-                        <VideoView
-                            player={videoPlayer}
-                            style={{ width: "100%", height: "100%" }}
-                            contentFit="contain"
-                            nativeControls={true}
-                        />
-                        {isVideoLoading && (
-                            <ActivityIndicator
-                                size="large"
-                                color="#fff"
-                                style={{ position: "absolute" }}
+                <Box className="absolute inset-0 bg-reano-neutral-0">
+                    <Box className="absolute inset-0 justify-center items-center bg-reano-neutral-70/70 shadow-md">
+                        <Box
+                            className="absolute self-center ml-auto mr-auto bg-black rounded-2xl overflow-hidden"
+                            style={{
+                                top: imageBoxTop,
+                                height:
+                                    (Dimensions.get("window").height -
+                                        previewSheetHeight -
+                                        imageBoxTop) *
+                                    0.85,
+                                aspectRatio: 9 / 16,
+                            }}
+                        >
+                            <VideoView
+                                player={videoPlayer}
+                                style={{ width: "100%", height: "100%" }}
+                                contentFit="contain"
+                                nativeControls={true}
                             />
-                        )}
+                            {isVideoLoading && (
+                                <ActivityIndicator
+                                    size="large"
+                                    color="#fff"
+                                    style={{ position: "absolute" }}
+                                />
+                            )}
+                        </Box>
                     </Box>
                 </Box>
             ) : (
