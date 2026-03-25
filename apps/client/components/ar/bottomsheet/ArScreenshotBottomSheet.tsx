@@ -161,7 +161,12 @@ export const ArScreenshotBottomSheet = ({
                     {/* Retake Button */}
                     <IconButtonWithText
                         text={isVideoPreview ? "Retake Video" : "Retake Photo"}
-                        icon={<ReanoIcon name="takephoto" size={24} />}
+                        icon={
+                            <ReanoIcon
+                                name={isVideoPreview ? "play-circle" : "camera"}
+                                size={24}
+                            />
+                        }
                         onPress={handleRetakePhoto}
                         disabled={isUploading}
                         isArrow={false}
@@ -180,7 +185,7 @@ export const ArScreenshotBottomSheet = ({
                             isSaved ? (
                                 <ReanoIcon name="check" size={24} />
                             ) : (
-                                <ReanoIcon name="gallery-lined" size={24} />
+                                <ReanoIcon name="imagelibrary" size={24} />
                             )
                         }
                         onPress={handleSaveToGallery}

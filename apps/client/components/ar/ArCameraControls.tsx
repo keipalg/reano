@@ -5,7 +5,7 @@ import {
     useImperativeHandle,
     useEffect,
 } from "react";
-import { TouchableOpacity, Dimensions, ActivityIndicator } from "react-native";
+import { Dimensions, ActivityIndicator, Pressable } from "react-native";
 import { Image } from "expo-image";
 import * as FileSystem from "expo-file-system/legacy";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
@@ -395,8 +395,17 @@ export const ArCameraControls = forwardRef<
                     </Box>
                 </Box>
             ) : (
-                <TouchableOpacity
-                    className="absolute bottom-32 self-center justify-center items-center w-16 h-16 rounded-full bg-reano-neutral-20/20 border-2 border-reano-neutral-100"
+                <Pressable
+                    className="absolute bottom-32 self-center justify-center items-center w-16 h-16 rounded-full border-2 border-reano-neutral-100 bg-reano-neutral-30/80"
+                    style={({ pressed }) => [
+                        pressed && {
+                            backgroundColor: "#FFF0E0",
+                            borderColor: "#FF9540",
+                        },
+                        !pressed && {
+                            backgroundColor: "rgba(255,255,255,0.13)",
+                        },
+                    ]}
                     onPress={
                         isRecording
                             ? handleStopVideoRecording
@@ -404,12 +413,18 @@ export const ArCameraControls = forwardRef<
                     }
                     onLongPress={handleStartVideoRecording}
                 >
-                    {isRecording ? (
-                        <Ionicons name="stop" size={28} color="red" />
-                    ) : (
-                        <ReanoIcon name="camera" size={28} />
-                    )}
-                </TouchableOpacity>
+                    {({ pressed }) =>
+                        isRecording ? (
+                            <Ionicons name="stop" size={28} color="red" />
+                        ) : (
+                            <ReanoIcon
+                                name="camera"
+                                size={28}
+                                color={pressed ? "#000" : "#fff"}
+                            />
+                        )
+                    }
+                </Pressable>
             )}
 
             <ArScreenshotBottomSheet
