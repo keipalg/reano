@@ -20,7 +20,13 @@ import {
     MaterialIcons,
 } from "@expo/vector-icons";
 import useCreateStyleBoard from "@/hooks/styleBoard/useCreateStyleBoard";
-import { Color, draftVb, Keyword, localImage, useStyleBoardStore } from "@/store/styleBoardStore";
+import {
+    Color,
+    draftVb,
+    Keyword,
+    localImage,
+    useStyleBoardStore,
+} from "@/store/styleBoardStore";
 import { useSearchParams } from "expo-router/build/hooks";
 import pickImageHandler from "@/components/styleBoard/pickImageHandler";
 import { router, Stack } from "expo-router";
@@ -82,7 +88,8 @@ const StyleBoardEditorScreen = () => {
         isPending: isUpdatePending,
         isError: isUpdateError,
     } = useUpdateStyleBoard();
-    const { createPresetStyleBoard, isPending: isPresetPending } = usePresetStyleBoard();
+    const { createPresetStyleBoard, isPending: isPresetPending } =
+        usePresetStyleBoard();
     const { captureStyleBoard } = useStyleBoardCapture();
     const [forceDisableEditing, setForceDisableEditing] = useState(false);
     const [isBoardReady, setIsBoardReady] = useState(false);
@@ -166,10 +173,10 @@ const StyleBoardEditorScreen = () => {
                     try {
                         if (!currentDraft) return;
                         const localImages = currentDraft.images.filter(
-                            (img): img is localImage => "file" in img
+                            (img): img is localImage => "file" in img,
                         );
                         const preset = STYLEBOARD_TEMPLATE.find(
-                            (template) => template.id === currentDraft.id
+                            (template) => template.id === currentDraft.id,
                         );
                         if (!preset) throw new Error("Preset not found");
                         const editedPreset: PresetStyleBoard = {
@@ -184,12 +191,15 @@ const StyleBoardEditorScreen = () => {
                             colors: currentDraft.colors,
                             images: localImages,
                             keywords: currentDraft.keywords,
-                            characters: []
+                            characters: [],
                         };
 
                         await createPresetStyleBoard(editedPreset);
                     } catch (error) {
-                        console.error("Error creating preset style board:", error);
+                        console.error(
+                            "Error creating preset style board:",
+                            error,
+                        );
                     }
                 } else {
                     await updateStyleBoard(screenShotFileUri);
@@ -452,6 +462,7 @@ const StyleBoardEditorScreen = () => {
         { text: "Want to try again? Regenerate your style with AI" },
         {
             borderRadius: 8,
+            tooltipWidth: 240,
             tooltipAlign: "right",
             afterHide: async () => {
                 setCurrentStyleBoardTip("bottomSheet");
@@ -479,6 +490,7 @@ const StyleBoardEditorScreen = () => {
         { text: "Place furniture from this style in your space using AR" },
         {
             borderRadius: 8,
+            tooltipWidth: 260,
             tooltipPosition: "above",
             afterHide: () => {
                 markStyleBoardTipSeen();
@@ -545,7 +557,7 @@ const StyleBoardEditorScreen = () => {
                         {/* Confirmation Modal */}
                         <ConfirmationModal
                             {...confirmActionConfig[
-                            confirmAction ?? "download"
+                                confirmAction ?? "download"
                             ]}
                         />
 
@@ -587,7 +599,10 @@ const StyleBoardEditorScreen = () => {
                                             }
                                         }}
                                         className={`text-reano-body-primary rounded-xl bg-white px-3 text-center`}
-                                        style={{ height: 48, textAlignVertical: "center"}}
+                                        style={{
+                                            height: 48,
+                                            textAlignVertical: "center",
+                                        }}
                                     />
                                 </View>
                                 <IconButton
@@ -600,7 +615,7 @@ const StyleBoardEditorScreen = () => {
                                     labelGap={1}
                                     disable={
                                         draftStyleBoards?.length &&
-                                            draftStyleBoards.length <= 1
+                                        draftStyleBoards.length <= 1
                                             ? true
                                             : false
                                     }
@@ -694,7 +709,9 @@ const StyleBoardEditorScreen = () => {
                                                     justifyContent: "center",
                                                 }}
                                                 onPress={() => {
-                                                    setShowColorPickerModal(true);
+                                                    setShowColorPickerModal(
+                                                        true,
+                                                    );
                                                     setPickedColor(null);
                                                 }}
                                             >
@@ -709,7 +726,10 @@ const StyleBoardEditorScreen = () => {
                                         <ColorSwatch
                                             key={index}
                                             color={color}
-                                            isSelected={showColorPickerModal && pickedColor?.id === color.id}
+                                            isSelected={
+                                                showColorPickerModal &&
+                                                pickedColor?.id === color.id
+                                            }
                                             setShowColorPickerModal={
                                                 setShowColorPickerModal
                                             }
@@ -719,7 +739,8 @@ const StyleBoardEditorScreen = () => {
                                                     const updatedColors =
                                                         currentDraft.colors.map(
                                                             (c) =>
-                                                                c.id === color.id
+                                                                c.id ===
+                                                                color.id
                                                                     ? color
                                                                     : c,
                                                         );
@@ -738,7 +759,8 @@ const StyleBoardEditorScreen = () => {
                                                     const updatedColors =
                                                         currentDraft.colors.filter(
                                                             (c) =>
-                                                                c.id !== color.id,
+                                                                c.id !==
+                                                                color.id,
                                                         );
                                                     const updatedDraft = {
                                                         ...currentDraft,
@@ -817,18 +839,29 @@ const StyleBoardEditorScreen = () => {
                                         text="AR View"
                                         onPress={async () => {
                                             if (currentSelectedRoomType) {
-                                                const screenShotFileUri = await captureStyleBoard(
-                                                    editorRef,
-                                                    false,
-                                                    setForceDisableEditing,
-                                                );
-                                                if (!screenShotFileUri || !currentDraft) {
-                                                    Alert.alert("Error", "Failed to capture style board");
+                                                const screenShotFileUri =
+                                                    await captureStyleBoard(
+                                                        editorRef,
+                                                        false,
+                                                        setForceDisableEditing,
+                                                    );
+                                                if (
+                                                    !screenShotFileUri ||
+                                                    !currentDraft
+                                                ) {
+                                                    Alert.alert(
+                                                        "Error",
+                                                        "Failed to capture style board",
+                                                    );
                                                     return;
                                                 }
-                                                await updateStyleBoard(screenShotFileUri);
+                                                await updateStyleBoard(
+                                                    screenShotFileUri,
+                                                );
 
-                                                router.push(`/ar?vbId=${currentDraft?.id}&roomType=${currentSelectedRoomType.id}`);
+                                                router.push(
+                                                    `/ar?vbId=${currentDraft?.id}&roomType=${currentSelectedRoomType.id}`,
+                                                );
                                                 return;
                                             }
                                             setIsRoomTypeSheetOpen(true);
@@ -839,23 +872,56 @@ const StyleBoardEditorScreen = () => {
                                     <View className="flex-row border-2 rounded-2xl py-3 px-6 gap-6">
                                         <Pressable onPress={undo}>
                                             {({ pressed }) => (
-                                                <ReanoIcon name={pressed ? "undo-active" : "undo"} size={24} />
+                                                <ReanoIcon
+                                                    name={
+                                                        pressed
+                                                            ? "undo-active"
+                                                            : "undo"
+                                                    }
+                                                    size={24}
+                                                />
                                             )}
                                         </Pressable>
                                         <Pressable onPress={redo}>
                                             {({ pressed }) => (
-                                                <ReanoIcon name={pressed ? "revert-active" : "revert"} size={24} />
+                                                <ReanoIcon
+                                                    name={
+                                                        pressed
+                                                            ? "revert-active"
+                                                            : "revert"
+                                                    }
+                                                    size={24}
+                                                />
                                             )}
                                         </Pressable>
                                     </View>
                                     <View className="flex-row justify-center gap-6">
-                                        <Text style={{ fontSize: 11, fontFamily: "RethinkSans_600SemiBold", textAlign: "center" }}>Undo</Text>
-                                        <Text style={{ fontSize: 11, fontFamily: "RethinkSans_600SemiBold", textAlign: "center" }}>Redo</Text>
+                                        <Text
+                                            style={{
+                                                fontSize: 11,
+                                                fontFamily:
+                                                    "RethinkSans_600SemiBold",
+                                                textAlign: "center",
+                                            }}
+                                        >
+                                            Undo
+                                        </Text>
+                                        <Text
+                                            style={{
+                                                fontSize: 11,
+                                                fontFamily:
+                                                    "RethinkSans_600SemiBold",
+                                                textAlign: "center",
+                                            }}
+                                        >
+                                            Redo
+                                        </Text>
                                     </View>
                                 </View>
                                 <View
                                     ref={menuTarget.secondaryRef}
-                                    className="w-20 py-2">
+                                    className="w-20 py-2"
+                                >
                                     <IconButton
                                         name="menu"
                                         nameActive="menu-active"
@@ -893,17 +959,26 @@ const StyleBoardEditorScreen = () => {
                                                     currentDraft.keywords
                                                         .length >= 3
                                                 ) {
-                                                    showToast(`Maximum ${LIMIT_KEYWORDS} keywords`, "warning");
+                                                    showToast(
+                                                        `Maximum ${LIMIT_KEYWORDS} keywords`,
+                                                        "warning",
+                                                    );
                                                     return;
                                                 }
                                                 setShowAddTextModal(true);
                                                 setShowSubMenu(false);
-
                                             }}
                                         >
                                             {({ pressed }) => {
-                                                const disabled = currentDraft.keywords.length >= LIMIT_KEYWORDS;
-                                                const iconColor = disabled ? "lightgray" : pressed ? reanoColors.main[100] : "black";
+                                                const disabled =
+                                                    currentDraft.keywords
+                                                        .length >=
+                                                    LIMIT_KEYWORDS;
+                                                const iconColor = disabled
+                                                    ? "lightgray"
+                                                    : pressed
+                                                      ? reanoColors.main[100]
+                                                      : "black";
                                                 return (
                                                     <>
                                                         <View
@@ -911,15 +986,47 @@ const StyleBoardEditorScreen = () => {
                                                                 borderRadius: 1000,
                                                                 borderWidth: 2,
                                                                 padding: 12,
-                                                                alignItems: "center",
-                                                                borderColor: disabled ? "#e5e7eb" : pressed ? reanoColors.main[100] : "black",
-                                                                backgroundColor: pressed && !disabled ? reanoColors.main[0] : "transparent",
-                                                            ...(pressed && !disabled && reanoShadows.default),
+                                                                alignItems:
+                                                                    "center",
+                                                                borderColor:
+                                                                    disabled
+                                                                        ? "#e5e7eb"
+                                                                        : pressed
+                                                                          ? reanoColors
+                                                                                .main[100]
+                                                                          : "black",
+                                                                backgroundColor:
+                                                                    pressed &&
+                                                                    !disabled
+                                                                        ? reanoColors
+                                                                              .main[0]
+                                                                        : "transparent",
+                                                                ...(pressed &&
+                                                                    !disabled &&
+                                                                    reanoShadows.default),
                                                             }}
                                                         >
-                                                            <Ionicons name="text" size={24} color={iconColor} />
+                                                            <Ionicons
+                                                                name="text"
+                                                                size={24}
+                                                                color={
+                                                                    iconColor
+                                                                }
+                                                            />
                                                         </View>
-                                                        <Text style={{ fontSize: 11, fontFamily: "RethinkSans_600SemiBold", color: disabled ? "#e5e7eb" : pressed ? reanoColors.main[100] : "black" }}>
+                                                        <Text
+                                                            style={{
+                                                                fontSize: 11,
+                                                                fontFamily:
+                                                                    "RethinkSans_600SemiBold",
+                                                                color: disabled
+                                                                    ? "#e5e7eb"
+                                                                    : pressed
+                                                                      ? reanoColors
+                                                                            .main[100]
+                                                                      : "black",
+                                                            }}
+                                                        >
                                                             Text
                                                         </Text>
                                                     </>
@@ -933,21 +1040,24 @@ const StyleBoardEditorScreen = () => {
                                                     currentDraft.images
                                                         .length >= LIMIT_IMAGES
                                                 ) {
-                                                    showToast(`Maximum ${LIMIT_IMAGES} images`, "warning");
+                                                    showToast(
+                                                        `Maximum ${LIMIT_IMAGES} images`,
+                                                        "warning",
+                                                    );
                                                     return;
                                                 }
                                                 try {
                                                     const pickedImages =
                                                         await pickImageHandler(
                                                             LIMIT_IMAGES -
-                                                            currentDraft
-                                                                .images
-                                                                .length,
+                                                                currentDraft
+                                                                    .images
+                                                                    .length,
                                                         );
                                                     if (
                                                         !pickedImages ||
                                                         pickedImages.length ===
-                                                        0
+                                                            0
                                                     )
                                                         return;
                                                     const updatedDraft = {
@@ -972,8 +1082,14 @@ const StyleBoardEditorScreen = () => {
                                             }}
                                         >
                                             {({ pressed }) => {
-                                                const disabled = currentDraft.images.length >= LIMIT_IMAGES;
-                                                const iconColor = disabled ? "lightgray" : pressed ? reanoColors.main[100] : "black";
+                                                const disabled =
+                                                    currentDraft.images
+                                                        .length >= LIMIT_IMAGES;
+                                                const iconColor = disabled
+                                                    ? "lightgray"
+                                                    : pressed
+                                                      ? reanoColors.main[100]
+                                                      : "black";
                                                 return (
                                                     <>
                                                         <View
@@ -981,15 +1097,47 @@ const StyleBoardEditorScreen = () => {
                                                                 borderRadius: 1000,
                                                                 borderWidth: 2,
                                                                 padding: 12,
-                                                                alignItems: "center",
-                                                                borderColor: disabled ? "#e5e7eb" : pressed ? reanoColors.main[100] : "black",
-                                                                backgroundColor: pressed && !disabled ? reanoColors.main[0] : "transparent",
-                                                            ...(pressed && !disabled && reanoShadows.default),
+                                                                alignItems:
+                                                                    "center",
+                                                                borderColor:
+                                                                    disabled
+                                                                        ? "#e5e7eb"
+                                                                        : pressed
+                                                                          ? reanoColors
+                                                                                .main[100]
+                                                                          : "black",
+                                                                backgroundColor:
+                                                                    pressed &&
+                                                                    !disabled
+                                                                        ? reanoColors
+                                                                              .main[0]
+                                                                        : "transparent",
+                                                                ...(pressed &&
+                                                                    !disabled &&
+                                                                    reanoShadows.default),
                                                             }}
                                                         >
-                                                            <Feather name="image" size={24} color={iconColor} />
+                                                            <Feather
+                                                                name="image"
+                                                                size={24}
+                                                                color={
+                                                                    iconColor
+                                                                }
+                                                            />
                                                         </View>
-                                                        <Text style={{ fontSize: 11, fontFamily: "RethinkSans_600SemiBold", color: disabled ? "#e5e7eb" : pressed ? reanoColors.main[100] : "black" }}>
+                                                        <Text
+                                                            style={{
+                                                                fontSize: 11,
+                                                                fontFamily:
+                                                                    "RethinkSans_600SemiBold",
+                                                                color: disabled
+                                                                    ? "#e5e7eb"
+                                                                    : pressed
+                                                                      ? reanoColors
+                                                                            .main[100]
+                                                                      : "black",
+                                                            }}
+                                                        >
                                                             Image
                                                         </Text>
                                                     </>
@@ -1010,15 +1158,43 @@ const StyleBoardEditorScreen = () => {
                                                             borderRadius: 1000,
                                                             borderWidth: 2,
                                                             padding: 12,
-                                                            alignItems: "center",
-                                                            borderColor: pressed ? reanoColors.main[100] : "black",
-                                                            backgroundColor: pressed ? reanoColors.main[0] : "transparent",
-                                                            ...(pressed && reanoShadows.default),
+                                                            alignItems:
+                                                                "center",
+                                                            borderColor: pressed
+                                                                ? reanoColors
+                                                                      .main[100]
+                                                                : "black",
+                                                            backgroundColor:
+                                                                pressed
+                                                                    ? reanoColors
+                                                                          .main[0]
+                                                                    : "transparent",
+                                                            ...(pressed &&
+                                                                reanoShadows.default),
                                                         }}
                                                     >
-                                                        <MaterialIcons name="save-alt" size={24} color={pressed ? reanoColors.main[100] : "black"} />
+                                                        <MaterialIcons
+                                                            name="save-alt"
+                                                            size={24}
+                                                            color={
+                                                                pressed
+                                                                    ? reanoColors
+                                                                          .main[100]
+                                                                    : "black"
+                                                            }
+                                                        />
                                                     </View>
-                                                    <Text style={{ fontSize: 11, fontFamily: "RethinkSans_600SemiBold", color: pressed ? reanoColors.main[100] : "black" }}>
+                                                    <Text
+                                                        style={{
+                                                            fontSize: 11,
+                                                            fontFamily:
+                                                                "RethinkSans_600SemiBold",
+                                                            color: pressed
+                                                                ? reanoColors
+                                                                      .main[100]
+                                                                : "black",
+                                                        }}
+                                                    >
                                                         Download
                                                     </Text>
                                                 </>
@@ -1055,7 +1231,9 @@ const StyleBoardEditorScreen = () => {
                                 <ModalFooter className="flex-row gap-2 pt-5">
                                     <SecondaryButton
                                         className="flex-1 h-14"
-                                        onPress={() => setShowAddTextModal(false)}
+                                        onPress={() =>
+                                            setShowAddTextModal(false)
+                                        }
                                     >
                                         Cancel
                                     </SecondaryButton>
@@ -1110,11 +1288,15 @@ const StyleBoardEditorScreen = () => {
                                 setForceDisableEditing,
                             );
                             if (!screenShotFileUri || !currentDraft) {
-                                Alert.alert("Error", "Failed to capture style board");
+                                Alert.alert(
+                                    "Error",
+                                    "Failed to capture style board",
+                                );
                                 return;
                             }
                             await updateStyleBoard(screenShotFileUri);
-                        }} />
+                        }}
+                    />
                 </>
             )}
 
@@ -1132,8 +1314,8 @@ const StyleBoardEditorScreen = () => {
                     isCreatePending
                         ? "Generating Style Board..."
                         : isUpdatePending
-                            ? "Saving Changes..."
-                            : "Loading Images..."
+                          ? "Saving Changes..."
+                          : "Loading Images..."
                 }
             />
         </>

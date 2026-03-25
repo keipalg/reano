@@ -75,7 +75,7 @@ const StyleBoardCardList = ({
     return (
         <ScrollView className="bg-white" showsVerticalScrollIndicator={false}>
             <Text className="text-2xl font-heading mb-2 mt-4">{title}</Text>
-            <Text className="text-reano-body-secondary-regular mb-4">
+            <Text className="text-reano-body-secondary-regular font-body mb-4">
                 {subTitle}
             </Text>
             <Grid _extra={{ className: "grid-cols-2" }} gap={8} padding={2}>
