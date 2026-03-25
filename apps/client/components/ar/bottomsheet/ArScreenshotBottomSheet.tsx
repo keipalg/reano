@@ -123,13 +123,13 @@ export const ArScreenshotBottomSheet = ({
             enablePanDownToClose={true}
             enableContentPanningGesture={false}
             backgroundStyle={{
-                borderTopLeftRadius: 16,
-                borderTopRightRadius: 16,
+                borderTopLeftRadius: 28,
+                borderTopRightRadius: 28,
             }}
         >
             <BottomSheetView
                 onLayout={(event) => handleOnLayoutChange(event)}
-                className="flex-1 px-8 pt-6"
+                className="flex-1 px-8 pt-6 pb-8"
             >
                 <Text
                     style={{
@@ -144,7 +144,7 @@ export const ArScreenshotBottomSheet = ({
                     Choose Your Next Step
                 </Text>
 
-                <Box className="gap-3 mb-6">
+                <Box className="gap-3 mt-3 mb-6">
                     {/* Recolour Button - hidden for video previews */}
                     {!isVideoPreview && (
                         <View ref={recolourRef}>

@@ -354,7 +354,7 @@ export const ArCameraControls = forwardRef<
                                     (Dimensions.get("window").height -
                                         previewSheetHeight -
                                         imageBoxTop) *
-                                    0.85,
+                                    0.90,
                             }}
                         >
                             <Image
@@ -378,7 +378,7 @@ export const ArCameraControls = forwardRef<
                                     (Dimensions.get("window").height -
                                         previewSheetHeight -
                                         imageBoxTop) *
-                                    0.85,
+                                    0.90,
                                 aspectRatio: 9 / 16,
                             }}
                         >
