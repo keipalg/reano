@@ -4,6 +4,7 @@ import PrimaryButton from "../common/button/PrimaryButton";
 import { Image } from "expo-image";
 import { TouchableOpacity } from "react-native";
 import { useState } from "react";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const imageScanRoom = require("@/assets/images/ar/gesture-guide/scan-room.webp");
 const imageTapToPlace = require("@/assets/images/ar/gesture-guide/tap-to-place.webp");
@@ -43,6 +44,7 @@ export const ArGestureGuide = ({
     handleEnd,
     hideContinueButton = false,
 }: ArGestureGuideProps) => {
+    const { top } = useSafeAreaInsets();
     const [step, setStep] = useState<Step>(steps[0]);
 
     const handleContinue = () => {
@@ -58,7 +60,8 @@ export const ArGestureGuide = ({
         <Box className="absolute inset-0">
             {!hideContinueButton && (
                 <TouchableOpacity
-                    className="absolute top-12 right-4"
+                    className="absolute right-6"
+                    style={{ top: top + 28 }}
                     onPress={handleEnd}
                 >
                     <Text className="text-reano-neutral-100 text-reano-body-secondary-regular font-semibold px-3">
