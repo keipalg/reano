@@ -155,10 +155,13 @@ const PreviewLayout = forwardRef<PreviewLayoutRef, PreviewLayoutProps>(
                 {/* Top header */}
                 {title && (
                     <VStack
-                        className="items-center justify-center px-4 border-b border-gray-100"
+                        className="items-center justify-center px-20 border-b border-gray-100"
                         style={{ height: top + 72, paddingTop: top }}
                     >
-                        <Text className="font-semibold text-base leading-tight">
+                        <Text
+                            className="font-semibold text-base leading-tight text-center"
+                            numberOfLines={2}
+                        >
                             {title}
                         </Text>
                         {subtitle ? (

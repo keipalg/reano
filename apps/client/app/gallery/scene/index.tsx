@@ -1,6 +1,6 @@
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, RefreshControl, ScrollView } from "react-native";
-import { useRouter } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import ThumbnailGrid from "@/components/grid/ThumbnailGrid";
 import { Box } from "@/components/ui/box";
@@ -19,6 +19,13 @@ import BackButton from "@/components/common/button/BackButton";
 const GalleryScene = () => {
     const router = useRouter();
     const { top } = useSafeAreaInsets();
+    const scrollRef = useRef<ScrollView>(null);
+
+    useFocusEffect(
+        useCallback(() => {
+            scrollRef.current?.scrollTo({ y: 0, animated: false });
+        }, []),
+    );
     const { scenes, isLoading, isSyncing, isOffline, error, refresh } =
         useScenes();
     const removeScene = useSceneStore((state) => state.removeScene);
@@ -66,6 +73,7 @@ const GalleryScene = () => {
 
     return (
         <ScrollView
+            ref={scrollRef}
             className="flex-1"
             refreshControl={
                 <RefreshControl
@@ -77,8 +85,8 @@ const GalleryScene = () => {
         >
             <BackButton />
             <Box className="py-4 px-8" style={{ paddingTop: top + 72 }}>
-                <Heading className="text-2xl font-bold mb-2">Scenes</Heading>
-                <Text className="text-gray-600 mb-4">
+                <Heading className="text-reano-h1">Scenes</Heading>
+                <Text className="text-reano-body-secondary-regular font-reano-medium mb-6">
                     Your saved AR spaces, images, and videos.
                 </Text>
 

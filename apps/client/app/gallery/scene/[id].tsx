@@ -225,12 +225,9 @@ const SceneDetail = () => {
             <BackButton />
 
             <Box className="py-4 px-8 pb-4" style={{ paddingTop: top + 72 }}>
-                <Heading className="text-2xl text-black font-bold mb-2">
+                <Heading className="text-2xl text-black font-bold mb-4">
                     {scene?.title || "Scene"}
                 </Heading>
-                <Text className="text-gray-600 mb-4">
-                    {allItems.length} item{allItems.length !== 1 ? "s" : ""}
-                </Text>
 
                 {isLoading ? (
                     <HStack className="justify-center py-12">
