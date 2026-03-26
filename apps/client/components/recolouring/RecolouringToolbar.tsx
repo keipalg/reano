@@ -55,10 +55,12 @@ export default function RecolouringToolbar({
                     <ToolbarRow
                         label="Save Image"
                         showLabel={showLabels}
-                        dim={dimButtons || (!onSave && !showLabels) || saveActive}
+                        dim={
+                            dimButtons || (!onSave && !showLabels) || saveActive
+                        }
                     >
                         {isSavePending ? (
-                            <View className="p-2 rounded-full bg-reano-neutral-30 items-center justify-center">
+                            <View className="w-12 h-12 self-center rounded-full bg-reano-neutral-30 items-center justify-center">
                                 <ActivityIndicator size="small" color="#fff" />
                             </View>
                         ) : (
@@ -80,7 +82,7 @@ export default function RecolouringToolbar({
                         labelRef={polishLabelRef}
                     >
                         {isEnhancePending ? (
-                            <View className="p-2 rounded-full bg-reano-neutral-30 items-center justify-center">
+                            <View className="w-12 h-12 self-center rounded-full bg-reano-neutral-30 items-center justify-center">
                                 <ActivityIndicator size="small" color="#fff" />
                             </View>
                         ) : (
