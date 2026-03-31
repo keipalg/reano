@@ -12,6 +12,8 @@ import PrimaryButton from "../common/button/PrimaryButton";
 
 import { useRouter } from "expo-router";
 import { useRoomTypeStore } from "@/store/roomTypeStore";
+import { useRoomTypes } from "@/hooks/useRoomTypes";
+import { useFilterStore } from "@/store/filterStore";
 
 type RoomTypeBottomSheetProps = {
     isSheetOpen: boolean;
@@ -39,7 +41,9 @@ const RoomTypeBottomSheet = ({
         overlayOpacity.value = withTiming(isSheetOpen ? 0.5 : 0, { duration: 250 });
     }, [isSheetOpen]);
 
-    const { selectedRoomType } = useRoomTypeStore();
+    const { setSelectedRoomType } = useRoomTypeStore();
+    const setFilters = useFilterStore((state) => state.setFilters);
+    const { roomTypes: fullRoomTypes } = useRoomTypes();
     const [roomTypeForAR, setRoomTypeForAR] = useState<string | null>(null);
 
     return (
@@ -115,6 +119,14 @@ const RoomTypeBottomSheet = ({
                             className="w-full my-4"
                             disabled={!roomTypeForAR}
                             onPress={async () => {
+                                const fullRoomType = fullRoomTypes.find((rt) => rt.id === roomTypeForAR);
+                                if (fullRoomType) {
+                                    const categoryIds = fullRoomType.roomFurniture
+                                        .map((rf) => rf.furnitureCategory?.id)
+                                        .filter((id): id is string => Boolean(id));
+                                    setSelectedRoomType({ id: fullRoomType.id, name: fullRoomType.name, categoryIds });
+                                    setFilters({ categoryIds });
+                                }
                                 await onPress?.();
                                 router.push(`/ar?vbId=${currentDraft.id}&roomType=${roomTypeForAR}`);
                             }}
