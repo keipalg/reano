@@ -421,6 +421,8 @@ const vbRoutes = new Hono()
                 updateVbData,
             );
 
+            const updatedVb = await vbService.getVisionBoard(payload.id, updatedVbId);
+
             // Generate description (if screenshot changed) then recommendations in the background
             const recService = new RecommendationService(db);
             (async () => {
@@ -459,7 +461,7 @@ const vbRoutes = new Hono()
                 }
             })();
 
-            return c.json({ vbId: updatedVbId });
+            return c.json(updatedVb);
         } catch (error) {
             console.error("Error updating VisionBoard:", error);
             return c.json(

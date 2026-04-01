@@ -3,6 +3,7 @@ import {
     draftVb,
     localImage,
     remoteImage,
+    remoteVb,
     useStyleBoardStore,
 } from "@/store/styleBoardStore";
 import createClient from "@/utils/honoClient";
@@ -14,6 +15,8 @@ const useUpdateStyleBoard = () => {
     const queryClient = useQueryClient();
     const { draftStyleBoards, currentStyleBoardIndex, remoteVbDetail } =
         useStyleBoardStore();
+
+    const setRemoteVbDetail = useStyleBoardStore((state) => state.setRemoteVbDetail);
 
     const {
         mutateAsync: updateStyleBoard,
@@ -70,7 +73,8 @@ const useUpdateStyleBoard = () => {
             console.log("[StyleBoard] Updated successfully — id:", data.id, "title:", data.title, "keywords:", data.keywords?.map((k: any) => k.keyword), "colors:", data.colors?.map((c: any) => c.hexCode));
             return data;
         },
-        onSuccess: async () => {
+        onSuccess: async (data: remoteVb) => {
+            setRemoteVbDetail(data);
             await queryClient.refetchQueries({
                 queryKey: ["visionboard"],
             });
