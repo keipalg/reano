@@ -1,4 +1,5 @@
 import { useARFurnitureStore } from "@/store/arStore";
+import { useARDevStore } from "@/store/arDevStore";
 import { useAuthStore } from "@/store/authStore";
 import createClient from "@/utils/honoClient";
 import { downloadAndCacheModel, getCachedModel } from "@/utils/modelCache";
@@ -35,6 +36,7 @@ const ARArea = ({
         ViroARScene,
         ViroAmbientLight,
         ViroAmbientLightInfo,
+        ViroARPlaneSelector,
         ViroARPlane,
         ViroQuad,
         ViroSpotLight,
@@ -42,6 +44,9 @@ const ARArea = ({
         ViroMaterials,
         ViroNode,
     } = require("@reactvision/react-viro");
+
+    const selectorRef = useRef<any>(null);
+    const usePlaneSelector = useARDevStore((s) => s.useARPlaneSelector);
 
     ViroMaterials.createMaterials({
         selectionHighlight: {
@@ -288,13 +293,116 @@ const ARArea = ({
         onEmptySpaceClick?.();
     };
 
+    const renderChildren = () => (
+        <>
+            {placedItems.map((item) => {
+                const loaded = loadedModels.get(item.modelId);
+                const position = modelPositions.get(item.modelId) || [
+                    0, 0.05, 0,
+                ];
+                const rotation = modelRotations.get(item.modelId) || [0, 0, 0];
+
+                if (loaded?.error || loaded?.isLoading || !loaded) {
+                    return null;
+                }
+
+                const highlightSize = 1;
+
+                return (
+                    <ViroNode
+                        key={item.modelId}
+                        position={position}
+                        rotation={rotation}
+                        dragType="FixedToWorld"
+                        dragPlane={{
+                            planePoint: [0, 0, 0],
+                            planeNormal: [0, 1, 0],
+                            maxDistance: 10,
+                        }}
+                        onDrag={(dragToPos: [number, number, number]) =>
+                            onDrag(item.modelId, dragToPos)
+                        }
+                        onRotate={(
+                            rotateState: number,
+                            rotationFactor: number,
+                        ) => {
+                            onRotate(item.modelId, rotateState, rotationFactor);
+                        }}
+                    >
+                        {item.skuId === selectedSkuId && (
+                            <ViroQuad
+                                position={[0, 0.02, 0]}
+                                rotation={[-90, 0, 0]}
+                                width={highlightSize}
+                                height={highlightSize}
+                                materials={["selectionHighlight"]}
+                                opacity={0.6}
+                                shadowCastingBitMask={0}
+                                ignoreEventHandling={true}
+                            />
+                        )}
+                        <Viro3DObject
+                            source={getModelSource(loaded?.uri ?? null)}
+                            position={[0, 0.05, 0]}
+                            scale={[item.scale, item.scale, item.scale]}
+                            type={item.modelType}
+                            onClick={() => {
+                                onModelClick(item.skuId);
+                            }}
+                        />
+                        {item.skuId === selectedSkuId && onModelDelete && (
+                            <ViroNode
+                                position={[0, 1.0, 0]}
+                                width={0.1}
+                                height={0.1}
+                                onClick={() => {
+                                    console.log(
+                                        "Deleting model with SKU ID:",
+                                        item.skuId,
+                                    );
+                                    onModelDelete(item.skuId);
+                                }}
+                            >
+                                <ViroQuad
+                                    position={[0, 0, 0]}
+                                    rotation={[-90, 0, 0]}
+                                    width={0.1}
+                                    height={0.1}
+                                    materials={["deleteButton"]}
+                                    transformBehaviors={["billboard"]}
+                                    shadowCastingBitMask={0}
+                                />
+                            </ViroNode>
+                        )}
+                    </ViroNode>
+                );
+            })}
+            <ViroQuad
+                position={[0, 0, 0]}
+                rotation={[-90, 0, 0]}
+                width={50}
+                height={50}
+                arShadowReceiver={true}
+            />
+        </>
+    );
+
     return (
         <ViroARScene
             onAmbientLightUpdate={(update: typeof ViroAmbientLightInfo) => {
                 setAmbientLightColor(update.color);
                 setAmbientLightIntensity(update.intensity / 5.0);
             }}
-            anchorDetectionTypes="PlanesHorizontal"
+            anchorDetectionTypes={["PlanesHorizontal"]}
+            onAnchorFound={(a: any) =>
+                selectorRef.current?.handleAnchorFound(a)
+            }
+            onAnchorUpdated={(a: any) =>
+                selectorRef.current?.handleAnchorUpdated(a)
+            }
+            onAnchorRemoved={(a: any) =>
+                a && selectorRef.current?.handleAnchorRemoved(a)
+            }
             onClick={() => {
                 handleEmptySpaceClick();
             }}
@@ -315,123 +423,58 @@ const ARArea = ({
                 shadowFarZ={20}
                 shadowOpacity={0.7}
             />
-            <ViroARPlane
-                alignment="Horizontal"
-                onAnchorFound={(anchor: any) => {
-                    console.debug("Plane found:", {
-                        anchorId: anchor.anchorId,
-                        width: anchor.width,
-                        height: anchor.height,
-                    });
-                    handlePlaneAnchorFound();
-                }}
-                onAnchorUpdated={() => {}}
-                onAnchorRemoved={(anchor: any) => {
-                    if (anchor) {
-                        console.debug("Plane removed:", {
+            {usePlaneSelector ? (
+                <ViroARPlaneSelector
+                    ref={selectorRef}
+                    alignment="Both"
+                    onPlaneSelected={(anchor: any, tapPosition: any) => {
+                        console.debug("Plane selected:", {
                             anchorId: anchor.anchorId,
+                            tapPosition,
                         });
-                    } else {
-                        console.debug("Plane removed: null");
-                    }
-                }}
-            >
-                {placedItems.map((item) => {
-                    const loaded = loadedModels.get(item.modelId);
-                    const position = modelPositions.get(item.modelId) || [
-                        0, 0.05, 0,
-                    ];
-                    const rotation = modelRotations.get(item.modelId) || [
-                        0, 0, 0,
-                    ];
-
-                    if (loaded?.error || loaded?.isLoading || !loaded) {
-                        return null;
-                    }
-
-                    const highlightSize = 1;
-
-                    return (
-                        <ViroNode
-                            key={item.modelId}
-                            position={position}
-                            rotation={rotation}
-                            dragType="FixedToWorld"
-                            dragPlane={{
-                                planePoint: [0, 0, 0],
-                                planeNormal: [0, 1, 0],
-                                maxDistance: 10,
-                            }}
-                            onDrag={(dragToPos: [number, number, number]) =>
-                                onDrag(item.modelId, dragToPos)
-                            }
-                            onRotate={(
-                                rotateState: number,
-                                rotationFactor: number,
-                            ) => {
-                                onRotate(
-                                    item.modelId,
-                                    rotateState,
-                                    rotationFactor,
-                                );
-                            }}
-                        >
-                            {item.skuId === selectedSkuId && (
-                                <ViroQuad
-                                    position={[0, 0.02, 0]}
-                                    rotation={[-90, 0, 0]}
-                                    width={highlightSize}
-                                    height={highlightSize}
-                                    materials={["selectionHighlight"]}
-                                    opacity={0.6}
-                                    shadowCastingBitMask={0}
-                                    ignoreEventHandling={true}
-                                />
-                            )}
-                            <Viro3DObject
-                                source={getModelSource(loaded?.uri ?? null)}
-                                position={[0, 0.05, 0]}
-                                scale={[item.scale, item.scale, item.scale]}
-                                type={item.modelType}
-                                onClick={() => {
-                                    onModelClick(item.skuId);
-                                }}
-                            />
-                            {item.skuId === selectedSkuId && onModelDelete && (
-                                <ViroNode
-                                    position={[0, 1.0, 0]}
-                                    width={0.1}
-                                    height={0.1}
-                                    onClick={() => {
-                                        console.log(
-                                            "Deleting model with SKU ID:",
-                                            item.skuId,
-                                        );
-                                        onModelDelete(item.skuId);
-                                    }}
-                                >
-                                    <ViroQuad
-                                        position={[0, 0, 0]}
-                                        rotation={[-90, 0, 0]}
-                                        width={0.1}
-                                        height={0.1}
-                                        materials={["deleteButton"]}
-                                        transformBehaviors={["billboard"]}
-                                        shadowCastingBitMask={0}
-                                    />
-                                </ViroNode>
-                            )}
-                        </ViroNode>
-                    );
-                })}
-                <ViroQuad
-                    position={[0, 0, 0]}
-                    rotation={[-90, 0, 0]}
-                    width={50}
-                    height={50}
-                    arShadowReceiver={true}
-                />
-            </ViroARPlane>
+                        handlePlaneAnchorFound();
+                        if (tapPosition) {
+                            setModelPositions((prev) => {
+                                const next = new Map(prev);
+                                placedItems.forEach((item) => {
+                                    next.set(item.modelId, [
+                                        tapPosition[0],
+                                        0.05,
+                                        tapPosition[2],
+                                    ]);
+                                });
+                                return next;
+                            });
+                        }
+                    }}
+                >
+                    {renderChildren()}
+                </ViroARPlaneSelector>
+            ) : (
+                <ViroARPlane
+                    alignment="Horizontal"
+                    onAnchorFound={(anchor: any) => {
+                        console.debug("Plane found:", {
+                            anchorId: anchor.anchorId,
+                            width: anchor.width,
+                            height: anchor.height,
+                        });
+                        handlePlaneAnchorFound();
+                    }}
+                    onAnchorUpdated={() => {}}
+                    onAnchorRemoved={(anchor: any) => {
+                        if (anchor) {
+                            console.debug("Plane removed:", {
+                                anchorId: anchor.anchorId,
+                            });
+                        } else {
+                            console.debug("Plane removed: null");
+                        }
+                    }}
+                >
+                    {renderChildren()}
+                </ViroARPlane>
+            )}
         </ViroARScene>
     );
 };
@@ -454,6 +497,7 @@ const ARView = forwardRef(
         ref,
     ) => {
         const { ViroARSceneNavigator } = require("@reactvision/react-viro");
+        const occlusionMode = useARDevStore((s) => s.occlusionMode);
 
         return (
             <ViroARSceneNavigator
@@ -474,7 +518,7 @@ const ARView = forwardRef(
                 shadowsEnabled={true}
                 provider="none"
                 worldAlignment="Gravity"
-                occlusionMode={"peopleOnly"}
+                occlusionMode={occlusionMode}
                 className="flex-1"
             />
         );

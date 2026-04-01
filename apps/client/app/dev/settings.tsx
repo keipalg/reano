@@ -1,11 +1,12 @@
 import { useState, useEffect } from "react";
 import { useOnboardingStore } from "@/store/onboardingStore";
+import { useARDevStore } from "@/store/arDevStore";
 import { Button, ButtonText } from "@/components/ui/button";
 import { Heading } from "@/components/ui/heading";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
 import { HStack } from "@/components/ui/hstack";
-import { View, ScrollView, ActivityIndicator } from "react-native";
+import { View, ScrollView, ActivityIndicator, Switch } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { clearAllCache, getCacheStats } from "@/utils/modelCache";
 
@@ -55,6 +56,9 @@ export default function DevSettingsScreen() {
         resetStyleBoardTip,
         resetARGestureGuide,
     } = useOnboardingStore();
+
+    const { useARPlaneSelector, toggleARPlaneSelector, occlusionMode, setOcclusionMode } =
+        useARDevStore();
 
     const [cacheCount, setCacheCount] = useState<number | null>(null);
     const [cacheSize, setCacheSize] = useState<number | null>(null);
@@ -139,6 +143,62 @@ export default function DevSettingsScreen() {
                         <ButtonText>Reset All Onboarding</ButtonText>
                     </Button>
                 </View>
+
+                <Heading size="lg" className="mt-4 mb-2">
+                    AR Settings
+                </Heading>
+                <Text className="text-typography-500 mb-4">
+                    AR plane component mode
+                </Text>
+
+                <View className="py-4 border border-gray-200 rounded-lg px-4 mb-4">
+                    <HStack className="justify-between items-center">
+                        <VStack>
+                            <Text className="font-medium">
+                                Use ViroARPlaneSelector
+                            </Text>
+                            <Text className="text-typography-500 text-sm">
+                                {useARPlaneSelector
+                                    ? "Tap-to-select plane mode (v2.53.0)"
+                                    : "Legacy auto-detect plane mode"}
+                            </Text>
+                        </VStack>
+                        <Switch
+                            value={useARPlaneSelector}
+                            onValueChange={toggleARPlaneSelector}
+                        />
+                    </HStack>
+                </View>
+
+                <Text className="text-typography-500 mb-2">
+                    Occlusion mode
+                </Text>
+
+                <HStack className="border border-gray-200 rounded-lg overflow-hidden mb-4">
+                    <View className="flex-1">
+                        <Button
+                            variant={occlusionMode === "depthBased" ? "solid" : "outline"}
+                            size="sm"
+                            onPress={() => setOcclusionMode("depthBased")}
+                        >
+                            <ButtonText>Depth Based</ButtonText>
+                        </Button>
+                    </View>
+                    <View className="flex-1">
+                        <Button
+                            variant={occlusionMode === "peopleOnly" ? "solid" : "outline"}
+                            size="sm"
+                            onPress={() => setOcclusionMode("peopleOnly")}
+                        >
+                            <ButtonText>People Only</ButtonText>
+                        </Button>
+                    </View>
+                </HStack>
+                <Text className="text-typography-400 text-xs mb-4">
+                    {occlusionMode === "depthBased"
+                        ? "Virtual objects hidden by any physical object (walls, furniture, etc.)"
+                        : "Virtual objects hidden only when a person passes in front"}
+                </Text>
 
                 <Heading size="lg" className="mt-4 mb-2">
                     Cache Management
