@@ -367,11 +367,25 @@ body.menu-open {
 }
 
 /* ═══════════════════════════════════════════════════════════════
+   PROMO VIDEO
+═══════════════════════════════════════════════════════════════ */
+.promo-video {
+  padding-block: var(--section-pad);
+  background: var(--neutral-0);
+}
+
+.promo-video__player {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* ═══════════════════════════════════════════════════════════════
    FEATURE DETAIL INTRO
 ═══════════════════════════════════════════════════════════════ */
 .feature-detail-intro {
   padding-block: var(--section-pad) 60px;
-  background: var(--white-100);
+  background: var(--main-0);
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -382,7 +396,7 @@ body.menu-open {
    Mobile  bullets/body: 14px regular  tracking -0.7px  lh 1.84
 ═══════════════════════════════════════════════════════════════ */
 .feature-carousel-section {
-  background: var(--white-100);
+  background: var(--main-0);
   padding-block: 0 var(--section-pad);
 }
 
@@ -601,22 +615,28 @@ body.menu-open {
   letter-spacing: var(--letter-spacing);
 }
 
-.team__linkedin {
-  display: inline-flex;
+.team__card-link {
+  display: flex;
+  flex-direction: column;
   align-items: center;
   gap: 5px;
-  font-size: 12px;
-  font-weight: 400;
+  text-decoration: none;
+}
+.team__card-link:hover .team__name { color: var(--main-80, var(--main-100)); }
+
+.team__icons {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.team__icon-link {
+  display: inline-flex;
+  align-items: center;
   color: var(--neutral-100);
   transition: color 0.2s;
 }
-.team__linkedin::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-}
-.team__linkedin:hover { color: var(--main-100); }
-.team__linkedin img { flex-shrink: 0; width: 22px; height: auto; }
+.team__icon-link:hover { color: var(--main-100); }
+.team__icon { flex-shrink: 0; width: 16px; height: auto; }
 
 /* ═══════════════════════════════════════════════════════════════
    FINAL CTA
@@ -947,8 +967,7 @@ body.menu-open {
   .team__grid--three .team__member:last-child { grid-column: 1 / -1; justify-self: center; }
   .team__name    { font-size: 16px; }
   .team__role    { font-size: 14px; }
-  .team__linkedin { font-size: 11px; }
-  .team__linkedin img { width: 18px; height: auto; }
+  .team__icon { width: 24px; height: auto; }
   .badge         { font-size: 16px; }
 
   /* CTA */
