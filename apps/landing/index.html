@@ -100,9 +100,23 @@
     <!-- ─── PROMO VIDEO ──────────────────────────────────────────────── -->
     <section class="promo-video">
         <div class="container">
-            <video class="promo-video__player" autoplay muted loop playsinline>
-                <source src="assets/videos/ reano-promotion.mp4" type="video/mp4" />
+            <video id="promoVideo" class="promo-video__player" autoplay muted loop playsinline>
+                <source src="https://reano-prod-public.s3.us-west-2.amazonaws.com/+reano-promotion.mp4" type="video/mp4" />
             </video>
+            <label class="promo-video__toggle" aria-label="Toggle audio">
+                <input type="checkbox" id="promoMuteBtn" class="promo-video__toggle-input" />
+                <span class="promo-video__toggle-track">
+                    <span class="promo-video__toggle-thumb"></span>
+                </span>
+                <!-- muted icon (shown when toggle is off) -->
+                <svg class="promo-video__toggle-icon promo-video__toggle-icon--muted" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="20" height="20">
+                    <path d="M3.63 3.63a1 1 0 0 0 0 1.41L7.29 8.7 7 9H4a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h3l4 4a1 1 0 0 0 1.7-.7v-2.59l4.18 4.18a1 1 0 0 0 1.41-1.41L5.04 3.63a1 1 0 0 0-1.41 0zM19 12c0 .82-.15 1.61-.41 2.34l1.53 1.53A8.93 8.93 0 0 0 21 12c0-4.28-3-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zm-7-8-1.88 1.88L12 7v2.17l-2-2V4a1 1 0 0 1 1.7-.7L12 4zM16.5 12c0-1.77-1.02-3.29-2.5-4.03v1.79l2.48 2.48c.01-.08.02-.16.02-.24z"/>
+                </svg>
+                <!-- unmuted icon (shown when toggle is on) -->
+                <svg class="promo-video__toggle-icon promo-video__toggle-icon--unmuted" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="20" height="20">
+                    <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+                </svg>
+            </label>
         </div>
     </section>
 
