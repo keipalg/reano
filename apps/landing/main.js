@@ -30,6 +30,15 @@ links.querySelectorAll('a').forEach(a => {
 });
 
 
+/* ─── PROMO VIDEO MUTE TOGGLE ──────────────────────────────── */
+const promoVideo   = document.getElementById('promoVideo');
+const promoMuteBtn = document.getElementById('promoMuteBtn');
+
+promoMuteBtn.addEventListener('change', () => {
+  promoVideo.muted = !promoMuteBtn.checked;
+});
+
+
 /* ─── FEATURE CAROUSEL SLIDER ──────────────────────────────── */
 const track     = document.getElementById('carouselTrack');
 const slides    = track.querySelectorAll('.carousel__slide');
