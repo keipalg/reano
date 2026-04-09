@@ -56,7 +56,7 @@ export class RecolouredImagesService {
             pantoneCode?: string | null;
             pantoneName?: string | null;
         } = {};
-        if (metadata.hexCode && metadata.area === "wall") {
+        if (metadata.hexCode) {
             try {
                 const match = await matchPaintColor(metadata.hexCode);
                 paintData = {
